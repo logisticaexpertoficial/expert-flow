@@ -1,5 +1,31 @@
 # Histórico de versões
 
+## 0.10.1 — IA à vista e celular real
+
+### IA
+
+- Botão **Conectar IA** no topo (no celular, **IA**), com um ponto verde quando conectada, e o item **Conectar IA / API** no menu do celular. A conexão abre direto, sem passar pelo Rascunho.
+- Quem já tem uma chave do OpenRouter pode colá-la. Ela só é guardada depois de o OpenRouter confirmar.
+- **Sugestões** passa a usar uma lâmpada: o brilho fica só para a IA.
+- A volta do login sem o `state` pedido, ou com outro, é recusada antes de qualquer troca de chave.
+
+### Celular
+
+- O custo virou uma pílula de uma linha: total no Atual; economia e percentual no Proposto. O toque abre os detalhes em uma folha inferior.
+- A tela usa a altura visível de verdade. Antes, a barra de endereço do navegador cortava a barra de baixo e o botão Enquadrar.
+- A barra de baixo fica sempre em uma linha, com o seletor de estado dentro dela e longe da marca do React Flow.
+- De longe, a economia de cada atividade aparece dentro do card, sem cobrir o conector nem o vizinho.
+- Em telas de menos de 390 px, Sugestões vai para o menu.
+
+### Corrigido
+
+- Enquadrar não deixa mais o Fim embaixo de "Conectar" e "Ver como cargo".
+- Início, Fim e Subprocesso novos nascem perto do que está à vista, e não no canto do desenho.
+- A calculadora de custo/hora recusa valores negativos ou exagerados e diz qual é o limite.
+- Em janelas baixas, o card de custo rola por dentro.
+
+As fórmulas, os dados salvos, os backups e os links não mudam.
+
 ## 0.10.0 — IA opcional no Rascunho
 
 - **Organizar com IA** (Rascunho a partir de texto): transforma conversa, transcrição ou anotação no formato que o app já lê, e lista o que falta perguntar. A prévia e a revisão continuam as mesmas; nada entra no desenho sem confirmação.

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ErroIA, montarPedido, organizarTexto } from "../src/lib/ia/cliente.ts";
-import { apagarChave, concluirLogin, desafioPkce, lerChave, prepararLogin, type Armazens } from "../src/lib/ia/conexao.ts";
+import { apagarChave, concluirLogin, conectarComChave, desafioPkce, lerChave, prepararLogin, type Armazens } from "../src/lib/ia/conexao.ts";
 
 const armazem = () => {
   const m = new Map<string, string>();
@@ -45,20 +45,36 @@ test("retorno sem login pedido, adulterado, cancelado ou com falha não conecta 
   assert.equal(await concluirLogin(armazens(), new URLSearchParams("code=x"), nunca), null);
   const casos: [string, typeof fetch, string][] = [
     ["code=x&state=outro", nunca, "erro"],
+    ["code=x", nunca, "erro"], // sem state: recusado antes de qualquer troca
+    ["code=x&state=", nunca, "erro"],
     ["", nunca, "cancelada"],
     ["error=access_denied", nunca, "cancelada"],
-    ["code=x", buscarFixo(() => json({ error: {} }, 403)), "erro"],
-    ["code=x", buscarFixo(() => json({ key: "" })), "erro"],
-    ["code=x", buscarFixo(() => { throw new TypeError("rede"); }), "erro"],
+    ["code=x&state=OK", buscarFixo(() => json({ error: {} }, 403)), "erro"],
+    ["code=x&state=OK", buscarFixo(() => json({ key: "" })), "erro"],
+    ["code=x&state=OK", buscarFixo(() => { throw new TypeError("rede"); }), "erro"],
   ];
   for (const [volta, buscar, situacao] of casos) {
     const a = armazens();
-    await prepararLogin(a, "https://flow.exemplo", "texto", false);
-    const r = await concluirLogin(a, new URLSearchParams(volta), buscar);
+    const estado = new URL(await prepararLogin(a, "https://flow.exemplo", "texto", false)).searchParams.get("state")!;
+    const r = await concluirLogin(a, new URLSearchParams(volta.replace("OK", estado)), buscar);
     assert.equal(r?.situacao, situacao, volta);
     assert.equal(r?.texto, "texto");
     assert.equal(lerChave(a), null);
   }
+});
+
+test("chave própria: só é guardada depois de o OpenRouter confirmar", async () => {
+  const nunca = buscarFixo(() => { throw new Error("não deveria chamar"); });
+  const a = armazens();
+  assert.match((await conectarComChave(a, "minha senha", false, nunca))!, /sk-or-/);
+  assert.match((await conectarComChave(a, "sk-or-v1-abcdef123", false, buscarFixo(() => json({}, 401))))!, /recusou/);
+  assert.match((await conectarComChave(a, "sk-or-v1-abcdef123", false, buscarFixo(() => { throw new TypeError("rede"); })))!, /internet/);
+  assert.equal(lerChave(a), null);
+  const chamadas: [string, RequestInit][] = [];
+  assert.equal(await conectarComChave(a, " sk-or-v1-abcdef123 ", false, buscarFixo(() => json({ data: {} }), chamadas)), null);
+  assert.equal(chamadas[0][0], "https://openrouter.ai/api/v1/key");
+  assert.equal(lerChave(a), "sk-or-v1-abcdef123");
+  assert.equal(a.local.m.size, 0, "sem pedir para lembrar, some ao fechar a aba");
 });
 
 test("pedido: sem retenção de dados, formato obrigatório e sem R$/h dos cargos", () => {

@@ -11,13 +11,16 @@
 // completude (X de N) + atalho "Preencher em lote" (abre a Tabela). Parcial: valor rotulado "parcial · X de N".
 // Com decisões (losangos): aviso discreto de que a estimativa soma todos os ramos (sem % nas arestas — Bloco 4).
 import DecomposicaoEconomia from "./DecomposicaoEconomia";
-import { memo, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
+import { foco } from "@/lib/foco";
 import { ehCelular } from "@/lib/preferencias";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { consolidadoComecaAberto, type dadosConsolidado, type FatiaDiagnostico } from "@/lib/consolidado";
 import { useBlueprint } from "@/lib/store";
 import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
+import FolhaCelular from "./FolhaCelular";
+import { useCelular } from "./useCelular";
 import ResumoTiposAtividade from "./ResumoTiposAtividade";
 import { formatarBRL, formatarBRLCanvas, formatarDuracao, formatarHoras, formatarNumero, formatarPercentual, plural, variacaoDeCusto } from "@/lib/formato";
 import type { Cenario } from "@/lib/tipos";
@@ -56,6 +59,12 @@ function ConsolidadoFluxo({
   // v0.6.1 — no celular começa recolhido (uma faixa: R$/mês · h/mês) para não cobrir o desenho.
   // UX-nota: A (recolhido abaixo de 1280 px, total à vista) em vez de B (esconder em telas pequenas).
   const [aberto, setAberto] = useState(() => consolidadoComecaAberto(window.innerWidth, ehCelular()));
+  const celular = useCelular();
+  const pilula = useRef<HTMLButtonElement>(null);
+  const fecharFolha = useCallback(() => {
+    setAberto(false);
+    pilula.current?.focus();
+  }, []);
   const atualizarAtividadesEmLote = useBlueprint((s) => s.atualizarAtividadesEmLote);
   const [frequenciaLote, setFrequenciaLote] = useState<number | null>(null);
   const { frequencias, semFrequencia, c, diag, prem } = dados;
@@ -93,91 +102,12 @@ function ConsolidadoFluxo({
     lista.slice(0, 3).map((f) => `${f.nome} ${pct(f.percentual)}`).join(" · ") + (lista.length > 3 ? ` · +${lista.length - 3}` : "");
   const economia = comp?.economiaMensal ?? 0;
   const sinalPct = comp?.percentual != null && comp.economiaMensal !== 0 ? ` (${economia > 0 ? "↓" : "↑"} ${formatarPercentual(Math.abs(Math.round(comp.percentual)))})` : comp?.percentual === null ? " (sem base)" : "";
-  return (
-    <section
-      aria-label="Processo consolidado"
-      data-testid="consolidado-fluxo"
-      data-aberto={aberto ? "sim" : "nao"}
-      className="w-56 rounded-lg border bg-white/95 text-xs shadow-sm max-sm:w-auto max-sm:max-w-[11rem]"
-    >
-      <button
-        type="button"
-        onClick={() => setAberto((v) => !v)}
-        aria-expanded={aberto}
-        aria-label={`Processo consolidado: ${
-          semDados ? `sem dados de custo, ${completude} atividades preenchidas` : `${formatarBRL(c.totalMensal, "mês")}${parcial ? ` (parcial, ${completude} atividades preenchidas)` : ""}`
-        }${
-          comp && economia !== 0 ? ` · ${economia > 0 ? "economia" : "aumento"} ${formatarBRL(Math.abs(economia), "mês")}${sinalPct}` : ""
-        }`}
-        title={aberto ? "Recolher" : "Ver detalhes do processo"}
-        className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-      >
-        <span className="min-w-0">
-          {estimativa && <span className="block text-micro text-gray-500">estimativa</span>}
-          {comp && (
-            <span
-              data-testid="consolidado-comparacao"
-              data-sinal={economia > 0 ? "economia" : economia < 0 ? "aumento" : "igual"}
-              title={`Custo total do cenário proposto − o do atual, por mês${comp.percentual != null ? " e em % do atual" : ""}`}
-              className={`mb-1 block rounded-md px-1.5 py-1 tabular-nums max-sm:py-0.5 ${
-                economia > 0 ? "bg-economia-fundo text-economia-escuro" : economia < 0 ? "bg-red-50 text-red-800" : "bg-gray-50 text-gray-600"
-              }`}
-            >
-              {economia === 0 ? (
-                <span className="text-micro">Igual ao cenário atual{comp.percentual === null ? " (sem base)" : " (0%)"}</span>
-              ) : (
-                <>
-                  <span className="block text-micro uppercase tracking-wide opacity-80 max-sm:sr-only">
-                    {economia > 0 ? "Economia" : "Aumento"} {comp.aberto === "atual" ? "do cenário proposto" : "vs. cenário atual"}
-                  </span>
-                  <span data-testid="consolidado-heroi" className="text-base font-bold whitespace-nowrap sm:text-xl" title={formatarBRL(Math.abs(economia), "mês")}>
-                    {variacaoDeCusto(economia).seta}{" "}
-                    {formatarBRLCanvas(Math.abs(economia), "mês")}
-                  </span>
-                  <span className="text-micro">{sinalPct}</span>
-                </>
-              )}
-            </span>
-          )}
-          <span className={`block text-micro uppercase tracking-wide text-gray-500 ${comp ? "max-sm:sr-only" : ""}`}>
-            {comp ? (comp.aberto === "atual" ? "Cenário atual" : "Cenário proposto") : "Custo total"}
-            <span className="max-sm:sr-only"> do processo</span>
-          </span>
-          {semDados ? (
-            <span
-              className="font-semibold text-gray-500"
-              data-testid="consolidado-total"
-              data-estado="sem-dados"
-              title="Nenhuma atividade tem tempo, frequência e custo/hora preenchidos"
-            >
-              Sem dados de custo
-            </span>
-          ) : (
-            <span
-              className={`font-semibold tabular-nums text-gray-900 ${comp ? "" : "text-base"}`}
-              data-testid="consolidado-total"
-              data-estado={c.estadoDados}
-              title={`${formatarBRL(c.totalMensal, "mês")}${parcial ? " — parcial: há atividades sem dados de custo, total subestimado" : ""}`}
-            >
-              {formatarBRLCanvas(c.totalMensal, "mês")}
-            </span>
-          )}
-          {parcial && (
-            <span
-              data-testid="consolidado-parcial"
-              title="Total parcial: há atividades sem dados de custo (total subestimado)"
-              className="ml-1 whitespace-nowrap rounded-md bg-amber-50 px-1 text-micro tabular-nums text-amber-800"
-            >
-              parcial · {completude}
-            </span>
-          )}
-          {/* Celular com Proposto: as horas ficam no detalhe, para a faixa recolhida não crescer. */}
-          {!(semDados && c.horasMes === 0) && (
-            <span className={`tabular-nums text-gray-500 ${comp ? "max-sm:hidden" : ""}`}> · {formatarHoras(c.horasMes)}/mês</span>
-          )}
-        </span>
-        {aberto ? <ChevronUp size={14} className="shrink-0 text-gray-500" /> : <ChevronDown size={14} className="shrink-0 text-gray-500" />}
-      </button>
+  const resumoAcessivel = `Processo consolidado: ${
+    semDados ? `sem dados de custo, ${completude} atividades preenchidas` : `${formatarBRL(c.totalMensal, "mês")}${parcial ? ` (parcial, ${completude} atividades preenchidas)` : ""}`
+  }${comp && economia !== 0 ? ` · ${economia > 0 ? "economia" : "aumento"} ${formatarBRL(Math.abs(economia), "mês")}${sinalPct}` : ""}`;
+  // Aberto: a parte que rola. Na tela larga fica dentro do card; no celular, dentro da folha.
+  const corpo = (
+    <>
       {c.estadoDados !== "completo" && (
         <div
           data-testid="consolidado-completude"
@@ -420,6 +350,139 @@ function ConsolidadoFluxo({
           <div className="border-t pt-1.5">{resumoTipos}</div>
         </div>
       )}
+    </>
+  );
+  if (celular) {
+    const comparando = comp !== null && economia !== 0 && !semDados;
+    const cor = comparando ? (economia > 0 ? "text-economia-escuro" : "text-red-800") : semDados ? "text-gray-600" : "text-gray-900";
+    return (
+      <section aria-label="Processo consolidado" data-testid="consolidado-fluxo" data-aberto={aberto ? "sim" : "nao"} data-situacao={c.estadoDados}>
+        <button
+          ref={pilula}
+          type="button"
+          data-testid="consolidado-pilula"
+          onClick={() => setAberto((v) => !v)}
+          aria-expanded={aberto}
+          aria-label={resumoAcessivel}
+          className={`flex h-11 items-center gap-1 whitespace-nowrap rounded-full border bg-white/95 px-3 text-sm font-semibold tabular-nums shadow-sm ${foco} ${cor}`}
+        >
+          {comparando ? (
+            <span data-testid="consolidado-heroi">
+              {variacaoDeCusto(economia).seta} {formatarBRLCanvas(Math.abs(economia), "mês")}
+              {comp.percentual != null && ` · ${formatarPercentual(Math.abs(Math.round(comp.percentual)))}`}
+            </span>
+          ) : (
+            <span data-testid="consolidado-total" data-estado={c.estadoDados}>{semDados ? "Sem dados de custo" : formatarBRLCanvas(c.totalMensal, "mês")}</span>
+          )}
+          {parcial && <span className="text-xs font-medium text-amber-800">parcial</span>}
+          <ChevronUp size={14} aria-hidden="true" className="shrink-0 text-gray-500" />
+        </button>
+        {aberto && (
+          <FolhaCelular titulo="Custo do processo" testId="consolidado-folha" fechar={fecharFolha}>
+            <div className="px-2 pb-2">
+              <p className="text-2xl font-semibold tabular-nums text-gray-900" data-testid="consolidado-folha-total">
+                {semDados ? "Sem dados de custo" : formatarBRL(c.totalMensal, "mês")}
+              </p>
+              <p className="text-sm text-gray-600">
+                {comp ? "Cenário proposto" : "Cenário atual"}
+                {estimativa && " · estimativa"}
+                {!(semDados && c.horasMes === 0) && ` · ${formatarHoras(c.horasMes)}/mês`}
+              </p>
+              {comparando && (
+                <p className={`mt-2 rounded-md px-2 py-1.5 text-sm font-semibold tabular-nums ${economia > 0 ? "bg-economia-fundo text-economia-escuro" : "bg-red-50 text-red-800"}`}>
+                  {economia > 0 ? "Economia" : "Aumento"} de {formatarBRL(Math.abs(economia), "mês")} vs. atual<span className="whitespace-nowrap">{sinalPct}</span>
+                </p>
+              )}
+            </div>
+            {corpo}
+          </FolhaCelular>
+        )}
+      </section>
+    );
+  }
+  return (
+    <section
+      aria-label="Processo consolidado"
+      data-testid="consolidado-fluxo"
+      data-aberto={aberto ? "sim" : "nao"}
+      // Tela baixa: o card rola por dentro em vez de cobrir o desenho inteiro.
+      className="nowheel pointer-events-auto max-h-[calc(100dvh-17rem)] w-56 overflow-y-auto rounded-lg border bg-white/95 text-xs shadow-sm"
+    >
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        aria-label={resumoAcessivel}
+        title={aberto ? "Recolher" : "Ver detalhes do processo"}
+        className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      >
+        <span className="min-w-0">
+          {estimativa && <span className="block text-micro text-gray-500">estimativa</span>}
+          {comp && (
+            <span
+              data-testid="consolidado-comparacao"
+              data-sinal={economia > 0 ? "economia" : economia < 0 ? "aumento" : "igual"}
+              title={`Custo total do cenário proposto − o do atual, por mês${comp.percentual != null ? " e em % do atual" : ""}`}
+              className={`mb-1 block rounded-md px-1.5 py-1 tabular-nums max-sm:py-0.5 ${
+                economia > 0 ? "bg-economia-fundo text-economia-escuro" : economia < 0 ? "bg-red-50 text-red-800" : "bg-gray-50 text-gray-600"
+              }`}
+            >
+              {economia === 0 ? (
+                <span className="text-micro">Igual ao cenário atual{comp.percentual === null ? " (sem base)" : " (0%)"}</span>
+              ) : (
+                <>
+                  <span className="block text-micro uppercase tracking-wide opacity-80 max-sm:sr-only">
+                    {economia > 0 ? "Economia" : "Aumento"} {comp.aberto === "atual" ? "do cenário proposto" : "vs. cenário atual"}
+                  </span>
+                  <span data-testid="consolidado-heroi" className="text-base font-bold whitespace-nowrap sm:text-xl" title={formatarBRL(Math.abs(economia), "mês")}>
+                    {variacaoDeCusto(economia).seta}{" "}
+                    {formatarBRLCanvas(Math.abs(economia), "mês")}
+                  </span>
+                  <span className="text-micro">{sinalPct}</span>
+                </>
+              )}
+            </span>
+          )}
+          <span className={`block text-micro uppercase tracking-wide text-gray-500 ${comp ? "max-sm:sr-only" : ""}`}>
+            {comp ? (comp.aberto === "atual" ? "Cenário atual" : "Cenário proposto") : "Custo total"}
+            <span className="max-sm:sr-only"> do processo</span>
+          </span>
+          {semDados ? (
+            <span
+              className="font-semibold text-gray-500"
+              data-testid="consolidado-total"
+              data-estado="sem-dados"
+              title="Nenhuma atividade tem tempo, frequência e custo/hora preenchidos"
+            >
+              Sem dados de custo
+            </span>
+          ) : (
+            <span
+              className={`font-semibold tabular-nums text-gray-900 ${comp ? "" : "text-base"}`}
+              data-testid="consolidado-total"
+              data-estado={c.estadoDados}
+              title={`${formatarBRL(c.totalMensal, "mês")}${parcial ? " — parcial: há atividades sem dados de custo, total subestimado" : ""}`}
+            >
+              {formatarBRLCanvas(c.totalMensal, "mês")}
+            </span>
+          )}
+          {parcial && (
+            <span
+              data-testid="consolidado-parcial"
+              title="Total parcial: há atividades sem dados de custo (total subestimado)"
+              className="ml-1 whitespace-nowrap rounded-md bg-amber-50 px-1 text-micro tabular-nums text-amber-800"
+            >
+              parcial · {completude}
+            </span>
+          )}
+          {/* Celular com Proposto: as horas ficam no detalhe, para a faixa recolhida não crescer. */}
+          {!(semDados && c.horasMes === 0) && (
+            <span className={`tabular-nums text-gray-500 ${comp ? "max-sm:hidden" : ""}`}> · {formatarHoras(c.horasMes)}/mês</span>
+          )}
+        </span>
+        {aberto ? <ChevronUp size={14} className="shrink-0 text-gray-500" /> : <ChevronDown size={14} className="shrink-0 text-gray-500" />}
+      </button>
+      {corpo}
     </section>
   );
 }

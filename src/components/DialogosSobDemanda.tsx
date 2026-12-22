@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useIA } from "@/lib/ia/estado";
 import { usePreferencias } from "@/lib/preferencias";
 
 export const carregarModelos = () => import("./ModelosDialog");
@@ -11,10 +12,12 @@ function Carregando() {
 const Modelos = dynamic(carregarModelos, { ssr: false, loading: Carregando });
 const CriarProposto = dynamic(() => import("./CriarPropostoDialog"), { ssr: false, loading: Carregando });
 const Rascunho = dynamic(carregarRascunho, { ssr: false, loading: Carregando });
+const ConectarIA = dynamic(() => import("./ConectarIADialog"), { ssr: false, loading: Carregando });
 
 export default function DialogosSobDemanda() {
   const modelos = usePreferencias((s) => s.modelosAbertos);
   const rascunho = usePreferencias((s) => s.rascunhoAberto);
   const criarProposto = usePreferencias((s) => s.criarPropostoAberto);
-  return <>{modelos && <Modelos />}{rascunho && <Rascunho />}{criarProposto && <CriarProposto />}</>;
+  const conectarIA = useIA((s) => s.janela);
+  return <>{modelos && <Modelos />}{rascunho && <Rascunho />}{criarProposto && <CriarProposto />}{conectarIA && <ConectarIA />}</>;
 }

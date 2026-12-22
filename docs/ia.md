@@ -8,11 +8,15 @@ relato ──► ocultar dados ──► confirmação ──► OpenRouter ─�
 
 | Arquivo (`src/lib/ia/`) | Papel |
 |---|---|
-| `conexao.ts` | Login OAuth com PKCE, chave na sessão ou neste computador |
+| `conexao.ts` | Login OAuth com PKCE e `state` obrigatório, ou chave própria conferida; guarda na sessão ou neste computador |
 | `privacidade.ts` | Oculta valores, contatos e documentos; limite de envio |
 | `cliente.ts` | Modelos, pedido e mensagens de erro |
 | `organizar.ts` | Instrução, esquema da resposta, conferência e montagem do texto |
 | `estado.ts` | Estado da conexão para a tela |
+
+## Onde fica na tela
+
+O botão **Conectar IA** do topo (`BotaoIA.tsx`) e o menu do celular abrem a janela de conexão (`ConectarIADialog.tsx`). Já conectada, a pessoa vai direto ao Rascunho. Os dois lugares usam o mesmo formulário (`ConexaoIA.tsx`).
 
 ## Decisões
 

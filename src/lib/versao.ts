@@ -1,2 +1,2 @@
-/** Versão exibida na interface e no relatório (manter igual ao package.json). */
-export const versaoApp = "0.10.0";
+/** Versão exibida na interface e no relatório (manter igual à primeira versão do CHANGELOG.md). */
+export const versaoApp = "0.10.1";

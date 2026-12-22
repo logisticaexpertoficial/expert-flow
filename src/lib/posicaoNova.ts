@@ -119,6 +119,7 @@ export function posicaoLivre(
   const tam = tamanhoNovo(tipo);
   const obstaculos = cenario.nodes.filter((n) => tipoDoNo(n) !== "raia").map(caixaNo);
   const livre = (p: Ponto) => !obstaculos.some((o) => cruza({ ...p, ...tam }, o, FOLGA_CARD - 1));
+  const centrar = (p: Ponto): Ponto => ({ x: p.x - tam.largura / 2, y: p.y - tam.altura / 2 });
   const fase = tipo === "raia" ? null : escolherFase(cenario, op);
 
   if (!fase) {
@@ -128,6 +129,11 @@ export function posicaoLivre(
       const p = { x: op.alvo.x - tam.largura / 2, y: op.alvo.y - tam.altura / 2 };
       const abaixo = { x: p.x, y: Math.max(p.y, ...obstaculos.map((o) => o.y + o.altura + FOLGA_CARD)) };
       return { posicao: maisPerto(p, livre) ?? abaixo, faseId: null };
+    }
+    // Sem ponto escolhido: perto do que a pessoa está vendo, e não no canto do desenho.
+    if (op.centroTela) {
+      const q = maisPerto(centrar(op.centroTela), livre);
+      if (q) return { posicao: q, faseId: null };
     }
     // Grade antiga (4 colunas de 260 × 160), agora pulando o que já está ocupado.
     for (let i = 0; i < 400; i++) {
@@ -149,11 +155,14 @@ export function posicaoLivre(
   const alinhada = op.alinhamentos?.find((p) => dentro(p) && livre(p));
   if (alinhada) return { posicao: alinhada, faseId: fase.id };
 
-  if (op.alvo) {
-    const p = { x: Math.min(Math.max(op.alvo.x - tam.largura / 2, x0), Math.max(x0, xMax)), y: Math.min(Math.max(op.alvo.y - tam.altura / 2, y0), yMax) };
+  const perto = op.alvo ?? op.centroTela;
+  if (perto) {
+    const c0 = centrar(perto);
+    const p = { x: Math.min(Math.max(c0.x, x0), Math.max(x0, xMax)), y: Math.min(Math.max(c0.y, y0), yMax) };
     const q = maisPerto(p, (c) => dentro(c) && livre(c));
     if (q) return { posicao: q, faseId: fase.id };
-  } else {
+  }
+  if (!op.alvo) {
     for (let y = y0; y <= yMax; y += PASSO)
       for (let x = x0; x <= xMax; x += PASSO) if (livre({ x, y })) return { posicao: { x, y }, faseId: fase.id };
   }

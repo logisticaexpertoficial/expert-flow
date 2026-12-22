@@ -24,17 +24,18 @@ export default function BarraStatus({ nomeFluxo, aberto, estado, onEstado, onExc
   irPara: (elementoId: string) => void;
 }) {
   return (
-    <div data-testid="barra-status" className="absolute inset-x-0 bottom-0 z-20 flex min-h-6 flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-3 border-t bg-white/95 px-3 text-micro leading-none text-gray-600">
-      <span className="min-w-0 max-w-[45vw] truncate font-semibold text-gray-800 sm:hidden">{nomeFluxo}</span>
-      <span aria-hidden="true" className="sm:hidden">·</span>
-      <span className="font-semibold text-gray-800">{aberto === "proposto" ? "Proposto" : "Atual"}</span>
+    <div data-testid="barra-status" className="absolute inset-x-0 bottom-0 z-20 flex min-h-6 flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-3 border-t max-sm:box-content max-sm:h-11 max-sm:flex-nowrap max-sm:whitespace-nowrap max-sm:pb-[env(safe-area-inset-bottom)] bg-white/95 px-3 text-micro leading-none text-gray-600">
+      <span className="min-w-0 truncate font-semibold text-gray-800 sm:hidden">{nomeFluxo}</span>
+      {/* No celular, com o seletor de estado ao lado, o cenário já está no topo: tudo cabe em uma linha. */}
+      <span aria-hidden="true" className={estado ? "hidden" : "sm:hidden"}>·</span>
+      <span className={`font-semibold text-gray-800 ${estado ? "max-sm:hidden" : ""}`}>{aberto === "proposto" ? "Proposto" : "Atual"}</span>
       {aberto === "proposto" && estado && (
         <select
           data-testid="estado-proposto-badge"
           aria-label="Estado do Proposto"
           value={estado}
           onChange={(e) => { if (ehEstadoProposto(e.target.value)) onEstado(e.target.value); }}
-          className={`h-5 rounded-md border px-1 text-micro ${estado === "rascunho" ? "text-amber-900 bg-amber-50 border-amber-300" : "bg-gray-50 text-gray-700"}`}
+          className={`h-5 shrink-0 rounded-md max-sm:h-11 max-sm:rounded-none max-sm:border-0 max-sm:!text-xs border px-1 text-micro ${estado === "rascunho" ? "text-amber-900 bg-amber-50 border-amber-300" : "bg-gray-50 text-gray-700"}`}
         >
           {(["rascunho", "em_validacao", "aprovado"] as const).map((v) => <option key={v} value={v}>{rotuloEstadoProposto(v)}</option>)}
         </select>
@@ -51,11 +52,11 @@ export default function BarraStatus({ nomeFluxo, aberto, estado, onEstado, onExc
         </button>
       )}
       {aberto === "proposto" && estado === "rascunho" && (
-        <span className="rounded-md border border-amber-300 bg-amber-50 px-1 py-0.5 text-amber-900">
+        <span className="max-sm:hidden rounded-md border border-amber-300 bg-amber-50 px-1 py-0.5 text-amber-900">
           Proposto em rascunho · estimativa, não aprovada
         </span>
       )}
-      <span className="ml-auto flex items-center gap-3">
+      <span className="ml-auto flex shrink-0 items-center gap-3">
         <span data-testid="dica-paleta" className="text-micro text-gray-600 max-sm:hidden" title="Buscar atividade ou comando">
           <kbd className="rounded-md border bg-white px-1">Ctrl K</kbd> buscar
         </span>

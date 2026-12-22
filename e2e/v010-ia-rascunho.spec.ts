@@ -45,7 +45,7 @@ async function abrirRascunho(page: Page) {
 }
 async function conectar(page: Page) {
   await abrirRascunho(page);
-  await page.getByRole("button", { name: "Conectar IA" }).click();
+  await page.getByTestId("ia-rascunho").getByRole("button", { name: "Conectar IA" }).click();
   await page.getByRole("link", { name: "Autorizar" }).click();
   await expect(page.getByRole("button", { name: "Organizar com IA" })).toBeVisible();
 }
@@ -55,7 +55,7 @@ test("conectar, revisar o envio, organizar, conferir e gerar", async ({ page }) 
   await abrirRascunho(page);
   await foto(page, "1-desconectada");
   expect(pedidos).toHaveLength(0);
-  await page.getByRole("button", { name: "Conectar IA" }).click();
+  await page.getByTestId("ia-rascunho").getByRole("button", { name: "Conectar IA" }).click();
   await page.getByRole("link", { name: "Autorizar" }).click();
   // Volta com o texto que estava lá, sem o código no endereço e com a chave só na sessão.
   const campo = page.getByLabel("Processo em texto");
@@ -100,7 +100,7 @@ test("sem crédito avisa e preserva o texto; chave recusada desconecta; desconec
   status = 401;
   await page.getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(ia.getByRole("alert")).toContainText("Conecte de novo");
-  await expect(page.getByRole("button", { name: "Conectar IA" })).toBeVisible();
+  await expect(page.getByTestId("ia-rascunho").getByRole("button", { name: "Conectar IA" })).toBeVisible();
   expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]))).not.toContain("sk-or-teste");
 });
 
@@ -124,7 +124,7 @@ test("lembrar guarda a conexão; endereço com código de outra origem é ignora
   expect(pedidos).toHaveLength(0);
   await abrirRascunho(page);
   await page.getByLabel("Lembrar neste computador").check();
-  await page.getByRole("button", { name: "Conectar IA" }).click();
+  await page.getByTestId("ia-rascunho").getByRole("button", { name: "Conectar IA" }).click();
   await page.getByRole("link", { name: "Autorizar" }).click();
   await expect(page.getByRole("button", { name: "Desconectar" })).toBeVisible();
   await page.evaluate(() => sessionStorage.clear());

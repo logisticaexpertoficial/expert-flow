@@ -15,8 +15,8 @@ test("consolidado começa aberto só a partir de 1280 px e nunca no celular", ()
   assert.match(ler("../src/components/ConsolidadoFluxo.tsx"), /useState\(\(\) => consolidadoComecaAberto\(window\.innerWidth, ehCelular\(\)\)\)/);
 });
 
-test("abaixo de xl, Tabela e Entregar viram só ícone sem perder o nome acessível nem o rótulo no celular", () => {
-  assert.match(ler("../src/components/BarraFluxo.tsx"), /<span className="sm:max-xl:sr-only">Tabela<\/span>/);
+test("abaixo de 2xl (Tabela) e de xl (Entregar) viram só ícone sem perder o nome acessível nem o rótulo no celular", () => {
+  assert.match(ler("../src/components/BarraFluxo.tsx"), /<span className="sm:max-2xl:sr-only">Tabela<\/span>/);
   const entregar = ler("../src/components/CompartilharFluxo.tsx");
   assert.match(entregar, /<span className="sm:max-xl:sr-only">Entregar<\/span>/);
   assert.match(entregar, /aria-label="Entregar ao cliente"/);

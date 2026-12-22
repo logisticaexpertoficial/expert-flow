@@ -21,7 +21,7 @@ test("backup registra versão do app e avisa sem impedir leitura de versão mais
   assert.equal(avisoVersaoBackup("{"), null);
 });
 
-test("versão exibida no app é a mesma do package.json", () => {
-  const pacote = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  assert.equal(versaoApp, pacote.version);
+test("versão exibida no app é a mais recente do CHANGELOG", () => {
+  const historico = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+  assert.equal(versaoApp, historico.match(/^## (\d+\.\d+\.\d+)/m)?.[1]);
 });

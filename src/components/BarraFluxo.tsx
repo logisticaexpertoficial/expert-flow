@@ -3,13 +3,14 @@
 import { useMemo } from "react";
 import { sugestoesAutomacao } from "@/lib/sugestoes";
 import { foco } from "@/lib/foco";
-import { PanelRight, Plus, Sparkles, Table2 } from "lucide-react";
+import { Lightbulb, PanelRight, Plus, Table2 } from "lucide-react";
 import { nomeExibicaoFluxo } from "@/lib/nomeExibicaoFluxo";
 import { limparNomeExemplo } from "@/lib/migracao";
 import SeloExemplo from "./SeloExemplo";
 import { usePreferencias } from "@/lib/preferencias";
 import { useBlueprint } from "@/lib/store";
 import type { Cliente, Fluxo } from "@/lib/tipos";
+import BotaoIA from "./BotaoIA";
 import CompartilharFluxo from "./CompartilharFluxo";
 
 /**
@@ -33,12 +34,12 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
   // UX-30: abre o diálogo (onde está o custo + sugestões opcionais); ele cria o Proposto e abre o cenário.
   const criar = () => usePreferencias.getState().abrirCriarProposto(true);
   const botao = (ativo: boolean) =>
-    `px-2.5 py-1 rounded-md text-sm whitespace-nowrap max-sm:min-h-[44px] max-sm:min-w-[44px] max-sm:px-2 ${foco} ${ativo ? "bg-white shadow-sm text-blue-700 font-semibold ring-1 ring-gray-200" : "text-gray-600 hover:bg-white/60 hover:text-gray-900"}`;
+    `px-2.5 py-1 rounded-md text-sm whitespace-nowrap max-sm:min-h-[44px] max-sm:min-w-[44px] max-sm:px-1.5 ${foco} ${ativo ? "bg-white shadow-sm text-blue-700 font-semibold ring-1 ring-gray-200" : "text-gray-600 hover:bg-white/60 hover:text-gray-900"}`;
   const icone = (ativo: boolean) =>
     `flex items-center gap-1.5 rounded-md px-2 py-1 text-sm whitespace-nowrap ${foco} ${ativo ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`;
 
   return (
-    <div className="flex min-w-[18rem] flex-1 items-center gap-2 sm:max-xl:flex-wrap max-sm:min-w-0 max-sm:gap-1.5" data-testid="barra-fluxo">
+    <div className="flex min-w-[18rem] flex-1 items-center gap-2 sm:max-xl:flex-wrap max-sm:min-w-0 max-sm:justify-end max-sm:gap-1" data-testid="barra-fluxo">
       {/* A7: o nome usa a largura disponível (encolhe só quando falta espaço); title = nome completo. */}
       {origemFluxos.map((id, i) => { const pai = cliente.fluxos.find((f) => f.id === id); return pai ? <span key={`${id}-${i}`} className="flex items-center gap-2 text-sm"><button className="text-blue-700 hover:underline" onClick={() => selecionar({ fluxoId: id, origemFluxos: origemFluxos.slice(0, i), etapaSelecionadaId: null })}>{nomeExibicaoFluxo(limparNomeExemplo(pai.nome))}</button><span>›</span></span> : null; })}
       {/* No celular com Proposto o nome não cabe aqui: aparece na faixa de estado, embaixo do desenho. */}
@@ -91,13 +92,14 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
             definirLayout({ painel: true });
             abrirAnalise();
           }}
-          className={`relative flex h-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-violet-100 px-2.5 text-sm font-medium text-violet-800 hover:bg-violet-200 max-sm:h-11 max-sm:w-11 max-sm:px-0 ${foco}`}
+          className={`relative flex h-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-blue-50 px-2.5 text-sm font-medium text-blue-800 hover:bg-blue-100 max-sm:h-11 max-sm:w-11 max-sm:px-0 max-[389px]:hidden ${foco}`}
         >
-          <Sparkles size={15} aria-hidden="true" />
-          <span className="max-sm:hidden">Sugestões ({disponiveis})</span>
-          <span aria-hidden="true" className="absolute right-0 top-0 sm:hidden rounded-md bg-violet-100 px-0.5 text-xs font-semibold tabular-nums">{disponiveis}</span>
+          <Lightbulb size={15} aria-hidden="true" />
+          <span className="max-sm:hidden"><span className="sm:max-2xl:sr-only">Sugestões </span>({disponiveis})</span>
+          <span aria-hidden="true" className="absolute right-0 top-0 sm:hidden rounded-md bg-blue-50 px-0.5 text-xs font-semibold tabular-nums">{disponiveis}</span>
         </button>
       )}
+      <BotaoIA />
       {/* No celular estes controles ficam no menu "Mais ações" (MenuCelular). */}
       <div className="ml-auto flex shrink-0 items-center gap-1 max-sm:hidden">
         <button
@@ -106,8 +108,8 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
           title={visao === "tabela" ? "Voltar ao desenho (a seleção é mantida)" : "Ver as atividades em tabela, com filtros e ordenação"}
           className={icone(visao === "tabela")}
         >
-          {/* Abaixo de xl só o ícone (o nome acessível continua), para a barra não sobrepor o salvamento. */}
-          <Table2 size={15} aria-hidden="true" /> <span className="sm:max-xl:sr-only">Tabela</span>
+          {/* Abaixo de 2xl só o ícone (o nome acessível continua), para a barra não sobrepor o salvamento. */}
+          <Table2 size={15} aria-hidden="true" /> <span className="sm:max-2xl:sr-only">Tabela</span>
         </button>
         <CompartilharFluxo cliente={cliente} fluxo={fluxo} classeBotao={icone(false)} />
         <button

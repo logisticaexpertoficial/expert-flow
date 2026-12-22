@@ -20,6 +20,17 @@ const DURACAO_ENQUADRAR = 200;
 /** Folga (px na tela) entre o fluxo enquadrado e os painéis flutuantes. */
 const FOLGA_PAINEIS = 20;
 
+/** Abertura legível (fluxo largo demais para caber): desce o desenho se a primeira tela ficaria sob a barra de ferramentas. */
+function abaixoDasFerramentas(vp: { x: number; y: number; zoom: number }, limites: { x: number; y: number; width: number; height: number }, desenho: HTMLElement | null) {
+  const tela = desenho?.querySelector(".react-flow")?.getBoundingClientRect();
+  const barra = desenho?.querySelector('[data-testid="ferramentas-canvas"]')?.getBoundingClientRect();
+  if (!tela || !barra) return vp;
+  const topo = limites.y * vp.zoom + vp.y;
+  const direita = (limites.x + limites.width) * vp.zoom + vp.x;
+  const minimo = barra.bottom - tela.top + FOLGA_PAINEIS;
+  return direita > barra.left - tela.left && topo < minimo ? { ...vp, y: vp.y + minimo - topo } : vp;
+}
+
 /** Áreas do desenho sem painéis por cima: entre a paleta e o card de custo, e a faixa abaixo dos dois. */
 function areasLivres(desenho: HTMLElement | null) {
   const tela = desenho?.querySelector(".react-flow")?.getBoundingClientRect();
@@ -30,11 +41,16 @@ function areasLivres(desenho: HTMLElement | null) {
   };
   const paleta = medir(".react-flow__panel.top.left");
   const card = medir('[data-testid="consolidado-fluxo"]');
+  const ferramentas = medir('[data-testid="ferramentas-canvas"]');
   const legenda = medir(".react-flow__panel.bottom.left:not(.react-flow__controls)");
   const base = (legenda?.top ?? tela.height) - FOLGA_PAINEIS;
-  const sobPaineis = Math.max(paleta?.bottom ?? 0, card?.bottom ?? 0) + FOLGA_PAINEIS;
+  const sobPaineis = Math.max(paleta?.bottom ?? 0, card?.bottom ?? 0, ferramentas?.bottom ?? 0) + FOLGA_PAINEIS;
+  const esquerda = (paleta?.right ?? 0) + FOLGA_PAINEIS;
+  const direitaCard = card?.left ?? tela.width;
   return [
-    { esquerda: (paleta?.right ?? 0) + FOLGA_PAINEIS, topo: FOLGA_PAINEIS, direita: (card?.left ?? tela.width) - FOLGA_PAINEIS, base },
+    // "Conectar" e "Ver como cargo" passam da largura do card: ou o fluxo fica à esquerda deles, ou abaixo.
+    { esquerda, topo: FOLGA_PAINEIS, direita: Math.min(direitaCard, ferramentas?.left ?? tela.width) - FOLGA_PAINEIS, base },
+    { esquerda, topo: (ferramentas?.bottom ?? 0) + FOLGA_PAINEIS, direita: direitaCard - FOLGA_PAINEIS, base },
     { esquerda: FOLGA_PAINEIS, topo: sobPaineis, direita: tela.width - FOLGA_PAINEIS, base },
   ];
 }
@@ -100,7 +116,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
       // No celular o consolidado fica sobre o canto superior: começa o desenho abaixo dele.
       const ferramentas = areaDesenho.current?.querySelector<HTMLElement>(".react-flow__panel.top.right");
       if (vp && ehCelular() && ferramentas) vp.y = Math.max(vp.y, ferramentas.offsetTop + ferramentas.offsetHeight + 16 - getRectOfNodes(nos).y * vp.zoom);
-      if (vp) setViewport(vp);
+      if (vp) setViewport(ehCelular() ? vp : abaixoDasFerramentas(vp, getRectOfNodes(nos), areaDesenho.current));
     });
     return () => cancelAnimationFrame(quadro);
   }, [montagem, nosProntos, etapaSelecionadaId, getNodes, setViewport, lojaFluxo]);
@@ -110,12 +126,13 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     if (!nos.length) return;
     const { width, height } = lojaFluxo.getState();
     const limites = getRectOfNodes(nos);
-    const vp = (ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current)))
+    const livre = ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current));
+    const vp = livre
       ?? enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo())
       ?? getViewportForBounds(limites, width, height, ZOOM_MINIMO, ENQUADRAR.maxZoom, ENQUADRAR.padding);
     const ferramentas = areaDesenho.current?.querySelector<HTMLElement>(".react-flow__panel.top.right");
     if (ehCelular() && ferramentas) vp.y = Math.max(vp.y, ferramentas.offsetTop + ferramentas.offsetHeight + 16 - limites.y * vp.zoom);
-    setViewport(vp, { duration: DURACAO_ENQUADRAR });
+    setViewport(ehCelular() || livre ? vp : abaixoDasFerramentas(vp, limites, areaDesenho.current), { duration: DURACAO_ENQUADRAR });
   };
   // Trackpad: dois dedos movem o desenho; roda do mouse e pinça (ctrl+roda) continuam no zoom do React Flow.
   useEffect(() => {

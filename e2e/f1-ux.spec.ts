@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LIMIAR_DISTANTE } from "../src/lib/lod";
 
-// F1 UX: chrome progressivo (canvas ≥ 70%, 9 controles persistentes), tabela, lente de cargo,
+// F1 UX: chrome progressivo (canvas ≥ 70%, 10 controles persistentes), tabela, lente de cargo,
 // edição rápida persistente, LOD, pan por trackpad, ranking com subprocessos e relatório.
 // Capturas em .smoke/f1/ (fora do git). Sem preferência salva: navegação e painel recolhidos.
 
@@ -53,7 +53,7 @@ async function medir(page: Page) {
 
 const etapa = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="${id}"]`);
 
-test("B1: chrome recolhido — canvas ≥ 70% da viewport e 9 controles persistentes; painel sob demanda e persistido", async ({ page }) => {
+test("B1: chrome recolhido — canvas ≥ 70% da viewport e 10 controles persistentes; painel sob demanda e persistido", async ({ page }) => {
   const erros = vigiarErros(page);
   const medicoes: Record<string, unknown> = {};
   for (const [w, h] of [
@@ -71,7 +71,7 @@ test("B1: chrome recolhido — canvas ≥ 70% da viewport e 9 controles persiste
     medicoes[`${w}x${h}`] = m;
     console.log(`MEDICAO ${w}x${h}: canvas ${(m.razao * 100).toFixed(1)}% · ${m.controles.length} controles: ${m.controles.join(" | ")}`);
     expect(m.razao).toBeGreaterThanOrEqual(0.7);
-    expect(m.controles).toHaveLength(9);
+    expect(m.controles).toHaveLength(10);
     expect(m.controles).toContainEqual(expect.stringMatching(/^Sugestões \(\d+\)$/));
     expect(m.controles).not.toContain("Estado do Proposto");
     expect(m.controles).toContain("Clínica Exemplo");

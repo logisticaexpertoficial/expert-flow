@@ -37,6 +37,22 @@ export function apagarChave(a: Armazens): void {
   a.local.removeItem(CHAVE_API);
 }
 
+/** Conecta com uma chave que a pessoa já tem. Só guarda depois de o OpenRouter confirmar. Devolve o erro, ou `null`. */
+export async function conectarComChave(a: Armazens, digitada: string, lembrar: boolean, buscar: typeof fetch = fetch): Promise<string | null> {
+  const chave = digitada.trim();
+  if (!/^sk-or-[\w-]{8,}$/.test(chave)) return "Cole a chave inteira do OpenRouter. Ela começa com sk-or-.";
+  try {
+    const r = await buscar(`${ORIGEM_IA}/api/v1/key`, { headers: { Authorization: `Bearer ${chave}` } });
+    if (r.status === 401 || r.status === 403) return "O OpenRouter recusou esta chave. Confira se ela está ativa.";
+    if (!r.ok) return "O OpenRouter não respondeu direito. Tente de novo em um minuto.";
+  } catch {
+    return "Não foi possível falar com o OpenRouter. Confira a internet e tente de novo.";
+  }
+  apagarChave(a);
+  (lembrar ? a.local : a.sessao).setItem(CHAVE_API, chave);
+  return null;
+}
+
 /** Guarda o texto em edição (a página sai para o login) e devolve o endereço de autorização. */
 export async function prepararLogin(a: Armazens, origem: string, texto: string, lembrar: boolean): Promise<string> {
   const pendente: LoginPendente = { verificador: aleatorio(), estado: aleatorio(), lembrar, texto, em: Date.now() };
@@ -70,9 +86,8 @@ export async function concluirLogin(a: Armazens, parametros: URLSearchParams, bu
   const falha = (erro: string): RetornoLogin => ({ situacao: "erro", texto: p.texto, erro });
   const codigo = parametros.get("code");
   if (!codigo) return { situacao: "cancelada", texto: p.texto };
-  // O PKCE já amarra o código a esta aba; o `state`, quando volta, tem de ser o que enviamos.
-  const estado = parametros.get("state");
-  if (estado !== null && estado !== p.estado) return falha("A resposta do login não confere com o pedido. Tente conectar de novo.");
+  // O OpenRouter devolve o `state` em todo login autorizado: sem ele, ou com outro, a volta não é a que pedimos.
+  if (parametros.get("state") !== p.estado) return falha("A resposta do login não confere com o pedido. Tente conectar de novo.");
   if (Date.now() - p.em > VALIDADE_LOGIN_MS) return falha("O login demorou demais e expirou. Tente conectar de novo.");
   try {
     const r = await buscar(`${ORIGEM_IA}/api/v1/auth/keys`, {

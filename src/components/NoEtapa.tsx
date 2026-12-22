@@ -12,7 +12,7 @@ import { identidadeCargo } from "@/lib/coresCargo";
 import { situacaoCusto } from "@/lib/custos";
 import { formatarBRL, formatarBRLCanvas, formatarDuracao, formatarNumero, variacaoDeCusto } from "@/lib/formato";
 import { focoLente } from "@/lib/lente";
-import { fonteTituloAtividade, fonteValorDistante, nivelDetalhe, tamanhoPontoDistante, zoomArredondado } from "@/lib/lod";
+import { fonteQueCabe, fonteTituloAtividade, fonteValorDistante, nivelDetalhe, tamanhoPontoDistante, zoomArredondado } from "@/lib/lod";
 import { resumirLogos } from "@/lib/logos-sistemas";
 import { INFO_MODO } from "@/lib/modos";
 import { composicaoAtividade, tooltipComposicao } from "@/lib/composicao";
@@ -53,6 +53,9 @@ function PontoPendente({ texto, testId, tamanho }: { texto: string; testId?: str
  * De longe (LOD) vira resumo legível: título e R$/mês (a cor indica o modo). Marcas sutis: ponto de Atual/Proposto,
  * borda sólida e raio para oportunidade.
  */
+/** Largura útil do texto no card (w-52, menos borda e respiros). */
+const LARGURA_TEXTO_CARD = 184;
+
 function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
   const { tetoTitulo, previa, clienteCalculos, classes, lenteCargoId, deltaEtapas, custos } = useContextoCanvas();
   const encerrarRenomeacao = useRenomeacao(id);
@@ -87,7 +90,7 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
   const dif = deltaEtapas.get(id);
   const difTexto = dif
     ? dif.status === "nova"
-      ? `nova · ↑ ${formatarBRLCanvas(Math.abs(dif.delta))}`
+      ? `nova ↑ ${formatarBRLCanvas(Math.abs(dif.delta))}`
       : Math.abs(dif.delta) < 0.005
         ? null
         : `${variacaoDeCusto(-dif.delta).seta} ${formatarBRLCanvas(Math.abs(dif.delta))}`
@@ -98,6 +101,7 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
       : `Custo direto vs. cenário atual: ${dif.delta < 0 ? "↓ economia de" : "↑ aumento de"} ${formatarBRL(Math.abs(dif.delta), "mês")}`
     : "";
   const difCor = !dif ? "" : dif.delta < 0 ? "bg-economia-fundo text-economia-escuro ring-emerald-300" : dif.delta > 0 ? "bg-red-50 text-red-700 ring-red-300" : "bg-gray-50 text-gray-600 ring-gray-300";
+  const difTextoCor = !dif || dif.delta === 0 ? "text-gray-600" : dif.delta < 0 ? "text-economia-escuro" : "text-red-700";
   const valorTexto = formatarBRLCanvas(custo.mensal);
   const tempoTexto = custo.tempoMinutos > 0 ? formatarDuracao(custo.tempoMinutos) : null;
   const sistemasTexto = custo.sistemas.length
@@ -159,14 +163,14 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
           )}
         </span>
       )}
-      {difTexto && (
+      {difTexto && !distante && (
         // Selo fora do fluxo do layout (absoluto, na borda de baixo): o tamanho do nó não muda no Proposto.
         <span
           data-testid="delta-atividade"
           data-sinal={dif!.delta < 0 ? "economia" : "aumento"}
           title={difTitulo}
-          className={`absolute bottom-0 right-2 z-[3] translate-y-1/2 whitespace-nowrap rounded-full px-1.5 leading-4 tabular-nums ring-1 ${difCor}`}
-          style={{ fontSize: distante ? Math.max(11, Math.min(fonteValor * 0.7, 22)) : 11 }}
+          className={`absolute -right-1 bottom-0 z-[3] translate-y-1/2 whitespace-nowrap rounded-full px-1.5 leading-4 tabular-nums ring-1 ${difCor}`}
+          style={{ fontSize: 11 }}
         >
           {difTexto}
           <span className="sr-only"> por mês vs. cenário atual</span>
@@ -192,7 +196,15 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
                 <span data-testid="valor-distante" className="whitespace-nowrap font-medium text-gray-600">
                   {formatarBRLCanvas(custo.mensal)}
                 </span>
-                <span className="whitespace-nowrap font-medium text-gray-600">/mês</span>
+                {difTexto ? (
+                  // De longe a etiqueta ocupa a linha do "/mês", dentro do card: na borda ela cobria o conector de baixo.
+                  <span data-testid="delta-atividade" data-sinal={dif!.delta < 0 ? "economia" : "aumento"} title={difTitulo} className={`whitespace-nowrap font-semibold ${difTextoCor}`} style={{ fontSize: fonteQueCabe(difTexto.replace("nova ", ""), LARGURA_TEXTO_CARD, fonteValor, true) }}>
+                    {dif!.status === "nova" ? difTexto.replace("nova ", "") : difTexto}
+                    <span className="sr-only"> por mês vs. cenário atual{dif!.status === "nova" ? " (atividade nova)" : ""}</span>
+                  </span>
+                ) : (
+                  <span className="whitespace-nowrap font-medium text-gray-600">/mês</span>
+                )}
               </>
             ) : (
               // UX-nota: entre fixo × escalar; escolhido escalar com a fonte do valor (≈0,6em), para o ponto não sumir de longe.

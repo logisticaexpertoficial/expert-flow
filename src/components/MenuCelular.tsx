@@ -2,12 +2,14 @@
 
 import { foco } from "@/lib/foco";
 import { useEffect, useRef, useState } from "react";
-import { MoreHorizontal, PanelRight, Plus, Search, Table2, Trash2 } from "lucide-react";
+import { Lightbulb, MoreHorizontal, PanelRight, Plus, Search, Sparkles, Table2, Trash2 } from "lucide-react";
+import { useIA } from "@/lib/ia/estado";
 import { removerProposto } from "@/lib/operacoes";
 import { usePreferencias } from "@/lib/preferencias";
 import { CADASTROS, contagemCadastro, type Cadastro, type EstadoSalvamento, useBlueprint } from "@/lib/store";
 import type { Cliente, Fluxo } from "@/lib/tipos";
 import { ICONE_CADASTRO } from "./AtalhosCadastro";
+import { abrirIA } from "./BotaoIA";
 import { avisarExclusao } from "./AvisoDesfazer";
 import CompartilharFluxo from "./CompartilharFluxo";
 import { useDialogo } from "./Dialogo";
@@ -23,11 +25,14 @@ export default function MenuCelular({
   fluxo,
   salvamento,
   textoSalvamento,
+  abrirAnalise,
 }: {
   cliente: Cliente;
   fluxo: Fluxo | null;
   salvamento: EstadoSalvamento;
   textoSalvamento: string;
+  /** Abre o painel na análise, com as sugestões. */
+  abrirAnalise: () => void;
 }) {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
@@ -38,6 +43,7 @@ export default function MenuCelular({
   const atualizarFluxo = useBlueprint((s) => s.atualizarFluxo);
   const painel = usePreferencias((s) => s.painel);
   const definirLayout = usePreferencias((s) => s.definir);
+  const iaConectada = useIA((s) => s.conectada);
   const problema = salvamento === "erro" || salvamento === "outra-aba";
 
   useEffect(() => {
@@ -121,6 +127,25 @@ export default function MenuCelular({
               >
                 <Search size={16} aria-hidden="true" className="text-gray-500" />
                 Buscar atividade ou comando
+              </button>
+              <button role="menuitem" data-testid="menu-ia" onClick={fazer(abrirIA)} className={item}>
+                <Sparkles size={16} aria-hidden="true" className="text-violet-700" />
+                {iaConectada ? "Organizar texto com IA" : "Conectar IA / API"}
+                {iaConectada && <span aria-hidden="true" className="ml-auto h-2 w-2 rounded-full bg-economia" />}
+              </button>
+              {/* Em telas de 360 px o botão de Sugestões não cabe no topo. */}
+              <button
+                role="menuitem"
+                data-testid="menu-sugestoes"
+                onClick={fazer(() => {
+                  selecionar({ etapaSelecionadaId: null, ...(visao === "comparativo" ? { visao: "desenho" } : {}) });
+                  definirLayout({ painel: true });
+                  abrirAnalise();
+                })}
+                className={`${item} min-[390px]:hidden`}
+              >
+                <Lightbulb size={16} aria-hidden="true" className="text-gray-500" />
+                Análise e sugestões
               </button>
               <button
                 role="menuitem"

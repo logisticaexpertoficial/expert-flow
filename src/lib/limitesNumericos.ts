@@ -13,6 +13,8 @@ export const MAXIMO = {
   custoPorUso: 1_000_000,
   /** Horas de um mês de 31 dias. */
   horasPorMes: 744,
+  salarioMensal: 1_000_000,
+  encargosPercentual: 300,
   quantidade: 1_000_000,
   investimento: 1_000_000_000,
 } as const;

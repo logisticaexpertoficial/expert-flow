@@ -105,7 +105,11 @@ export default function Home() {
 
   // Volta do login da IA (OpenRouter): conclui a conexão e reabre o Rascunho com o texto que estava lá.
   useEffect(() => {
-    void useIA.getState().concluir().then((voltou) => { if (voltou) usePreferencias.getState().abrirRascunho(true); });
+    void useIA.getState().concluir().then((reabrir) => {
+      if (reabrir === "rascunho") usePreferencias.getState().abrirRascunho(true);
+      else if (reabrir === "janela") useIA.setState({ janela: true });
+    });
+    useIA.getState().atualizar();
   }, []);
 
   // Atalhos: [ = navegação, ] = painel (fora de campos de texto).
@@ -160,7 +164,7 @@ export default function Home() {
   }
 
   return (
-    <div className="relative flex h-screen">
+    <div className="relative flex h-dvh">
       {nav && <Sidebar onboardingVisivel={mostrarOnboarding} />}
       <main className="flex-1 flex flex-col min-w-0">
         {textoLongo && <p role="status" className="bg-amber-50 px-3 text-sm">Há textos salvos acima de 10.000 caracteres. Foram preservados; exporte um backup antes de editar.</p>}
@@ -197,6 +201,7 @@ export default function Home() {
               fluxo={fluxo}
               salvamento={salvamento}
               textoSalvamento={textoSalvamento}
+              abrirAnalise={() => setPedidoAnalise((pedido) => pedido + 1)}
             />
           )}
           <div

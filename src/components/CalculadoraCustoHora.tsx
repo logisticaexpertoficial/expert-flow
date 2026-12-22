@@ -1,24 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { calcularCustoHora } from "@/lib/custoHora";
-import { formatarBRL, lerNumero } from "@/lib/formato";
+import { foco } from "@/lib/foco";
+import { formatarBRL } from "@/lib/formato";
+import { lerCampo, MAXIMO } from "@/lib/limitesNumericos";
 
+const CAMPOS = [
+  { id: "salario", rotulo: "Salário mensal (R$)", maximo: MAXIMO.salarioMensal },
+  { id: "encargos", rotulo: "Encargos/benefícios (%)", maximo: MAXIMO.encargosPercentual },
+  { id: "horas", rotulo: "Horas/mês", maximo: MAXIMO.horasPorMes },
+] as const;
 
 export default function CalculadoraCustoHora({ aplicar }: { aplicar: (valor: number) => void }) {
-  const [salario, setSalario] = useState("");
-  const [encargos, setEncargos] = useState("0");
-  const [horas, setHoras] = useState("220");
-  const custo = calcularCustoHora(lerNumero(salario), lerNumero(encargos), lerNumero(horas));
+  const base = useId();
+  const [textos, setTextos] = useState({ salario: "", encargos: "0", horas: "220" });
+  const lidos = CAMPOS.map((c) => {
+    const l = lerCampo(textos[c.id], c.maximo);
+    return { ...c, valor: l.valor, erro: l.erro ?? (c.id === "horas" && l.valor === 0 ? "Precisa ser maior que zero" : null) };
+  });
+  const erros = lidos.filter((l) => l.erro);
+  const bruto = erros.length ? null : calcularCustoHora(lidos[0].valor, lidos[1].valor, lidos[2].valor);
+  const acima = bruto !== null && bruto > MAXIMO.custoHora;
+  const custo = acima ? null : bruto;
   return <details className="col-span-2 text-xs max-sm:order-2 text-gray-500">
     <summary className="w-fit cursor-pointer rounded-md focus-visible:ring-2 focus-visible:ring-blue-500">Calcular a partir do salário</summary>
-    <div className="mt-3 grid gap-3 rounded-md bg-gray-50 p-3 grid-cols-3">
-      <label>Salário mensal (R$)<input inputMode="decimal" value={salario} onChange={(e) => setSalario(e.target.value)} aria-label="Salário mensal (R$)" className="mt-1 w-full rounded-md border px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
-      <label>Encargos/benefícios (%)<input inputMode="decimal" value={encargos} onChange={(e) => setEncargos(e.target.value)} aria-label="Encargos/benefícios (%)" className="mt-1 w-full rounded-md border px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
-      <label>Horas/mês<input inputMode="decimal" value={horas} onChange={(e) => setHoras(e.target.value)} aria-label="Horas/mês" className="mt-1 w-full rounded-md border px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
-      <div className="col-span-3 flex items-center justify-between gap-3">
-        <span aria-live="polite" className="font-semibold tabular-nums text-gray-900">{custo === null ? "Informe valores válidos e horas maiores que zero." : `${formatarBRL(custo, "h")}`}</span>
-        <button disabled={custo === null} onClick={() => { if (custo !== null) aplicar(custo); }} className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-blue-500">Aplicar</button>
+    <div className="mt-3 grid grid-cols-3 gap-3 rounded-md bg-gray-50 p-3 text-gray-700 max-sm:grid-cols-1">
+      {lidos.map((c) => (
+        <label key={c.id} className="flex flex-col justify-between">
+          {c.rotulo}
+          <input
+            inputMode="decimal"
+            value={textos[c.id]}
+            maxLength={20}
+            onChange={(e) => setTextos((t) => ({ ...t, [c.id]: e.target.value }))}
+            aria-label={c.rotulo}
+            aria-invalid={c.erro ? true : undefined}
+            aria-describedby={c.erro ? `${base}-${c.id}` : undefined}
+            className={`mt-1 w-full rounded-md border bg-white px-2 py-1 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 ${c.erro ? "border-red-500" : ""}`}
+          />
+        </label>
+      ))}
+      {erros.length > 0 && (
+        <ul role="alert" className="col-span-full space-y-0.5 text-red-700">
+          {erros.map((c) => <li key={c.id} id={`${base}-${c.id}`}>{c.rotulo}: {c.erro!.charAt(0).toLowerCase() + c.erro!.slice(1)}.</li>)}
+        </ul>
+      )}
+      <div className="col-span-full flex items-center justify-between gap-3">
+        <span aria-live="polite" className={custo === null ? "text-gray-600" : "font-semibold tabular-nums text-gray-900"}>
+          {custo !== null ? formatarBRL(custo, "h") : acima ? "O resultado passa do máximo de R$ 100.000,00/h. Confira os valores." : erros.length ? "" : "Informe o salário para calcular."}
+        </span>
+        <button type="button" disabled={custo === null} onClick={() => { if (custo !== null) aplicar(custo); }} className={`rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40 ${foco}`}>Aplicar</button>
       </div>
     </div>
   </details>;

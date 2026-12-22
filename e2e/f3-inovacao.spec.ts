@@ -255,7 +255,7 @@ test("D: duplo clique renomeia no card; clique no painel não inicia a edição"
   expect(erros).toEqual([]);
 });
 
-test("H: com painéis fechados, 9 controles persistentes e canvas ≥ 90% (1440×900 e 1920×1080)", async ({ page }) => {
+test("H: com painéis fechados, 10 controles persistentes e canvas ≥ 90% (1440×900 e 1920×1080)", async ({ page }) => {
   const erros = vigiarErros(page);
   await preparar(page);
   const res: string[] = [];
@@ -283,7 +283,7 @@ test("H: com painéis fechados, 9 controles persistentes e canvas ≥ 90% (1440�
     });
     res.push(`${w}x${h}: canvas ${(m.razao * 100).toFixed(1)}% · ${m.controles.length} controles: ${m.controles.join(" | ")}`);
     expect(m.razao).toBeGreaterThanOrEqual(0.9);
-    expect(m.controles).toHaveLength(9);
+    expect(m.controles).toHaveLength(10);
     expect(m.controles).toContainEqual(expect.stringMatching(/^Sugestões \(\d+\)$/));
     expect(m.controles).not.toContain("Estado do Proposto");
     expect(m.controles).toContain("Clínica Exemplo");

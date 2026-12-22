@@ -9,18 +9,17 @@ import { chaveDaIA, useIA } from "@/lib/ia/estado";
 import { LIMITE_ENVIO, prepararEnvio, type Envio } from "@/lib/ia/privacidade";
 import type { Organizado } from "@/lib/ia/organizar";
 import type { Cadastro } from "@/lib/rascunhoLeitura";
+import ConexaoIA, { primarioIA } from "./ConexaoIA";
 
 const discreto = `rounded-md text-xs text-gray-600 underline underline-offset-2 hover:text-gray-900 ${foco}`;
 const secundario = `rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-800 hover:bg-gray-50 disabled:opacity-50 ${foco}`;
-const primario = `inline-flex items-center gap-1.5 rounded-md bg-violet-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-800 disabled:opacity-50 ${foco}`;
 
 /**
  * IA opcional do Rascunho. Só troca o texto do campo: a prévia, a revisão e o desenho continuam os mesmos.
  * Nada sai do navegador sem a pessoa conectar a própria conta, ver o texto e confirmar cada envio.
  */
 export default function OrganizarComIA({ texto, cadastro, onTexto }: { texto: string; cadastro: Cadastro; onTexto: (t: string) => void }) {
-  const { conectada, erro, atualizar, conectar, desconectar } = useIA();
-  const [lembrar, setLembrar] = useState(false);
+  const { conectada, erro, atualizar, desconectar } = useIA();
   const [envio, setEnvio] = useState<Envio | null>(null);
   const [trabalhando, setTrabalhando] = useState(false);
   const [falha, setFalha] = useState<string | null>(null);
@@ -63,12 +62,7 @@ export default function OrganizarComIA({ texto, cadastro, onTexto }: { texto: st
       {!conectada ? (
         <>
           <p className="text-xs text-gray-700">Texto bagunçado? A IA separa os passos e aponta o que falta. Usa a sua conta do OpenRouter, que cobra pelo uso.</p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <button type="button" onClick={() => void conectar(texto, lembrar)} className={primario}><Sparkles size={14} aria-hidden="true" /> Conectar IA</button>
-            <label className="flex items-center gap-1.5 text-xs text-gray-700">
-              <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} /> Lembrar neste computador
-            </label>
-          </div>
+          <ConexaoIA texto={texto} />
         </>
       ) : envio ? (
         <>
@@ -79,14 +73,14 @@ export default function OrganizarComIA({ texto, cadastro, onTexto }: { texto: st
             Vão junto os nomes dos cargos e sistemas cadastrados. Nomes de clientes e pessoas não são retirados: revise antes.
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled={trabalhando} onClick={() => void enviar(envio)} className={primario}>{trabalhando ? "Organizando…" : "Enviar"}</button>
+            <button type="button" disabled={trabalhando} onClick={() => void enviar(envio)} className={primarioIA}>{trabalhando ? "Organizando…" : "Enviar"}</button>
             <button type="button" onClick={cancelar} className={secundario}>Cancelar</button>
             <span role="status" className="sr-only">{trabalhando ? "Organizando o texto" : ""}</span>
           </div>
         </>
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <button type="button" disabled={!texto.trim() || longo} onClick={() => { setFalha(null); setEnvio(prepararEnvio(texto)); }} className={primario}>
+          <button type="button" disabled={!texto.trim() || longo} onClick={() => { setFalha(null); setEnvio(prepararEnvio(texto)); }} className={primarioIA}>
             <Sparkles size={14} aria-hidden="true" /> Organizar com IA
           </button>
           {resultado && <button type="button" onClick={() => { onTexto(resultado.original); setResultado(null); }} className={discreto}>Voltar ao meu texto</button>}

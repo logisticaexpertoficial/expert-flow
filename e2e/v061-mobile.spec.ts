@@ -113,10 +113,12 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
   await expect(card.getByTestId("consolidado-total")).toContainText("/mês");
   const bc = await dentroDaTela(card);
   expect(bc.width).toBeLessThanOrEqual(180);
-  expect(bc.height).toBeLessThanOrEqual(80);
+  expect(bc.height).toBeLessThanOrEqual(48);
   await card.getByRole("button", { name: /Processo consolidado/ }).tap();
   await expect(card).toHaveAttribute("data-aberto", "sim");
-  await expect(card.getByTestId("consolidado-gente")).toBeVisible();
+  const folhaCusto = page.getByTestId("consolidado-folha");
+  await expect(folhaCusto.getByTestId("consolidado-gente")).toBeVisible();
+  expect((await dentroDaTela(folhaCusto)).height).toBeLessThanOrEqual(844 * 0.62 + 1);
   await foto(page, "m07-consolidado-aberto");
   await card.getByRole("button", { name: /Processo consolidado/ }).tap();
   await expect(card).toHaveAttribute("data-aberto", "nao");

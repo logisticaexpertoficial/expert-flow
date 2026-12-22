@@ -95,7 +95,8 @@ export function ControlesCanvas({ enquadrar, nosNoMapa }: { enquadrar: () => voi
           nodeStrokeWidth={2}
           nodeBorderRadius={3}
           maskColor="rgba(241, 245, 249, 0.7)"
-          className="max-sm:!hidden"
+          // Em janela baixa a miniatura cobriria o card de custo.
+          className="max-sm:!hidden [@media(max-height:639px)]:!hidden"
         />
       )}
     </>

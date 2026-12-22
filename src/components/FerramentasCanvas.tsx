@@ -83,7 +83,7 @@ export function Paleta({ onAdicionar, ativo = null, bloqueada = false }: { onAdi
           setMais(false);
         }}
         aria-label="Rascunho a partir de texto"
-        title="Rascunho a partir de texto: cole o processo em passos e gere o desenho (offline)."
+        title="Rascunho a partir de texto: cole o processo em passos e gere o desenho."
         className={`${classe} text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${extra}`}
       >
         <FileText size={16} aria-hidden="true" />
@@ -132,7 +132,7 @@ export function Ferramentas({ cliente, cenario, temProposto, conectando, onConec
   const [ferramentas, setFerramentas] = useState(false);
 
   return (
-    <div className="flex flex-col items-end gap-1.5 text-xs">
+    <div data-testid="ferramentas-canvas" className="flex flex-col items-end gap-1.5 text-xs">
       <div className="flex flex-wrap justify-end gap-1">
         <button
           type="button"
