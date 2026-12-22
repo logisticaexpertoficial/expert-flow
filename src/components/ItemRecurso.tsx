@@ -101,9 +101,9 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
         aria-controls={idEditor}
         aria-label={`${aberto ? "Fechar" : "Editar"} ${r.nome}`}
         title={aberto ? "Fechar o editor" : "Editar quantidade, horas e custo"}
-        className={`flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-gray-50 ${foco}`}
+        className={`flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left max-sm:flex-wrap max-sm:gap-y-1.5 hover:bg-gray-50 ${foco}`}
       >
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 max-sm:basis-full">
           <span className="block min-w-0 break-words [hyphens:none] text-sm font-semibold text-gray-900">
             {r.nome || "Sem nome"}
             <span data-testid="tipo-recurso-linha" className="ml-1.5 text-xs font-normal text-gray-500">{rotuloTipo}</span>
@@ -113,7 +113,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
             {!pendente && c.custoHora.origem === "derivado" && <span className="text-gray-500"> · derivado</span>}
           </span>
         </span>
-        <span className="shrink-0 text-right tabular-nums">
+        <span className="shrink-0 text-right tabular-nums max-sm:flex max-sm:items-baseline">
           <span data-testid="custo-recurso" className="block text-sm font-semibold text-gray-900">{formatarBRL(c.mensal)}</span>
           <span className="block text-micro text-gray-500">/mês</span>
         </span>
@@ -127,8 +127,8 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
           {aberto ? "Fechar" : "Editar"}
         </span>
       </button>
-      <button type="button" onClick={onDuplicar} aria-label={`Duplicar recurso ${r.nome}`} title="Duplicar recurso" className={`shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${foco}`}><Copy size={15} aria-hidden="true" /></button>
-      <button type="button" onClick={onRemover} aria-label={`Excluir recurso ${r.nome}`} title="Excluir recurso" className={`shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-red-50 hover:text-red-600 ${foco}`}><Trash2 size={15} aria-hidden="true" /></button>
+      <button type="button" onClick={onDuplicar} aria-label={`Duplicar equipamento ${r.nome}`} title="Duplicar equipamento" className={`shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${foco}`}><Copy size={15} aria-hidden="true" /></button>
+      <button type="button" onClick={onRemover} aria-label={`Excluir equipamento ${r.nome}`} title="Excluir equipamento" className={`shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-red-50 hover:text-red-600 ${foco}`}><Trash2 size={15} aria-hidden="true" /></button>
       </div>
 
       {aberto && (
@@ -136,7 +136,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
           <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-x-3 gap-y-2">
             <div className="col-span-2 min-w-0">
               <label htmlFor={`nome-${r.id}`} className={rotulo}>Nome</label>
-              <input maxLength={MAX_NOME} id={`nome-${r.id}`} aria-label="Nome do recurso" value={r.nome}
+              <input maxLength={MAX_NOME} id={`nome-${r.id}`} aria-label="Nome do equipamento" value={r.nome}
                 onChange={(e) => onAlterar({ nome: e.target.value })}
                 className={`${campo} font-semibold text-gray-900`} />
             </div>
@@ -148,14 +148,14 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
                   data-testid="abrir-gerenciar-tipos"
                   aria-expanded={gerenciando}
                   aria-label="Editar lista de tipos"
-                  title="Adicionar, renomear ou excluir tipos (vale para todos os recursos deste cliente)"
+                  title="Adicionar, renomear ou excluir tipos (vale para todos os equipamentos deste cliente)"
                   onClick={() => setGerenciando((g) => !g)}
                   className={`mb-1 rounded-md text-micro font-medium text-blue-600 hover:underline ${foco}`}
                 >
                   {gerenciando ? "Fechar lista" : "Editar lista"}
                 </button>
               </div>
-              <select id={`tipo-${r.id}`} aria-label="Tipo do recurso" value={criandoTipo ? NOVO_TIPO : r.tipo}
+              <select id={`tipo-${r.id}`} aria-label="Tipo do equipamento" value={criandoTipo ? NOVO_TIPO : r.tipo}
                 onChange={(e) => {
                   const tipo = e.target.value;
                   if (tipo === NOVO_TIPO) {
@@ -201,7 +201,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
                 <input
                   id={`tipo-outro-${r.id}`}
                   data-testid="tipo-personalizado"
-                  aria-label="Tipo personalizado do recurso"
+                  aria-label="Tipo personalizado do equipamento"
                   value={r.tipoPersonalizado ?? ""}
                   maxLength={MAX_TIPO_PERSONALIZADO}
                   autoFocus={focarTipo}
@@ -216,7 +216,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
                   <p className="mt-1 text-micro text-gray-500">Opcional — sem descrição, aparece como “{nomeOutro}”.</p>
                 ) : (
                   <button type="button" data-testid="salvar-tipo-na-lista" onClick={promoverOutro}
-                    title="Vira uma opção da lista de tipos, disponível para todos os recursos deste cliente"
+                    title="Vira uma opção da lista de tipos, disponível para todos os equipamentos deste cliente"
                     className={`mt-1 inline-flex items-center gap-1 rounded-md text-micro font-medium text-blue-600 hover:underline ${foco}`}>
                     <ListPlus size={12} aria-hidden="true" />Salvar “{(r.tipoPersonalizado ?? "").trim()}” na lista de tipos
                   </button>
@@ -307,13 +307,13 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
           {dup && (
             <p data-testid="aviso-duplicidade" className="flex items-start gap-1.5 text-xs text-amber-700">
               <AlertTriangle size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
-              Parece o mesmo item do sistema “{dup.nome}”. Se a locação já está na mensalidade dele, deixe o custo deste recurso vazio para não contar duas vezes.
+              Parece o mesmo item do sistema “{dup.nome}”. Se a locação já está na mensalidade dele, deixe o custo deste equipamento vazio para não contar duas vezes.
             </p>
           )}
 
           <div>
             <label htmlFor={`notas-${r.id}`} className="sr-only">Notas</label>
-            <input maxLength={10_000} id={`notas-${r.id}`} aria-label="Notas do recurso" value={r.notas} placeholder="Notas (opcional)"
+            <input maxLength={10_000} id={`notas-${r.id}`} aria-label="Notas do equipamento" value={r.notas} placeholder="Notas (opcional)"
               onChange={(e) => onAlterar({ notas: e.target.value })} className={`${campo} text-gray-700`} />
           </div>
 
@@ -425,14 +425,14 @@ function LinhaTipo({ t, uso, onRenomear, onExcluir }: {
           }}
           className={`${campo} ${erro ? "border-red-300" : ""}`}
         />
-        <span className="w-16 shrink-0 text-right text-micro tabular-nums text-gray-500" title="Recursos deste cliente com este tipo">
+        <span className="w-16 shrink-0 text-right text-micro tabular-nums text-gray-500" title="Equipamentos deste cliente com este tipo">
           {uso > 0 ? `${uso} em uso` : outro ? "coringa" : ""}
         </span>
         {outro ? (
           <span className="w-7 shrink-0" aria-hidden="true" />
         ) : (
           <button type="button" onClick={onExcluir} aria-label={`Excluir tipo ${t.nome}`}
-            title={uso > 0 ? "Os recursos com este tipo passam para Outro, com este nome na descrição" : "Excluir tipo"}
+            title={uso > 0 ? "Os equipamentos com este tipo passam para Outro, com este nome na descrição" : "Excluir tipo"}
             className={`w-7 shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-red-50 hover:text-red-600 ${foco}`}>
             <Trash2 size={14} aria-hidden="true" />
           </button>
@@ -451,11 +451,11 @@ function GerenciarTipos({ tipos, usoTipos, acoes, onFechar }: {
   onFechar: () => void;
 }) {
   return (
-    <div data-testid="gerenciar-tipos" role="group" aria-label="Lista de tipos de recurso" className="rounded-md border border-blue-100 bg-blue-50/40 p-2.5">
+    <div data-testid="gerenciar-tipos" role="group" aria-label="Lista de tipos de equipamento" className="rounded-md border border-blue-100 bg-blue-50/40 p-2.5">
       <div className="mb-1 flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-medium text-gray-800">Tipos de recurso</p>
-          <p className="text-micro text-gray-500">Renomeie no próprio campo. Vale para todos os recursos deste cliente.</p>
+          <p className="text-xs font-medium text-gray-800">Tipos de equipamento</p>
+          <p className="text-micro text-gray-500">Renomeie no próprio campo. Vale para todos os equipamentos deste cliente.</p>
         </div>
         <button type="button" onClick={onFechar} className={secundario}><Check size={13} aria-hidden="true" />Pronto</button>
       </div>

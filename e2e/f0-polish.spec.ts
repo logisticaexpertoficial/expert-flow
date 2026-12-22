@@ -133,7 +133,7 @@ test("F0: badges, incompleto, ranking, zoom/pan, tooltips e SIM/NÃO", async ({ 
   // Na face só o ponto âmbar; o que falta fica no tooltip (o painel mostra o texto).
   await expect(badge.getByRole("img", { name: "Dados de custo pendentes" })).toHaveAttribute("title", /Falta frequência/);
   await expect(badge).not.toContainText("R$");
-  await expect(page.getByTestId("aviso-custo-etapa")).toContainText("Falta frequência");
+  await expect(page.getByTestId("custo-atividade-mensal")).toContainText("Falta frequência");
   await foto(page, "2-card-incompleto");
   await page.getByRole("button", { name: "← Painel do fluxo" }).click();
   await expect(page.getByTestId("aviso-incompletas")).toContainText("Total subestimado");

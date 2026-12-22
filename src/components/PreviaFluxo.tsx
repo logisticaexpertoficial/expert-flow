@@ -111,7 +111,7 @@ export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, c
                   <dt>Tipo</dt><dd>{INFO_TIPO_ATIVIDADE[tipoAtividadeEfetivo(atividade.data).tipo].rotulo}</dd>
                   <dt>Cargo</dt><dd>{custo.cargoNome ?? "—"}</dd>
                   <dt>Sistemas</dt><dd>{custo.sistemas.map((s) => s.nome).join(", ") || "—"}</dd>
-                  <dt>Recursos</dt><dd>{cliente.recursos.filter((r) => atividade.data.recursoIds?.includes(r.id)).map((r) => r.nome).join(", ") || "—"}</dd>
+                  <dt>Equipamentos</dt><dd>{cliente.recursos.filter((r) => atividade.data.recursoIds?.includes(r.id)).map((r) => r.nome).join(", ") || "—"}</dd>
                   <dt>Tempo</dt><dd>{custo.tempoMinutos ? formatarDuracao(custo.tempoMinutos) : "—"}</dd>
                   <dt>Frequência</dt><dd>{custo.frequenciaMensal ? `${formatarNumero(custo.frequenciaMensal)}/mês` : "—"}</dd>
                   <dt>Custo direto</dt><dd>{situacaoCusto(custo).estado === "completo" ? formatarBRL(custo.mensal, "mês") : "Dados pendentes"}</dd>

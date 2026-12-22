@@ -4,7 +4,7 @@ import { focoComRecuo as foco } from "@/lib/foco";
 import { useDialogo } from "./Dialogo";
 
 import { useState } from "react";
-import { Forklift, Plus } from "lucide-react";
+import { Wrench, Plus } from "lucide-react";
 import { plural, formatarBRL, formatarHoras, formatarNumero } from "@/lib/formato";
 import { novoId } from "@/lib/id";
 import { removerRecurso } from "@/lib/operacoes";
@@ -89,7 +89,7 @@ export default function Recursos() {
       const n = usoTipos.get(t.id) ?? 0;
       if (n > 0) {
         const ok = await confirmar(
-          `Excluir o tipo "${t.nome}"?\n\n${plural(n, "recurso usa", "recursos usam")} este tipo e ${n === 1 ? "passa" : "passam"} para "${nomeTipo(tipos, TIPO_OUTRO)}" com a descrição "${t.nome}" — nada se perde.`,
+          `Excluir o tipo "${t.nome}"?\n\n${plural(n, "equipamento usa", "equipamentos usam")} este tipo e ${n === 1 ? "passa" : "passam"} para "${nomeTipo(tipos, TIPO_OUTRO)}" com a descrição "${t.nome}" — nada se perde.`,
         );
         if (!ok) return;
       }
@@ -100,7 +100,7 @@ export default function Recursos() {
   const remover = async (r: Recurso) => {
     const total = usos.get(r.id)!.total;
     const aviso = total ? `\n\nEle será desmarcado de ${plural(total, "atividade", "atividades")}.` : "";
-    if (await confirmar(`Excluir o recurso "${r.nome}"?${aviso}`)) {
+    if (await confirmar(`Excluir o equipamento "${r.nome}"?${aviso}`)) {
       atualizarCliente(cliente.id, (c) => removerRecurso(c, r.id));
     }
   };
@@ -109,23 +109,23 @@ export default function Recursos() {
     <section aria-labelledby="titulo-recursos" className="p-4">
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="titulo-recursos" className="sr-only">Recursos</h2>
-          <p className="text-sm font-medium text-gray-900 tabular-nums">{plural(cliente.recursos.length, "recurso", "recursos")}</p>
-          <p className="mt-0.5 text-xs text-gray-500">Equipamentos e ativos físicos: quantos, quantas horas e quanto custa a hora.{cliente.recursos.length > 0 && " Clique em um recurso para editar; tudo salva sozinho."}</p>
+          <h2 id="titulo-recursos" className="sr-only">Equipamentos</h2>
+          <p className="text-sm font-medium text-gray-900 tabular-nums">{plural(cliente.recursos.length, "equipamento", "equipamentos")}</p>
+          <p className="mt-0.5 text-xs text-gray-500">Quantos são, quantas horas trabalham e quanto custa a hora.</p>
         </div>
         {cliente.recursos.length > 0 && (
-          <button onClick={adicionar} className={primario}><Plus size={15} aria-hidden="true" />Adicionar recurso</button>
+          <button onClick={adicionar} className={primario}><Plus size={15} aria-hidden="true" />Adicionar equipamento</button>
         )}
       </header>
 
       {cliente.recursos.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 bg-white px-6 py-10 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-            <Forklift size={24} aria-hidden="true" />
+            <Wrench size={24} aria-hidden="true" />
           </div>
           <h3 className="font-semibold text-gray-900">Traga o chão da operação para o mapa</h3>
           <p className="mx-auto mb-5 mt-2 max-w-sm text-sm text-gray-600">Cadastre empilhadeiras, esteiras, docas e impressoras, com horas previstas e custo/hora, e vincule-os às atividades. O custo estimado entra no total do fluxo.</p>
-          <button onClick={adicionar} className={primario}><Plus size={16} aria-hidden="true" />Adicionar recurso</button>
+          <button onClick={adicionar} className={primario}><Plus size={16} aria-hidden="true" />Adicionar equipamento</button>
         </div>
       ) : (
         <>
@@ -138,16 +138,16 @@ export default function Recursos() {
             <p className="mt-1 text-xs text-gray-500 tabular-nums">
               {plural(resumo.unidades, "unidade", "unidades")} · {formatarHoras(resumo.horasTotais)} previstas/mês
               {resumo.incompletos > 0 && (
-                <span className="text-amber-700"> · {plural(resumo.incompletos, "recurso com dado faltando", "recursos com dados faltando")}</span>
+                <span className="text-amber-700"> · {plural(resumo.incompletos, "equipamento com dado faltando", "equipamentos com dados faltando")}</span>
               )}
             </p>
             {semVinculo.length > 0 && (
               <p className="mt-1 text-xs text-gray-500" data-testid="aviso-sem-vinculo">
-                {formatarBRL(semVinculoMensal, "mês")} de {plural(semVinculo.length, "recurso sem vínculo", "recursos sem vínculo")}: vincule a uma atividade para entrar no total do fluxo.
+                {formatarBRL(semVinculoMensal, "mês")} de {plural(semVinculo.length, "equipamento sem vínculo", "equipamentos sem vínculo")}: vincule a uma atividade para entrar no total do fluxo.
               </p>
             )}
           </div>
-          <ul aria-label="Recursos do cliente" className="space-y-2">
+          <ul aria-label="Equipamentos do cliente" className="space-y-2">
             {cliente.recursos.map((r) => (
               <ItemRecurso
                 key={r.id}
@@ -170,7 +170,7 @@ export default function Recursos() {
             ))}
           </ul>
           <details className="mt-4 text-xs text-gray-500">
-            <summary className={`w-fit cursor-pointer rounded-md ${foco}`}>Como os recursos entram na conta</summary>
+            <summary className={`w-fit cursor-pointer rounded-md ${foco}`}>Como os equipamentos entram na conta</summary>
             <p className="mt-2 max-w-xl">{REGRA_EQUIPAMENTOS}</p>
             <p className="mt-2 max-w-xl">{REGRA_ANTIDUPLICIDADE}</p>
           </details>

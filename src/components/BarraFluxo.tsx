@@ -41,7 +41,8 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
     <div className="flex min-w-[18rem] flex-1 items-center gap-2 sm:max-xl:flex-wrap max-sm:min-w-0 max-sm:gap-1.5" data-testid="barra-fluxo">
       {/* A7: o nome usa a largura disponível (encolhe só quando falta espaço); title = nome completo. */}
       {origemFluxos.map((id, i) => { const pai = cliente.fluxos.find((f) => f.id === id); return pai ? <span key={`${id}-${i}`} className="flex items-center gap-2 text-sm"><button className="text-blue-700 hover:underline" onClick={() => selecionar({ fluxoId: id, origemFluxos: origemFluxos.slice(0, i), etapaSelecionadaId: null })}>{nomeExibicaoFluxo(limparNomeExemplo(pai.nome))}</button><span>›</span></span> : null; })}
-      <span className="min-w-0 shrink truncate text-sm font-medium text-gray-800 sm:max-xl:min-w-[6rem] max-sm:flex-1" title={fluxo.nome}>
+      {/* No celular com Proposto o nome não cabe aqui: aparece na faixa de estado, embaixo do desenho. */}
+      <span className={`min-w-0 shrink truncate text-sm font-medium text-gray-800 sm:max-2xl:min-w-[6rem] ${temProposto ? "max-sm:hidden" : "max-sm:flex-1"}`} title={fluxo.nome}>
         {nomeExibicaoFluxo(limparNomeExemplo(fluxo.nome))}
       </span>
       {(fluxo.exemplo || cliente.exemplo) && <span className={temProposto ? "contents max-sm:hidden" : "contents"}><SeloExemplo /></span>}

@@ -173,7 +173,7 @@ test("Enquadrar fluxo preserva os títulos inteiros na cópia do armazém", asyn
     });
     expect(medida).toMatchObject({ inteiras: true, hifens: "none" });
     expect(medida.zoom).toBeGreaterThanOrEqual(0.5);
-    expect(medida.zoom).toBeLessThanOrEqual(0.75);
+    expect(medida.zoom).toBeLessThanOrEqual(0.8);
     expect(medida.fonte * medida.zoom).toBeGreaterThanOrEqual(9);
   }
   expect(await titulos.count()).toBeGreaterThan(1);

@@ -23,12 +23,13 @@ import { ehTipoAtividade, INFO_TIPO_ATIVIDADE, ORDEM_TIPOS_ATIVIDADE, tipoAtivid
 import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 import IconeTipoAtividade from "./IconeTipoAtividade";
-import ComposicaoCaixa from "./ComposicaoCaixa";
+import TaxaDaAtividade from "./TaxaDaAtividade";
+import VinculosAtividade from "./VinculosAtividade";
 import Dica from "./Dica";
 import { avisarExclusao } from "./AvisoDesfazer";
 import { composicaoAtividade } from "@/lib/composicao";
 import { REGRA_CUSTO_CARD, ROTULO_CUSTO_CARD } from "@/lib/coloracao";
-import { formulaPremissa, outrosFluxosPorSistema } from "@/lib/bloco5-painel";
+import { formulaPremissa } from "@/lib/bloco5-painel";
 import { REGRA_PESSOAS } from "./textos";
 
 /** Como cada elemento é chamado na confirmação e no aviso de exclusão. */
@@ -274,25 +275,25 @@ export default function PainelEtapa({
   const temDetalhe = custo.pessoasMensal > 0 && custo.usoMensal > 0;
   const sistemasMensal = comp.sistemasMensal;
   return (
-    <div className="flex min-w-0 min-h-full flex-col p-6 pb-0 text-sm [&_.text-gray-500]:text-gray-600">
-      <div className="space-y-4 pb-4">
-      <button onClick={voltar} className="text-xs text-blue-700 hover:underline">
+    <div className="flex min-w-0 min-h-full flex-col p-6 pb-0 text-sm max-sm:px-4 max-sm:pt-2 [&_.text-gray-500]:text-gray-600">
+      <div className="space-y-4 pb-4 max-sm:space-y-3">
+      <button onClick={voltar} className="text-xs text-blue-700 hover:underline max-sm:hidden">
         ← Painel do fluxo
       </button>
 
       {/* B1 — Nome + ⋯ (lixeira no menu, com confirmação + desfazer — B8). */}
       <div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 max-sm:pr-12">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-600">Atividade</h2>
           <button
             onClick={() => editar(etapa.id)}
             data-testid="abrir-edicao-rapida"
-            className="ml-auto flex items-center gap-1.5 rounded-md border border-blue-200 px-2.5 py-0.5 text-xs font-medium text-blue-700 hover:bg-blue-50"
-            title="Edição rápida no card: tempo, vezes/mês, Gente, Recursos, Sistemas e Modo"
+            className="ml-auto flex items-center gap-1.5 rounded-md border border-blue-200 px-2.5 py-0.5 text-xs font-medium text-blue-700 hover:bg-blue-50 max-sm:hidden"
+            title="Editar ao lado do desenho, com o painel recolhido"
           >
             <Pencil size={14} aria-hidden="true" /> Edição rápida
           </button>
-          <MenuAtividade className="ml-1" excluir={excluir} />
+          <MenuAtividade className="ml-1 max-sm:ml-auto" excluir={excluir} />
         </div>
         <input maxLength={MAX_NOME}
           type="text"
@@ -316,72 +317,64 @@ export default function PainelEtapa({
         )}
       </div>
 
-      <div>
-        <label className="block">
-          <span className="mb-1 block text-xs text-gray-700">Tipo da atividade</span>
-          <span className="flex items-center gap-2">
-            <IconeTipoAtividade {...tipoAtividade} decorativo />
-            <select
-              className="min-w-0 flex-1 rounded-md border bg-white px-2 py-1.5 text-xs"
-              value={d.tipoAtividade ?? ""}
-              onChange={(e) => {
-                const valor = e.target.value;
-                definirTipoAtividade(etapa.id, ehTipoAtividade(valor) ? valor : undefined);
-              }}
-            >
-              <option value="">{tipoAtividade.sugerido ? `${infoTipo.rotulo} (sugerido)` : "Automático (sugerido)"}</option>
-              {ORDEM_TIPOS_ATIVIDADE.map((tipo) => (
-                <option key={tipo} value={tipo}>{INFO_TIPO_ATIVIDADE[tipo].rotulo}</option>
-              ))}
-            </select>
-          </span>
-        </label>
-        <p className="mt-1 text-xs text-gray-600">{infoTipo.descricao}</p>
+      <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className="mb-1 flex h-4 items-center text-xs text-gray-700">
+              {d.modo === "automatica" ? "Tempo de pessoa (min)" : "Tempo (min)"}
+            </span>
+            <CampoNumero maximo={MAXIMO.tempoMinutos} permiteVazio valor={d.modo === "automatica" ? d.tempoMinutos : d.tempoMinutos || null} onChange={(n) => alterar({ tempoMinutos: n ?? 0 })} />
+          </label>
+          <label className="block">
+            <span className="mb-1 flex h-4 items-center gap-1 text-xs text-gray-700">Vezes / mês <Dica assunto="a premissa de custo" texto={formulaPremissa(custo)} testid="formula-premissa" lado="direita" /></span>
+            <CampoNumero maximo={MAXIMO.vezesPorMes} ariaLabel="Vezes / mês" permiteVazio valor={d.frequenciaMensal || null} onChange={(n) => alterar({ frequenciaMensal: n ?? 0 })} />
+          </label>
+        </div>
+        {loteFase.ids.length > 0 && Object.keys(loteFase.patch).length > 0 && (
+          <div className="text-xs text-blue-700">
+            {confirmandoFase ? (
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Confirmar aplicação à fase">
+                <span>Copiar os valores preenchidos para {loteFase.ids.length} atividade(s)?</span>
+                <button className="rounded-md border px-2 py-1" onClick={() => { aplicarLote(loteFase.ids, loteFase.patch); setConfirmandoFase(false); }}>Confirmar</button>
+                <button onClick={() => setConfirmandoFase(false)}>Cancelar</button>
+              </div>
+            ) : <button className="hover:underline" onClick={() => setConfirmandoFase(true)}>Aplicar às demais da fase ({loteFase.ids.length})</button>}
+          </div>
+        )}
       </div>
 
-      <ComposicaoCaixa
-        d={d}
-        cliente={cliente}
-        custo={custo}
-        alterar={alterar}
-        outrosFluxos={outrosFluxosPorSistema(cliente, fluxo?.id ?? "")}
-        meio={
-          <>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="block">
-                <span className="mb-1 block text-xs text-gray-700">
-                  {d.modo === "automatica" ? "Tempo de pessoa (min)" : "Tempo (min)"}
-                </span>
-                <CampoNumero maximo={MAXIMO.tempoMinutos} permiteVazio valor={d.modo === "automatica" ? d.tempoMinutos : d.tempoMinutos || null} onChange={(n) => alterar({ tempoMinutos: n ?? 0 })} />
-              </label>
-              <label className="block">
-                <span className="mb-1 flex items-center gap-1 text-xs text-gray-700">Vezes / mês <Dica assunto="a premissa de custo" texto={formulaPremissa(custo)} testid="formula-premissa" lado="direita" /></span>
-                <CampoNumero maximo={MAXIMO.vezesPorMes} ariaLabel="Vezes / mês" permiteVazio valor={d.frequenciaMensal || null} onChange={(n) => alterar({ frequenciaMensal: n ?? 0 })} />
-              </label>
-            </div>
-            {loteFase.ids.length > 0 && Object.keys(loteFase.patch).length > 0 && (
-              <div className="text-xs text-blue-700">
-                {confirmandoFase ? (
-                  <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Confirmar aplicação à fase">
-                    <span>Copiar os valores preenchidos para {loteFase.ids.length} atividade(s)?</span>
-                    <button className="rounded-md border px-2 py-1" onClick={() => { aplicarLote(loteFase.ids, loteFase.patch); setConfirmandoFase(false); }}>Confirmar</button>
-                    <button onClick={() => setConfirmandoFase(false)}>Cancelar</button>
-                  </div>
-                ) : <button className="hover:underline" onClick={() => setConfirmandoFase(true)}>Aplicar às demais da fase ({loteFase.ids.length})</button>}
-              </div>
-            )}
-          </>
-        }
-      />
+      <VinculosAtividade d={d} cliente={cliente} alterar={alterar} />
+
+      <label className="flex items-center gap-2 text-xs text-gray-700" title={infoTipo.descricao}>
+        <span className="shrink-0">Tipo da atividade</span>
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+          <IconeTipoAtividade {...tipoAtividade} decorativo />
+          <select
+            className="min-w-0 flex-1 rounded-md border bg-white px-2 py-1 text-xs"
+            value={d.tipoAtividade ?? ""}
+            onChange={(e) => {
+              const valor = e.target.value;
+              definirTipoAtividade(etapa.id, ehTipoAtividade(valor) ? valor : undefined);
+            }}
+          >
+            <option value="">{tipoAtividade.sugerido ? `${infoTipo.rotulo} (sugerido)` : "Automático (sugerido)"}</option>
+            {ORDEM_TIPOS_ATIVIDADE.map((tipo) => (
+              <option key={tipo} value={tipo}>{INFO_TIPO_ATIVIDADE[tipo].rotulo}</option>
+            ))}
+          </select>
+        </span>
+      </label>
+
+      <TaxaDaAtividade d={d} cliente={cliente} custo={custo} alterar={alterar} />
       </div>
 
       {/* B6 — Custo fixo no rodapé (sticky): grande /mês + ano · h/mês · por execução; detalhe só se >1 componente.
           B7 — mensalidade de sistemas e recursos: contam 1× no fluxo, não na atividade. */}
       <div
         data-testid="custo-atividade"
-        className="sticky bottom-0 z-10 -mx-6 mt-auto border-t border-gray-200 bg-white/95 px-6 py-3 backdrop-blur max-sm:static"
+        className="sticky bottom-0 z-10 -mx-6 mt-auto border-t border-gray-200 bg-white/95 px-6 py-3 backdrop-blur max-sm:-mx-4 max-sm:px-4 max-sm:py-2"
       >
-        <div className="flex items-center gap-1 text-xs text-gray-700">
+        <div className="flex items-center gap-1 text-xs text-gray-700 max-sm:sr-only">
           <span className="font-medium">{ROTULO_CUSTO_CARD} da atividade</span>
           <Dica assunto="o custo direto" texto={`${REGRA_CUSTO_CARD}\n${REGRA_PESSOAS}`} />
         </div>
@@ -402,13 +395,13 @@ export default function PainelEtapa({
           </div>
         )}
         {sistemasMensal > 0 && (
-          <p data-testid="nota-sistemas-etapa" className="mt-1 text-xs text-gray-600">
+          <p data-testid="nota-sistemas-etapa" className="max-sm:hidden mt-1 text-xs text-gray-600">
             Mensalidade dos sistemas ({formatarBRL(sistemasMensal, "mês")}): conta 1× no fluxo, não na atividade.
           </p>
         )}
         {comp.recursos.length > 0 && (
-          <p data-testid="nota-equipamentos-etapa" className="mt-1 text-xs text-gray-600">
-            Recursos{comp.recursosMensal > 0 ? ` (≈ ${formatarBRL(comp.recursosMensal, "mês")})` : ""}: contam 1× no fluxo, não na atividade.
+          <p data-testid="nota-equipamentos-etapa" className="max-sm:hidden mt-1 text-xs text-gray-600">
+            Equipamentos{comp.recursosMensal > 0 ? ` (≈ ${formatarBRL(comp.recursosMensal, "mês")})` : ""}: contam 1× no fluxo, não na atividade.
           </p>
         )}
       </div>
@@ -486,7 +479,7 @@ function ResumoDaRaia({ raiaId, cenario, nome, cliente }: { raiaId: string; cena
   return (
     <section aria-label="Resumo da fase" data-testid="resumo-raia" className="rounded-lg border bg-white text-xs">
       <div className="px-2 py-1.5">
-        <span className="block text-micro uppercase tracking-wide text-gray-500" title="Pessoas + uso de sistemas das atividades. Recursos, mensalidades e subprocessos aparecem no consolidado do fluxo.">Custo direto/mês</span>
+        <span className="block text-micro uppercase tracking-wide text-gray-500" title="Pessoas + uso de sistemas das atividades. Equipamentos, mensalidades e subprocessos aparecem no consolidado do fluxo.">Custo direto/mês</span>
         <span className="font-semibold tabular-nums text-gray-900" data-testid="resumo-raia-total">{r.totalMensal > 0 ? formatarBRL(r.totalMensal, "mês") : "Sem dados de custo"}</span>
         <span className="block text-gray-500">{r.atividades - r.incompletas} de {r.atividades} atividades com custo</span>
         <span className="tabular-nums text-gray-500">{formatarHoras(r.horasMes)}/mês</span>
@@ -498,14 +491,14 @@ function ResumoDaRaia({ raiaId, cenario, nome, cliente }: { raiaId: string; cena
             <dd className="tabular-nums text-gray-800">{r.atividades}</dd>
           </div>
           {linha("Gente", r.gente, r.parcelas.gente, "resumo-raia-gente", "Cargos distintos (responsáveis e envolvidos). O custo vem só do responsável.")}
-          {linha("Recursos", r.recursos, r.parcelas.recursos, "resumo-raia-recursos", "Equipamentos distintos; não entra no custo direto (conta 1× no fluxo).")}
+          {linha("Equipamentos", r.recursos, r.parcelas.recursos, "resumo-raia-recursos", "Equipamentos distintos; não entra no custo direto (conta 1× no fluxo).")}
           {linha("Sistemas", r.sistemas, r.parcelas.sistemas, "resumo-raia-sistemas", "Sistemas distintos; somente custo por uso. Mensalidades no consolidado do fluxo.")}
           <div className="flex justify-between gap-3" title="Soma do tempo das atividades em uma execução (sem paralelismo)">
             <dt className="text-gray-500">Tempo por ciclo</dt>
             <dd className="tabular-nums text-gray-800">{formatarDuracao(r.cicloMinutos)}</dd>
           </div>
         </dl>
-        {r.recursos > 0 && <p className="text-micro text-gray-500">Recursos: não entram no custo direto (contam 1× no fluxo).</p>}
+        {r.recursos > 0 && <p className="text-micro text-gray-500">Equipamentos: não entram no custo direto (contam 1× no fluxo).</p>}
         <BarraModos modos={r.modos} total={r.atividades} />
         {(notas.length > 0 || r.incompletas > 0) && (
           <div className="flex flex-wrap justify-between gap-x-2 text-micro text-gray-500">

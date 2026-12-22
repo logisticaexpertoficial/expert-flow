@@ -107,7 +107,7 @@ function numeroOuNulo(o: Obj, campo: string, caminho: string, erros: string[]): 
  */
 function validarRecurso(v: unknown, caminho: string, erros: string[]): Recurso {
   if (!ehObjeto(v)) {
-    erros.push(`${caminho}: recurso inválido`);
+    erros.push(`${caminho}: equipamento inválido`);
     return {
       id: "",
       nome: "",

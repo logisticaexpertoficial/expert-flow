@@ -46,7 +46,7 @@ export const ROTULO_NIVEL: Record<NivelComplexidade, string> = {
   alta: "Alta",
 };
 
-export const REGRA_NIVEL = "Complexidade = nº de vínculos da caixa (cargos + recursos + sistemas): até 2 simples, 3–4 moderada, 5+ alta.";
+export const REGRA_NIVEL = "Complexidade = nº de vínculos da caixa (cargos + equipamentos + sistemas): até 2 simples, 3–4 moderada, 5+ alta.";
 
 const unicos = (ids: readonly string[] | undefined) => [...new Set(ids ?? [])];
 
@@ -90,7 +90,7 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 /** Linha de leitura imediata: "2 cargos · 1 recurso · 3 sistemas". */
 export function resumoComposicao(c: Pick<ComposicaoAtividade, "contagem">): string {
   const { gente, recursos, sistemas } = c.contagem;
-  return [plural(gente, "cargo", "cargos"), plural(recursos, "recurso", "recursos"), plural(sistemas, "sistema", "sistemas")].join(" · ");
+  return [plural(gente, "cargo", "cargos"), plural(recursos, "equipamento", "equipamentos"), plural(sistemas, "sistema", "sistemas")].join(" · ");
 }
 
 /** Recurso no formato do tooltip (mantido desde a v0.5.5): "Empilhadeira (2) ≈ R$ 12.000,00/mês". */
@@ -106,7 +106,7 @@ export function tooltipComposicao(nome: string, c: ComposicaoAtividade): string 
   const linhas = [nome, resumoComposicao(c)];
   if (c.gente.length)
     linhas.push(`Gente: ${c.gente.map((g) => (g.papel === "responsavel" ? `${g.cargo.nome} (responsável)` : g.cargo.nome)).join(", ")}`);
-  if (c.recursos.length) linhas.push(`Recursos: ${c.recursos.map(textoRecurso).join(", ")} (custo conta 1× no total do fluxo)`);
+  if (c.recursos.length) linhas.push(`Equipamentos: ${c.recursos.map(textoRecurso).join(", ")} (custo conta 1× no total do fluxo)`);
   if (c.sistemas.length) linhas.push(`Sistemas: ${c.sistemas.map((s) => s.nome).join(", ")}`);
   linhas.push("(clique: composição no painel · duplo clique: edição rápida)");
   return linhas.join("\n");

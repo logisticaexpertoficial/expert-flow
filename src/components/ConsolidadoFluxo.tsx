@@ -218,7 +218,7 @@ function ConsolidadoFluxo({
               </div>
             )}
             {linha("Gente", c.parcelas.gente, "consolidado-gente")}
-            {linha("Recursos", c.parcelas.recursos, "consolidado-recursos")}
+            {linha("Equipamentos", c.parcelas.recursos, "consolidado-recursos")}
             {linha("Sistemas", c.parcelas.sistemas, "consolidado-sistemas")}
           </dl>
           <div className="flex flex-wrap justify-between gap-x-2 text-micro text-gray-500">

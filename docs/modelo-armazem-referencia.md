@@ -74,7 +74,7 @@ ele encadeia os subprocessos 1 a 6.
 | [MODELO] 8. Devoluções (logística reversa) | RMA, inspeção, disposição (reestocar/quarentena/fornecedor/sucata) | 29.541 | – |
 | [MODELO] 9. Ciclo do pedido no armazém | agregador com 6 subprocessos (1→6) | 140.406 | 113.695 |
 
-Desde a v0.5.6 os totais incluem o **custo estimado dos equipamentos** (Recursos vinculados às atividades): quantidade ×
+Desde a v0.5.6 os totais incluem o **custo estimado dos equipamentos** (vinculados às atividades): quantidade ×
 horas previstas × R$/h. No modelo: empilhadeira retrátil 3 × 150 h × (6.500 ÷ 176 h) = 16.619; paleteira elétrica
 4 × 120 h × (1.800 ÷ 176 h) = 4.909; impressora 2 × 160 h × R$ 2/h = 640; docas próprias a R$ 0/h. Sem equipamentos, os
 valores são os da v0.5.5 (agregador 118.237 / 91.527). Cada equipamento conta 1× por fluxo (inclusive no agregador:

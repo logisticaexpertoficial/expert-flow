@@ -84,7 +84,7 @@ export default function PainelFluxo({
         <p className="flex items-start gap-1.5 rounded-md bg-amber-50 p-2 text-xs text-amber-800 ring-1 ring-amber-200" data-testid="aviso-equipamentos-incompletos">
           <AlertTriangle size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
           <span>
-            Total subestimado: {plural(r.recursosIncompletos.length, "equipamento sem", "equipamentos sem")} horas previstas ou custo/hora (contam R$ 0). Complete em Recursos.
+            Total subestimado: {plural(r.recursosIncompletos.length, "equipamento sem", "equipamentos sem")} horas previstas ou custo/hora (contam R$ 0). Complete em Equipamentos.
           </span>
         </p>
       )}

@@ -6,7 +6,9 @@ import { lerCampo } from "@/lib/limitesNumericos";
 
 type Props = {
   valor: number | null;
-  onChange: (n: number | null) => void;
+  onChange?: (n: number | null) => void;
+  /** Valor válido ao terminar (Enter ou sair do campo), para gravar só no fim da digitação. */
+  aoTerminar?: (n: number) => void;
   /** Maior valor aceito (use as constantes de `MAXIMO`). */
   maximo: number;
   /** Se falso, campo vazio vira 0 ao sair do campo. */
@@ -54,7 +56,7 @@ function MensagemCampo({ id, texto }: { id: string; texto: string }) {
  * Campo numérico pt-BR. Um valor inválido nunca é gravado: enquanto a pessoa digita, o motivo aparece
  * abaixo do campo; ao sair, o campo volta ao último valor válido. Assim o que se vê é o que entra na conta.
  */
-export default function CampoNumero({ valor, onChange, maximo, permiteVazio = false, className = "", placeholder, ariaLabel, "data-testid": testId }: Props) {
+export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permiteVazio = false, className = "", placeholder, ariaLabel, "data-testid": testId }: Props) {
   const [texto, setTexto] = useState(formatarParaCampo(valor));
   const [erro, setErro] = useState<string | null>(null);
   /** Aviso depois de sair do campo com um valor recusado. */
@@ -92,7 +94,12 @@ export default function CampoNumero({ valor, onChange, maximo, permiteVazio = fa
           setRestaurado(null);
           const lido = lerCampo(e.target.value, maximo);
           setErro(lido.erro);
-          if (!lido.erro && (lido.valor !== null || permiteVazio)) onChange(lido.valor);
+          if (!lido.erro && (lido.valor !== null || permiteVazio)) onChange?.(lido.valor);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" || !aoTerminar) return;
+          e.stopPropagation();
+          e.currentTarget.blur();
         }}
         onBlur={() => {
           if (erro) {
@@ -103,9 +110,11 @@ export default function CampoNumero({ valor, onChange, maximo, permiteVazio = fa
           } else if (texto.trim() === "") {
             if (permiteVazio) return;
             setTexto("0");
-            onChange(0);
+            onChange?.(0);
           } else {
-            setTexto(formatarParaCampo(lerCampo(texto, Infinity).valor));
+            const lido = lerCampo(texto, Infinity).valor;
+            setTexto(formatarParaCampo(lido));
+            if (lido !== null) aoTerminar?.(lido);
           }
         }}
         className={`w-full rounded-md border px-2 py-1 ${erro ? "border-red-500 bg-red-50" : ""} ${className}`}

@@ -30,12 +30,14 @@ import { checarFluxo } from "@/lib/checarFluxo";
 import { novasSoNoAtual } from "@/lib/novasNoAtual";
 import { useAtalhosEdicao } from "./useAtalhosEdicao";
 import BarraStatus from "./BarraStatus";
+import { limparNomeExemplo } from "@/lib/migracao";
+import { nomeExibicaoFluxo } from "@/lib/nomeExibicaoFluxo";
 import PaletaComandos from "./PaletaComandos";
 import { useExcluirProposto } from "./useExcluirProposto";
 import { classificarAtividades, marcasNoDesenho } from "@/lib/coloracao";
 import { ZOOM_MINIMO } from "@/lib/lod";
 import { duploCliqueAbreEdicao, duploCliqueNoPainel } from "@/lib/duploClique";
-import { usePreferencias } from "@/lib/preferencias";
+import { ehCelular, usePreferencias } from "@/lib/preferencias";
 import { criarSeletorCalculos, dadosConsolidado, deltasAtividades, type DeltaAtividade } from "@/lib/consolidado";
 import { adicionarElementoNaSequencia } from "@/lib/proximaAtividade";
 import { posicaoLivre, tamanhoNovo } from "@/lib/posicaoNova";
@@ -307,8 +309,11 @@ function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
     const t = tamanhoNovo(tipo);
     // Os painéis (ex.: a lista "Checar fluxo") mudam de tamanho logo após criar: mede em dois momentos (a 2ª é idempotente).
     const garantir = () => {
-      const area = areaDesenho.current?.getBoundingClientRect();
-      if (!area || tipo === "raia") return;
+      const quadro = areaDesenho.current?.getBoundingClientRect();
+      if (!quadro || tipo === "raia") return;
+      // No celular a folha cobre a parte de baixo do desenho: só conta o que está acima dela.
+      const folha = ehCelular() ? painelLateral.current?.getBoundingClientRect().top : undefined;
+      const area = { left: quadro.left, top: quadro.top, right: quadro.right, bottom: Math.min(quadro.bottom, folha ?? quadro.bottom) };
       const vp = getViewport();
       const left = area.left + vp.x + posicao.x * vp.zoom, top = area.top + vp.y + posicao.y * vp.zoom;
       const no = { left, top, right: left + t.largura * vp.zoom, bottom: top + t.altura * vp.zoom };
@@ -589,7 +594,8 @@ function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
               panOnScroll={false}
               zoomOnPinch
               panOnDrag={[0, 1]}
-              panActivationKeyCode="Space"
+              // O Espaço é tratado em useNavegacaoCanvas; o do React Flow impediria acionar botões pelo teclado na página toda.
+              panActivationKeyCode={null}
               zoomOnDoubleClick={false}
               minZoom={ZOOM_MINIMO}
               maxZoom={2}
@@ -657,6 +663,7 @@ function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
             </ReactFlow>
           </ContextoCanvas.Provider>
         <BarraStatus
+          nomeFluxo={nomeExibicaoFluxo(limparNomeExemplo(fluxo.nome))}
           aberto={aberto}
           estado={aberto === "proposto" ? estadoDoProposto(fluxo) : null}
           onEstado={(e) => useBlueprint.getState().definirEstadoProposto(fluxo.id, e)}
@@ -672,7 +679,8 @@ function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
       {asideAberto && (
         <aside
           ref={painelLateral}
-          className="relative w-80 shrink-0 border-l bg-white overflow-auto max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:h-[62%] max-sm:w-full max-sm:rounded-t-xl max-sm:border-l-0 max-sm:border-t max-sm:shadow-2xl"
+          // Celular: início, fim e decisão têm pouco a editar, e a folha fica só da altura do conteúdo.
+          className={`relative w-80 shrink-0 border-l bg-white overflow-auto max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:w-full max-sm:rounded-t-xl max-sm:border-l-0 max-sm:border-t max-sm:shadow-2xl ${selecionada && ["inicio", "fim", "decisao"].includes(tipoDoNo(selecionada)) ? "max-sm:max-h-[62%]" : "max-sm:h-[62%]"}`}
           aria-label="Painel lateral"
           onClickCapture={(e) => {
             if (!engolirClique.current) return;

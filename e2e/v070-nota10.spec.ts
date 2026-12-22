@@ -116,7 +116,7 @@ test.describe("celular 390×844 com toque", () => {
     await page.getByRole("button", { name: "Mais ações" }).tap();
     const menu = page.getByRole("menu", { name: "Mais ações" });
     await expect(menu).toBeVisible();
-    for (const n of [/^Gente \(/, /^Recursos \(/, /^Sistemas \(/, /Tabela/, /Painel do fluxo/, /Excluir proposto/])
+    for (const n of [/^Gente \(/, /^Equipamentos \(/, /^Sistemas \(/, /Tabela/, /Painel do fluxo/, /Excluir proposto/])
       await expect(menu.getByRole("menuitem", { name: n })).toBeVisible();
     await expect(menu.getByRole("button", { name: "Entregar ao cliente" })).toBeVisible();
     await expect(menu.getByRole("status")).toContainText("Salvo neste navegador");
@@ -153,7 +153,7 @@ test.describe("celular 390×844 com toque", () => {
     expect(erros).toEqual([]);
   });
 
-  test("duplo toque rápido só seleciona; a edição rápida abre pelo botão da folha", async ({ page }) => {
+  test("duplo toque rápido só seleciona; a folha traz a edição completa", async ({ page }) => {
     const erros = vigiarErros(page);
     await page.goto("/");
     await abrirModelo(page, "recebimento", true);
@@ -171,25 +171,12 @@ test.describe("celular 390×844 com toque", () => {
     expect(await alvosPequenos(folha)).toEqual([]);
     await foto(page, "m05-duplo-toque-so-seleciona");
 
-    // Intenção explícita: botão "Edição rápida" na folha → 4 quadrados no card, folha some.
-    await folha.getByTestId("abrir-edicao-rapida").tap();
-    const ed = page.getByTestId("edicao-rapida");
-    await expect(ed).toBeVisible();
-    await expect(folha).toHaveCount(0);
-    await page.waitForTimeout(500);
-    for (const eixo of ["gente", "recursos", "sistemas", "modo"]) {
-      const q = (await ed.getByTestId(`quadrado-rapido-${eixo}`).boundingBox())!;
-      expect(Math.min(q.width, q.height), eixo).toBeGreaterThanOrEqual(44);
-      expect(q.x + q.width).toBeLessThanOrEqual(391);
-    }
-    await ed.getByTestId("quadrado-rapido-gente").tap();
-    const pg = ed.getByTestId("picker-rapido-gente");
-    await expect(pg).toBeVisible();
-    await expect(pg.getByTestId("nota-envolvidos").or(pg)).toBeVisible();
-    expect(await alvosPequenos(ed)).toEqual([]);
-    await foto(page, "m06-edicao-rapida-pelo-botao");
-    await ed.getByRole("button", { name: "Concluir" }).tap();
-    await expect(ed).toHaveCount(0);
+    // A folha é a edição completa no celular: linhas com toque confortável e lista que cabe na largura.
+    const pessoas = folha.getByTestId("linha-participam");
+    await pessoas.getByRole("button", { expanded: false }).tap();
+    await expect(folha.getByTestId("lista-participam")).toBeVisible();
+    expect(await alvosPequenos(folha)).toEqual([]);
+    await foto(page, "m06-lista-na-folha");
     expect(erros).toEqual([]);
   });
 

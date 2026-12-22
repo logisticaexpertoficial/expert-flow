@@ -1,5 +1,40 @@
 # Histórico de versões
 
+## 0.10.0 — IA opcional no Rascunho
+
+- **Organizar com IA** (Rascunho a partir de texto): transforma conversa, transcrição ou anotação no formato que o app já lê, e lista o que falta perguntar. A prévia e a revisão continuam as mesmas; nada entra no desenho sem confirmação.
+- **Conectar em um clique** com a conta do próprio usuário no OpenRouter. Sem servidor. A chave some ao fechar a aba, a menos que a pessoa marque "Lembrar neste computador", e nunca entra em backup, link ou `.obp`.
+- **Números conferidos:** tempo, volume ou responsável que não esteja no texto original é descartado e vira pergunta. A IA não calcula custos.
+- **Privacidade:** o texto exato aparece antes de cada envio; valores em R$, e-mails, telefones, CPF e CNPJ são ocultados; o pedido exige provedores que não guardam dados.
+- A política de segurança (CSP) passa a permitir conexão com `https://openrouter.ai`, e só com ele.
+- `scripts/avaliar-ia.ts` mede a qualidade com 10 relatos fictícios. Veja [docs/ia.md](docs/ia.md).
+
+- Celular: no Rascunho, a prévia não cobre mais o campo de texto.
+
+Sem conectar a IA, tudo funciona como antes, inclusive offline.
+
+### Caixa da atividade refeita
+
+- Uma linha para cada coisa (Responsável, Participam, Equipamentos, Sistemas), já com os nomes vinculados à vista. A lista abre no próprio lugar, com busca sem diferença de acento.
+- Quem não está no cadastro pode ser criado ali mesmo. Para um cargo novo, a caixa pede o R$/h. Um só Desfazer tira o cadastro e o vínculo.
+- Responsável e participantes são escolhas separadas. Tirar o responsável não promove mais outra pessoa sozinho: o custo fica incompleto até a escolha.
+- O modo de execução fica sempre visível. O painel lateral, a edição no card e o celular usam a mesma caixa (`VinculosAtividade`).
+- "Recursos" passa a se chamar **Equipamentos** na tela, com ícone de chave. Dados salvos, `.obp`, links e fórmulas não mudam.
+
+### Celular
+
+- O nome do fluxo aparece por inteiro embaixo do desenho, em vez de cortado no topo.
+- O aviso de backup ocupa uma linha. A folha da atividade ficou mais compacta, com o custo sempre à vista.
+- "Mais elementos" mostra o nome de cada elemento, e não só o ícone.
+- Um elemento recém-criado não fica mais escondido atrás da folha.
+- Os cadastros mostram os nomes inteiros. Na tabela, a edição em lote só aparece depois de selecionar uma linha.
+
+### Corrigido
+
+- A tecla Espaço voltou a acionar botões em toda a página (o desenho a capturava).
+- Em notebooks, o estado do salvamento não fica mais por cima dos botões do topo, e o nome do fluxo voltou a aparecer.
+- A edição no card cabe inteira na tela, mesmo com uma lista aberta.
+
 ## 0.9.0 — números confiáveis e entrega sem surpresa
 
 ### Corrigido

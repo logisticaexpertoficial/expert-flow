@@ -167,7 +167,7 @@ test("A+B+C: marca do consultor e gráfico na capa (tela e PDF); link longo → 
   expect(primeira).toContain("Souza Consultoria");
   expect(primeira).toContain("ana@souza.com.br");
   expect(primeira).toContain("CUSTO MENSAL");
-  expect(primeira).toContain("RECURSOS FÍSICOS ENVOLVIDOS");
+  expect(primeira).toContain("EQUIPAMENTOS ENVOLVIDOS");
   expect(primeira).not.toContain("Comparativo por atividade"); // capa (com gráfico) ainda cabe sozinha na 1ª página
   const segunda = execFileSync("pdftotext", ["-f", "2", "-l", "2", "-layout", caminho, "-"]).toString();
   expect(segunda).toContain("Sumário executivo");
@@ -275,7 +275,7 @@ test("H: com painéis fechados, 9 controles persistentes e canvas ≥ 90% (1440�
       const controles = [...document.querySelectorAll("button, a[href], select, input:not([type=hidden]), summary, [role=button]")]
         .filter(visivel)
         .filter((el) => !el.closest(".react-flow, .react-flow__panel"))
-      // Gente/Recursos/Sistemas no topo são contexto do cliente (v0.5.4+), medidos à parte.
+      // Gente/Equipamentos/Sistemas no topo são contexto do cliente (v0.5.4+), medidos à parte.
       .filter((el) => !el.closest("[data-contexto-cliente]"))
         .map((el) => el.getAttribute("aria-label") || (el as HTMLElement).innerText.trim());
       const contexto = [...document.querySelectorAll("[data-contexto-cliente] button")].filter(visivel).length;

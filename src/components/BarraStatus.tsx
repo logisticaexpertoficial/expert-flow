@@ -11,7 +11,9 @@ import type { EstadoProposto } from "@/lib/tipos";
  * Substitui o selo do topo e o painel flutuante de problemas: cenário e estado à esquerda,
  * pendências como indicador (abre a lista, cada item leva ao elemento) à direita.
  */
-export default function BarraStatus({ aberto, estado, onEstado, onExcluir, problemas, temElementos, irPara }: {
+export default function BarraStatus({ nomeFluxo, aberto, estado, onEstado, onExcluir, problemas, temElementos, irPara }: {
+  /** Nome do fluxo, mostrado só no celular (no topo ele não cabe). */
+  nomeFluxo: string;
   aberto: "atual" | "proposto";
   estado: EstadoProposto | null;
   onEstado: (e: EstadoProposto) => void;
@@ -23,6 +25,8 @@ export default function BarraStatus({ aberto, estado, onEstado, onExcluir, probl
 }) {
   return (
     <div data-testid="barra-status" className="absolute inset-x-0 bottom-0 z-20 flex min-h-6 flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-3 border-t bg-white/95 px-3 text-micro leading-none text-gray-600">
+      <span className="min-w-0 max-w-[45vw] truncate font-semibold text-gray-800 sm:hidden">{nomeFluxo}</span>
+      <span aria-hidden="true" className="sm:hidden">·</span>
       <span className="font-semibold text-gray-800">{aberto === "proposto" ? "Proposto" : "Atual"}</span>
       {aberto === "proposto" && estado && (
         <select
@@ -58,7 +62,7 @@ export default function BarraStatus({ aberto, estado, onEstado, onExcluir, probl
         {problemas.length > 0 ? (
           <PainelProblemas problemas={problemas} irPara={irPara} />
         ) : temElementos ? (
-          <span data-testid="sem-problemas" className="inline-flex items-center gap-1 text-economia"><CheckCircle2 size={14} aria-hidden="true" /> Sem pendências no fluxo</span>
+          <span data-testid="sem-problemas" className="inline-flex items-center gap-1 text-economia"><CheckCircle2 size={14} aria-hidden="true" /> Sem pendências<span className="max-sm:hidden"> no fluxo</span></span>
         ) : null}
       </span>
     </div>

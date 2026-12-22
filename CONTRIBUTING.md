@@ -20,7 +20,7 @@ Obrigado pelo interesse no Expert Flow. Este guia é curto de propósito.
 - **Fórmulas financeiras** (`src/lib/custos.ts`, `resumoCenario`): só mudam com justificativa, testes de regressão e aprovação do mantenedor. Veja [docs/formulas-financeiras.md](docs/formulas-financeiras.md).
 - **Dados reais de clientes** nunca entram no repositório (`seeds/*.json` é ignorado). Exemplos devem ser anônimos, com prefixo `[TESTE]` ou `[MODELO]`.
 - **Segredos** (senhas, tokens, chaves) nunca entram no código, nos testes nem nas capturas.
-- **Dados ficam no navegador.** Não adicione backend, telemetria ou chamadas de rede sem discutir antes (a política de segurança do conteúdo bloqueia origens externas).
+- **Dados ficam no navegador.** A única conexão externa é a IA opcional (`src/lib/ia/`), sempre com confirmação. Não adicione backend, telemetria ou chamadas de rede sem discutir antes (a política de segurança do conteúdo bloqueia origens externas).
 - Todo defeito corrigido ganha um teste que falha sem a correção.
 
 ## Estilo

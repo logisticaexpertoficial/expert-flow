@@ -88,7 +88,7 @@ export default function TabelaFluxo({
     <div className="flex h-full flex-col" data-testid="tabela-fluxo">
       <p data-testid="tabela-total-fluxo" className="border-b px-4 py-2 text-sm font-semibold tabular-nums">
         Total do fluxo · {aberto === "proposto" && fluxo.proposto ? "Proposto" : "Atual"}: {formatarBRL(resumo.totalMensal, "mês")}
-        <span className="ml-2 text-xs font-normal text-gray-500">Sistemas e recursos 1×; inclui subprocessos. Independe dos filtros.</span>
+        <span className="ml-2 text-xs font-normal text-gray-500">Sistemas e equipamentos 1×; inclui subprocessos. Independe dos filtros.</span>
       </p>
       <div role="search" aria-label="Filtros da tabela" className="flex flex-wrap items-center gap-2 border-b bg-gray-50 px-4 py-2 text-sm">
         {voltar && (
@@ -139,7 +139,8 @@ export default function TabelaFluxo({
           {subs.length > 0 && (ativo ? ` · ${plural(subs.length, "subprocesso oculto", "subprocessos ocultos")} pelo filtro` : ` · ${plural(subs.length, "subprocesso", "subprocessos")}`)}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-2 border-b bg-blue-50 px-4 py-2 text-sm">
+      {/* No celular o lote só ocupa a tela depois de selecionar alguma linha. */}
+      <div className={`flex flex-wrap items-center gap-2 border-b bg-blue-50 px-4 py-2 text-sm ${idsSelecionados.length ? "" : "max-sm:hidden"}`}>
         <span>Aplicar às selecionadas ({idsSelecionados.length})</span>
         <select className={campo} aria-label="Responsável em lote" value={patch.cargoId === null ? SEM_CARGO : patch.cargoId ?? ""} onChange={(e) => setPatch({ ...patch, cargoId: e.target.value === SEM_CARGO ? null : e.target.value })}>
           <option value="">Responsável: manter</option>

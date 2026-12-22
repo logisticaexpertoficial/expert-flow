@@ -40,7 +40,7 @@ test("essenciais 80/20: 5 frentes pré-vinculadas + pacote; card consolidado; Ge
   for (const id of ["recebimento", "armazenagem", "picking", "inventario", "expedicao"]) {
     const card = ess.getByTestId(`modelo-${id}`);
     await expect(card).toBeVisible();
-    await expect(card.getByTestId("vinculos-modelo")).toContainText(/\d+ atividades · \d+ cargos · [1-9]\d* recursos? · [1-9]\d* sistemas?/);
+    await expect(card.getByTestId("vinculos-modelo")).toContainText(/\d+ atividades · \d+ cargos · [1-9]\d* equipamentos? · [1-9]\d* sistemas?/);
   }
   await expect(ess.getByTestId("modelo-pacote-essenciais")).toContainText("As 5 frentes de uma vez");
   await foto(page, "1-modelos-essenciais");
@@ -97,43 +97,19 @@ test("essenciais 80/20: 5 frentes pré-vinculadas + pacote; card consolidado; Ge
   const ed = page.getByTestId("edicao-rapida");
   await expect(ed).toBeVisible();
   await expect(card).toHaveCount(0); // atividade selecionada: o card não cobre o desenho
-  const gente = ed.getByTestId("quadrado-rapido-gente");
-  await expect(gente).toHaveAttribute("data-n", "2");
-  await expect(ed.getByTestId("quadrado-rapido-recursos")).toHaveAttribute("data-n", "2");
-  await gente.click();
-  const picker = ed.getByTestId("picker-rapido-gente");
-  await expect(picker).toContainText("Vários");
-  await expect(picker.getByTestId("selo-responsavel")).toHaveCount(1);
-  const marcados = picker.getByRole("checkbox", { checked: true });
-  await expect(marcados).toHaveCount(2);
-  // Marca mais uma pessoa: entra como envolvida, picker continua aberto, custo não muda.
-  const livre = picker.getByRole("checkbox", { checked: false }).first();
-  await livre.click();
-  await expect(picker).toBeVisible();
-  await expect(gente).toHaveAttribute("data-n", "3");
-  await expect(picker.getByTestId("nota-envolvidos")).toContainText("não somam custo");
-  await ed.screenshot({ path: `${DIR}/3-picker-gente-multi.png` });
-  await foto(page, "3b-edicao-gente-multi");
-  // Ao soltar a atividade o card volta, com o mesmo total; depois reabre a edição.
-  await page.keyboard.press("Escape");
+  const participam = ed.getByTestId("linha-participam");
+  await expect(ed.getByTestId("linha-responsavel").getByTestId("vinculo")).toHaveCount(1);
+  await expect(participam.getByTestId("vinculo")).toHaveCount(1);
+  await expect(ed.getByTestId("linha-recursos").getByTestId("vinculo")).toHaveCount(2);
+  // Mais uma pessoa participando: a lista continua aberta e o custo não muda.
+  await participam.getByRole("button", { expanded: false }).click();
+  await participam.getByRole("checkbox", { checked: false }).first().click();
+  await expect(ed.getByTestId("lista-participam")).toContainText("Não soma custo");
+  await expect(participam.getByTestId("vinculo")).toHaveCount(2);
+  await ed.getByRole("button", { name: "Concluir" }).click();
   await expect(ed).toHaveCount(0);
   await page.getByRole("button", { name: "Fechar painel" }).click();
   await expect(page.getByTestId("consolidado-total")).toHaveText(totalAntes);
-  await no.click();
-  await page.getByTestId("abrir-edicao-rapida").click();
-  await gente.click();
-  // ★ troca o responsável (aria-pressed marca o atual).
-  await expect(picker.getByRole("button", { pressed: true })).toHaveCount(1);
-  await picker.getByRole("button", { name: /^Tornar .* responsável$/ }).first().click();
-  await expect(picker.getByTestId("selo-responsavel")).toHaveCount(1);
-  await expect(gente).toHaveAttribute("data-n", "3");
-
-  // Recursos: picker avisa que aceita vários.
-  await ed.getByTestId("quadrado-rapido-recursos").click();
-  await expect(ed.getByTestId("picker-rapido-recursos")).toContainText("Vários");
-  await expect(ed.getByTestId("picker-rapido-recursos").getByRole("checkbox", { checked: true })).toHaveCount(2);
-  await ed.screenshot({ path: `${DIR}/4-picker-recursos-multi.png` });
-  await page.keyboard.press("Escape");
   expect(erros).toEqual([]);
 });
 

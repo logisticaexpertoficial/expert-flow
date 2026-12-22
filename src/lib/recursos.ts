@@ -166,7 +166,7 @@ function informado(v: number | null | undefined): v is number {
 export function novoRecurso(id: string, n: number): Recurso {
   return {
     id,
-    nome: `Recurso ${n}`,
+    nome: `Equipamento ${n}`,
     tipo: "outro",
     quantidade: 1,
     horasPrevistas: null,

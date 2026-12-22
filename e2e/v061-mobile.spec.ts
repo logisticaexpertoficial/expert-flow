@@ -48,7 +48,7 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
   await foto(page, "m01-inicial");
 
   // Header: Gente | Recursos | Sistemas por toque; painel cobre a tela e fecha por X e por Esc.
-  for (const eixo of ["Gente", "Recursos", "Sistemas"]) {
+  for (const eixo of ["Gente", "Equipamentos", "Sistemas"]) {
     // v0.7.0: atalhos no menu "Mais ações" (header em 1 linha) e alvos ≥ 44 px.
     await page.getByRole("button", { name: "Mais ações" }).tap();
     const atalho = page.getByRole("menuitem", { name: new RegExp(`^${eixo} \\(`) });
@@ -133,49 +133,21 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
   const comp = page.getByTestId("composicao-caixa");
   await comp.scrollIntoViewIfNeeded();
   await expect(comp).toBeVisible();
-  // B3: sem quadrados no topo — "+ Recurso" abre o seletor do eixo.
-  await comp.getByTestId("recursos-etapa").getByRole("button", { name: "+ Recurso" }).tap();
-  await expect(comp.getByTestId("recursos-etapa")).toHaveAttribute("data-ativo", "sim");
+  await comp.getByTestId("linha-recursos").getByRole("button", { expanded: false }).tap();
+  await expect(comp.getByTestId("lista-recursos")).toBeVisible();
+  // O teclado virtual não abre sozinho por cima da lista.
+  await expect(comp.getByLabel("Buscar ou criar equipamento")).not.toBeFocused();
+  await comp.getByTestId("linha-participam").getByRole("button", { expanded: false }).tap();
+  await comp.getByRole("checkbox", { checked: false }).first().tap();
+  await expect(comp.getByTestId("linha-participam").getByTestId("vinculo")).toHaveCount(1);
   await foto(page, "m08-folha-composicao");
   // Rolagem interna da folha.
   const rolou = await aside.evaluate((el) => { el.scrollTop = 99999; return el.scrollTop > 0 || el.scrollHeight <= el.clientHeight; });
   expect(rolou).toBe(true);
   await aside.getByRole("button", { name: "Fechar painel", exact: true }).tap();
   await expect(aside).toHaveCount(0);
-  await no.tap();
-  await expect(aside).toBeVisible();
-  await page.waitForTimeout(700); // fora da proteção contra segundo toque na folha recém-aberta
-  // No celular a intenção de editar é explícita na folha, sem duplo clique de mouse
-  // numa coluna que pode estar fora da tela no enquadramento legível.
-  await aside.getByTestId("abrir-edicao-rapida").tap();
-  await expect(aside).toHaveCount(0);
-
-  // Edição rápida: 4 quadrados na tela, pickers usáveis por toque.
-  const ed = page.getByTestId("edicao-rapida");
-  await expect(ed).toBeVisible();
-  await page.waitForTimeout(500); // o desenho se ajusta para o popover caber
-  await dentroDaTela(ed);
-  for (const eixo of ["gente", "recursos", "sistemas", "modo"]) {
-    const q = ed.getByTestId(`quadrado-rapido-${eixo}`);
-    const bq = await dentroDaTela(q);
-    expect(bq.width).toBeGreaterThanOrEqual(40);
-  }
-  await foto(page, "m09-edicao-rapida");
-  await ed.getByTestId("quadrado-rapido-gente").tap();
-  const pg = ed.getByTestId("picker-rapido-gente");
-  await expect(pg).toBeVisible();
-  const n0 = Number(await ed.getByTestId("quadrado-rapido-gente").getAttribute("data-n"));
-  await pg.getByRole("checkbox", { checked: false }).first().tap();
-  await expect(ed.getByTestId("quadrado-rapido-gente")).toHaveAttribute("data-n", String(n0 + 1));
-  await foto(page, "m10-picker-gente");
-  await ed.getByTestId("quadrado-rapido-recursos").tap();
-  await expect(ed.getByTestId("picker-rapido-recursos")).toBeVisible();
-  await ed.getByTestId("quadrado-rapido-modo").tap();
-  const pm = ed.getByTestId("picker-rapido-modo");
-  await expect(pm.getByRole("radio")).toHaveCount(4);
-  await foto(page, "m11-picker-modo");
-  await page.keyboard.press("Escape");
-  await expect(ed).toHaveCount(0);
+  // A folha já traz a edição completa: não há segundo caminho para a mesma tarefa.
+  await expect(page.getByTestId("abrir-edicao-rapida")).toHaveCount(0);
 
   // Recarregar no celular: navegação continua fechada.
   await page.reload();

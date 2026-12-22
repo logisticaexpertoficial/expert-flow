@@ -30,12 +30,12 @@ test("tipos livres: novo tipo pelo select, renomear default, gerenciar lista, pe
   await page.getByTestId("topo-recursos").click();
   const itens = painel(page).getByTestId("item-recurso");
   const antes = await itens.count();
-  await painel(page).getByRole("button", { name: "Adicionar recurso" }).first().click();
+  await painel(page).getByRole("button", { name: "Adicionar equipamento" }).first().click();
   const novo = itens.last();
-  await novo.getByLabel("Nome do recurso").fill(NOME);
+  await novo.getByLabel("Nome do equipamento").fill(NOME);
 
   // 1) "+ Novo tipo…" no select: campo inline, nome livre entra na lista e já fica selecionado.
-  const select = novo.getByLabel("Tipo do recurso");
+  const select = novo.getByLabel("Tipo do equipamento");
   await select.selectOption({ label: "+ Novo tipo…" });
   const campoNovo = novo.getByLabel("Nome do novo tipo");
   await expect(campoNovo).toBeFocused();
@@ -90,7 +90,7 @@ test("tipos livres: novo tipo pelo select, renomear default, gerenciar lista, pe
   await page.reload();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   const salvo = await abrirRecurso(page);
-  const sel2 = salvo.getByLabel("Tipo do recurso");
+  const sel2 = salvo.getByLabel("Tipo do equipamento");
   await expect(sel2.locator("option:checked")).toHaveText("Doca niveladora");
   await expect(sel2.locator("option", { hasText: /^Reach truck$/ })).toHaveCount(1);
   await expect(sel2.locator("option", { hasText: /^AGV$/ })).toHaveCount(1);
@@ -127,7 +127,7 @@ test("tipos livres: novo tipo pelo select, renomear default, gerenciar lista, pe
   await docaN.fill("Doca");
   await docaN.press("Enter");
   await lista2.getByRole("button", { name: "Excluir tipo Reach truck" }).click();
-  await painel(page).getByRole("button", { name: `Excluir recurso ${NOME}` }).click();
+  await painel(page).getByRole("button", { name: `Excluir equipamento ${NOME}` }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Excluir", exact: true }).click();
   await expect(painel(page).getByTestId("item-recurso")).toHaveCount(antes);
   expect(erros).toEqual([]);

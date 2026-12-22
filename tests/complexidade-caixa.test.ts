@@ -51,7 +51,7 @@ test("consolida os três eixos: responsável + envolvidos, recursos e sistemas",
   assert.equal(c.custoHora, 40);
   assert.equal(c.recursosMensal, 2 * 100 * 60);
   assert.equal(c.sistemasMensal, 1500);
-  assert.equal(resumoComposicao(c), "3 cargos · 1 recurso · 2 sistemas");
+  assert.equal(resumoComposicao(c), "3 cargos · 1 equipamento · 2 sistemas");
 });
 
 test("ignora órfãos e duplicados; responsável não se repete como envolvido", () => {
@@ -66,7 +66,7 @@ test("caixa vazia e níveis de complexidade", () => {
   const c = composicaoAtividade({ ...base, cargoId: null }, cliente);
   assert.equal(c.contagem.total, 0);
   assert.equal(c.nivel, "vazia");
-  assert.equal(resumoComposicao(c), "0 cargos · 0 recursos · 0 sistemas");
+  assert.equal(resumoComposicao(c), "0 cargos · 0 equipamentos · 0 sistemas");
   assert.deepEqual([0, 1, 2, 3, 4, 5, 9].map(nivelComplexidade), ["vazia", "simples", "simples", "moderada", "moderada", "alta", "alta"]);
   // Recurso incompleto não soma no estimado (sem NaN).
   const inc = composicaoAtividade({ ...base, recursoIds: ["r2"] }, cliente);
@@ -84,12 +84,12 @@ test("tooltip repete o trio, mantém o formato de recursos e omite eixos vazios"
   const t = tooltipComposicao("[TESTE] Separar", composicaoAtividade({ ...base, envolvidosIds: ["conf"], recursoIds: ["r1"], sistemaIds: ["wms"] }, cliente));
   const linhas = t.split("\n");
   assert.equal(linhas[0], "[TESTE] Separar");
-  assert.equal(linhas[1], "2 cargos · 1 recurso · 1 sistema");
+  assert.equal(linhas[1], "2 cargos · 1 equipamento · 1 sistema");
   assert.match(t, /Gente: \[TESTE\] Operador \(responsável\), \[TESTE\] Conferente/);
-  assert.match(t, /Recursos: \[TESTE\] Empilhadeira \(2\) ≈ R\$\s12\.000,00\/mês/);
+  assert.match(t, /Equipamentos: \[TESTE\] Empilhadeira \(2\) ≈ R\$\s12\.000,00\/mês/);
   assert.match(t, /Sistemas: \[TESTE\] WMS/);
   const vazio = tooltipComposicao("X", composicaoAtividade({ ...base, cargoId: null }, cliente));
-  assert.doesNotMatch(vazio, /Gente:|Recursos:|Sistemas:/);
+  assert.doesNotMatch(vazio, /Gente:|Equipamentos:|Sistemas:/);
 });
 
 test("alternarVinculo liga/desliga sem duplicar e aceita lista ausente", () => {

@@ -50,11 +50,11 @@ async function novoEquipamento(page: Page) {
   }
   const itens = painel(page).getByTestId("item-recurso");
   const antes = await itens.count();
-  await painel(page).getByRole("button", { name: "Adicionar recurso" }).first().click();
+  await painel(page).getByRole("button", { name: "Adicionar equipamento" }).first().click();
   await expect(itens).toHaveCount(antes + 1);
   const novo = itens.last();
-  await novo.getByLabel("Nome do recurso").fill(NOME);
-  await novo.getByLabel("Tipo do recurso").selectOption("empilhadeira");
+  await novo.getByLabel("Nome do equipamento").fill(NOME);
+  await novo.getByLabel("Tipo do equipamento").selectOption("empilhadeira");
   await preencher(novo, "Quantidade", "2");
   // UX-24: recurso novo começa em "R$ por hora"; estes testes exercitam o modo avançado (mensal ÷ horas).
   await novo.getByRole("radio", { name: /Avançado: mensal ÷ horas/ }).click();
@@ -103,11 +103,11 @@ test("equipamentos: horas previstas × referência, R$/h direto, avisos, duplica
   await expect(novo.getByTestId("formula-recurso")).toContainText("144.000,00");
 
   // Duplicar: "Cópia de …" logo abaixo, todos os campos copiados, editor aberto.
-  await novo.getByRole("button", { name: `Duplicar recurso ${NOME}` }).click();
+  await novo.getByRole("button", { name: `Duplicar equipamento ${NOME}` }).click();
   await expect(itens).toHaveCount(antes + 2);
   const copia = itens.nth(antes + 1);
-  await expect(copia.getByLabel("Nome do recurso")).toHaveValue(`Cópia de ${NOME}`);
-  await expect(copia.getByLabel("Tipo do recurso")).toHaveValue("empilhadeira");
+  await expect(copia.getByLabel("Nome do equipamento")).toHaveValue(`Cópia de ${NOME}`);
+  await expect(copia.getByLabel("Tipo do equipamento")).toHaveValue("empilhadeira");
   await expect(copia.getByLabel("Quantidade", { exact: true })).toHaveValue("2");
   await expect(copia.getByLabel("Horas previstas por unidade (h/mês)", { exact: true })).toHaveValue("150");
   await expect(copia.getByRole("radio", { name: "R$ por hora" })).toHaveAttribute("aria-checked", "true");
@@ -137,7 +137,7 @@ test("equipamentos: horas previstas × referência, R$/h direto, avisos, duplica
 
   // Excluir a cópia.
   await itens.nth(antes + 1).getByRole("button", { name: `Editar Cópia de ${NOME}` }).click();
-  await itens.nth(antes + 1).getByRole("button", { name: `Excluir recurso Cópia de ${NOME}` }).click();
+  await itens.nth(antes + 1).getByRole("button", { name: `Excluir equipamento Cópia de ${NOME}` }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Excluir", exact: true }).click();
   await expect(itens).toHaveCount(antes + 1);
   await expect.poll(async () => brl(await total.innerText())).toBeCloseTo(totalAntes + 12000, 2);
@@ -167,17 +167,17 @@ test("equipamentos: vinculado à atividade entra 1× no total do fluxo, sem mexe
   for (const i of [0, 1]) {
     await nos.nth(i).click();
     await page.waitForTimeout(700);
-    const fs = page.getByTestId("recursos-etapa");
+    const fs = page.getByTestId("linha-recursos");
     await expect(fs).toBeVisible();
     const custoAtividade = await page.getByTestId("custo-atividade-mensal").innerText();
-    await fs.getByRole("button", { name: "+ Recurso" }).click();
-    await fs.getByRole("checkbox", { name: new RegExp(NOME.replace(/[[\]]/g, "\\$&")) }).check();
+    await fs.getByRole("button", { expanded: false }).click();
+    await fs.getByRole("checkbox", { name: new RegExp(NOME.replace(/[[\]]/g, "\\$&")) }).click();
     await expect(page.getByTestId("nota-equipamentos-etapa")).toBeVisible();
     // O custo da atividade (pessoas + uso) não muda.
     await expect(page.getByTestId("custo-atividade-mensal")).toHaveText(custoAtividade);
     await page.getByRole("button", { name: "← Painel do fluxo" }).click();
   }
-  await expect(nos.first().locator("[title*='Recursos:']")).toHaveAttribute("title", /Empilhadeira elétrica \(2\) ≈ R\$\s12\.000,00\/mês/);
+  await expect(nos.first().locator("[title*='Equipamentos:']")).toHaveAttribute("title", /Empilhadeira elétrica \(2\) ≈ R\$\s12\.000,00\/mês/);
 
   await expect(page.getByRole("heading", { name: "Painel do fluxo", exact: true })).toBeVisible();
   await expect.poll(async () => brl(await totalFluxo.innerText())).toBeCloseTo(antes + 12000, 2);
@@ -234,8 +234,8 @@ test("equipamentos: editar recurso já cadastrado (affordance visível, teclado,
   await expect(item.getByTestId("editor-recurso")).toHaveCount(0);
   await expect(item.getByTestId("pilula-editar")).toHaveText("Editar");
   await expect(item.getByTestId("pilula-editar")).toBeVisible();
-  await expect(item.getByRole("button", { name: /^Duplicar recurso / })).toBeVisible();
-  await expect(item.getByRole("button", { name: /^Excluir recurso / })).toBeVisible();
+  await expect(item.getByRole("button", { name: /^Duplicar equipamento / })).toBeVisible();
+  await expect(item.getByRole("button", { name: /^Excluir equipamento / })).toBeVisible();
   await page.screenshot({ path: `${DIR_FIX}/2-lista-com-editar-visivel.png` });
 
   // Abre pelo texto "Editar" e edita digitando.
@@ -247,8 +247,8 @@ test("equipamentos: editar recurso já cadastrado (affordance visível, teclado,
     await page.keyboard.type(valor);
     await page.keyboard.press("Tab");
   };
-  await digitar("Nome do recurso", "Impressora térmica editada");
-  await item.getByLabel("Tipo do recurso").selectOption("coletor");
+  await digitar("Nome do equipamento", "Impressora térmica editada");
+  await item.getByLabel("Tipo do equipamento").selectOption("coletor");
   await digitar("Quantidade", "3");
   await digitar("Horas previstas por unidade (h/mês)", "100");
   await digitar("Custo mensal por unidade (R$)", "176");
@@ -258,7 +258,7 @@ test("equipamentos: editar recurso já cadastrado (affordance visível, teclado,
   await digitar("Custo por hora (R$)", "2,5");
   // 3 × 100 h × R$ 2,50 = R$ 750,00
   await expect(item.getByTestId("custo-recurso")).toHaveText(/750,00/);
-  await digitar("Notas do recurso", "editado pelo teclado");
+  await digitar("Notas do equipamento", "editado pelo teclado");
   await page.waitForTimeout(250);
   await page.screenshot({ path: `${DIR_FIX}/3-editando-campos.png` });
 
@@ -268,23 +268,23 @@ test("equipamentos: editar recurso já cadastrado (affordance visível, teclado,
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.getByTestId("topo-recursos").click();
   const salvo = painel(page).getByTestId("item-recurso").first();
-  await expect(salvo.getByLabel("Nome do recurso")).toHaveValue("Impressora térmica editada");
-  await expect(salvo.getByLabel("Tipo do recurso")).toHaveValue("coletor");
+  await expect(salvo.getByLabel("Nome do equipamento")).toHaveValue("Impressora térmica editada");
+  await expect(salvo.getByLabel("Tipo do equipamento")).toHaveValue("coletor");
   await expect(salvo.getByLabel("Quantidade", { exact: true })).toHaveValue("3");
   await expect(salvo.getByLabel("Custo por hora (R$)", { exact: true })).toHaveValue("2,5");
-  await expect(salvo.getByLabel("Notas do recurso")).toHaveValue("editado pelo teclado");
+  await expect(salvo.getByLabel("Notas do equipamento")).toHaveValue("editado pelo teclado");
   await expect(salvo.getByTestId("custo-recurso")).toHaveText(/750,00/);
   await page.screenshot({ path: `${DIR_FIX}/4-persistido-apos-recarregar.png` });
 
   // Duplicar e excluir direto na linha (sem abrir o editor).
   await salvo.getByRole("button", { name: "Concluir" }).click();
-  await salvo.getByRole("button", { name: "Duplicar recurso Impressora térmica editada" }).click();
+  await salvo.getByRole("button", { name: "Duplicar equipamento Impressora térmica editada" }).click();
   await expect(itens).toHaveCount(2);
   const copia = itens.nth(1);
-  await expect(copia.getByLabel("Nome do recurso")).toHaveValue("Cópia de Impressora térmica editada");
+  await expect(copia.getByLabel("Nome do equipamento")).toHaveValue("Cópia de Impressora térmica editada");
   await copia.getByRole("button", { name: "Concluir" }).click();
   await page.screenshot({ path: `${DIR_FIX}/5-duplicado-na-linha.png` });
-  await copia.getByRole("button", { name: "Excluir recurso Cópia de Impressora térmica editada" }).click();
+  await copia.getByRole("button", { name: "Excluir equipamento Cópia de Impressora térmica editada" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Excluir", exact: true }).click();
   await expect(itens).toHaveCount(1);
   expect(erros).toEqual([]);

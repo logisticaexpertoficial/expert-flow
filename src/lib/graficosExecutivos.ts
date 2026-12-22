@@ -18,7 +18,7 @@ export function dadosPonteEconomia(c: Comparativo) {
     { nome: "Gente", delta: -c.economiaPessoasMensal },
     { nome: "Uso de sistemas", delta: -c.economiaUsoMensal },
     { nome: "Mensalidades", delta: -c.economiaSistemasMensal },
-    { nome: "Recursos", delta: -c.economiaEquipamentosMensal },
+    { nome: "Equipamentos", delta: -c.economiaEquipamentosMensal },
   ];
   let saldo = atual;
   const degraus = categorias.map(({ nome, delta }) => {
@@ -63,7 +63,7 @@ export function dadosComposicaoCustos(atual: ResumoCenario, proposto?: ResumoCen
     let limite = 0;
     const fatias = [
       { nome: "Gente", valor: r.pessoasMensal },
-      { nome: "Recursos", valor: r.equipamentosMensal },
+      { nome: "Equipamentos", valor: r.equipamentosMensal },
       { nome: "Sistemas", valor: r.usoMensal + r.sistemasMensal },
     ].map(f => {
       acumulado += f.valor;

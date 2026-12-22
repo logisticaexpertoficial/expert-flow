@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// v0.5.4 — Times/Sistemas no topo (Gente/Recursos/Sistemas desde a v0.5.5) (contexto do cliente, funcionam com a navegação fechada) e
+// v0.5.4 — Times/Sistemas no topo (Gente/Equipamentos/Sistemas desde a v0.5.5) (contexto do cliente, funcionam com a navegação fechada) e
 // redesenho do diálogo de Modelos (abas Prontos | Meus, grade de cartões, corpo com rolagem própria).
 // Capturas em .smoke/ux-topo-modelos/ (fora do git).
 
@@ -78,7 +78,7 @@ test("topo: Gente e Sistemas abrem o painel com a navegação fechada", async ({
 });
 
 test("topo no celular: cadastros no menu Mais ações, sem estourar a largura", async ({ page }) => {
-  // v0.7.0: header do celular em 1 linha; Gente/Recursos/Sistemas vão para o menu "Mais ações".
+  // v0.7.0: header do celular em 1 linha; Gente/Equipamentos/Sistemas vão para o menu "Mais ações".
   const erros = vigiarErros(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await abrir(page);
@@ -131,7 +131,7 @@ test("modelos: abas Prontos | Meus, grade de cartões, cabeçalho fixo e uma aç
   expect(Math.abs(pcp.y - dev.y)).toBeLessThan(2);
   expect(arm.y).toBeLessThan(pcp.y);
   expect(arm.width).toBeGreaterThan(pcp.width * 1.8);
-  await expect(dlg.getByTestId("modelo-picking").getByTestId("vinculos-modelo")).toContainText(/atividades · \d+ cargos · \d+ recursos? · \d+ sistemas?/);
+  await expect(dlg.getByTestId("modelo-picking").getByTestId("vinculos-modelo")).toContainText(/atividades · \d+ cargos · \d+ equipamentos? · \d+ sistemas?/);
   // Uma primária por cartão (azul sólido); a secundária é discreta.
   const primarias = await dlg.getByTestId("modelo-pcp").locator("button.bg-blue-600").count();
   expect(primarias).toBe(1);

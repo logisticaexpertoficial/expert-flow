@@ -8,7 +8,7 @@ const no = readFileSync(new URL("../src/components/NoEtapa.tsx", import.meta.url
 
 test("regra do custo direto: pessoas + uso; recursos e mensalidade 1× no fluxo", () => {
   assert.match(REGRA_CUSTO_CARD, /pessoas .*\+ uso de sistemas/);
-  assert.match(REGRA_CUSTO_CARD, /Recursos e mensalidade .*1× no fluxo/);
+  assert.match(REGRA_CUSTO_CARD, /Equipamentos e mensalidade .*1× no fluxo/);
 });
 
 test("NoEtapa: valor com custo direto (sr-only + tooltip) ; a legenda completa fica só no botão Legenda", () => {

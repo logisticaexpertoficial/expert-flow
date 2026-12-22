@@ -22,17 +22,17 @@ test("tipo Outro: digitar tipo personalizado, recarregar, persistiu; editar e du
   await page.getByTestId("topo-recursos").click();
   const itens = painel(page).getByTestId("item-recurso");
   const antes = await itens.count();
-  await painel(page).getByRole("button", { name: "Adicionar recurso" }).first().click();
+  await painel(page).getByRole("button", { name: "Adicionar equipamento" }).first().click();
   await expect(itens).toHaveCount(antes + 1);
   const novo = itens.last();
-  await novo.getByLabel("Nome do recurso").fill(NOME);
+  await novo.getByLabel("Nome do equipamento").fill(NOME);
 
   // Tipo sugerido: sem campo extra.
-  await novo.getByLabel("Tipo do recurso").selectOption("empilhadeira");
+  await novo.getByLabel("Tipo do equipamento").selectOption("empilhadeira");
   await expect(novo.getByTestId("tipo-personalizado")).toHaveCount(0);
 
   // Outro: aparece "Qual tipo?" com foco, e aceita texto livre.
-  await novo.getByLabel("Tipo do recurso").selectOption("outro");
+  await novo.getByLabel("Tipo do equipamento").selectOption("outro");
   const tipo = novo.getByTestId("tipo-personalizado");
   await expect(tipo).toBeVisible();
   await expect(tipo).toBeFocused();
@@ -52,7 +52,7 @@ test("tipo Outro: digitar tipo personalizado, recarregar, persistiu; editar e du
   const salvo = painel(page).getByTestId("item-recurso").last();
   const editar = salvo.getByRole("button", { name: `Editar ${NOME}` });
   if (await editar.count()) await editar.click();
-  await expect(salvo.getByLabel("Tipo do recurso")).toHaveValue("outro");
+  await expect(salvo.getByLabel("Tipo do equipamento")).toHaveValue("outro");
   await expect(salvo.getByTestId("tipo-personalizado")).toHaveValue("Reach truck");
   await expect(salvo.getByTestId("tipo-personalizado")).not.toBeFocused();
 
@@ -63,7 +63,7 @@ test("tipo Outro: digitar tipo personalizado, recarregar, persistiu; editar e du
   await foto(page, "3-recarregado-editado");
 
   // Duplicar preserva.
-  await salvo.getByRole("button", { name: `Duplicar recurso ${NOME}` }).click();
+  await salvo.getByRole("button", { name: `Duplicar equipamento ${NOME}` }).click();
   const copia = painel(page).getByTestId("item-recurso").filter({ hasText: `Cópia de ${NOME}` });
   await expect(copia).toHaveCount(1);
   const editarCopia = copia.getByRole("button", { name: `Editar Cópia de ${NOME}` });
@@ -77,16 +77,16 @@ test("tipo Outro: digitar tipo personalizado, recarregar, persistiu; editar e du
   await expect(painel(page)).toHaveCount(0);
   await page.locator(".react-flow__node-etapa").first().click();
   await page.waitForTimeout(700);
-  const fs = page.getByTestId("recursos-etapa");
+  const fs = page.getByTestId("linha-recursos");
   await expect(fs).toBeVisible();
-  await fs.getByRole("button", { name: "+ Recurso" }).click();
-  await expect(fs).toContainText("Empilhadeira a gás");
+  await fs.getByRole("button", { expanded: false }).click();
+  await expect(fs.getByRole("checkbox", { name: new RegExp(NOME.replace(/[[\]]/g, "\$&")) }).first()).toBeVisible();
   await foto(page, "5-rotulo-na-atividade");
 
   // Limpeza.
   await page.getByTestId("topo-recursos").click();
   for (const nome of [`Cópia de ${NOME}`, NOME]) {
-    await painel(page).getByRole("button", { name: `Excluir recurso ${nome}` }).click();
+    await painel(page).getByRole("button", { name: `Excluir equipamento ${nome}` }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Excluir", exact: true }).click();
   }
   await expect(painel(page).getByTestId("item-recurso")).toHaveCount(antes);

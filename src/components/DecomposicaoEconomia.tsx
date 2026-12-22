@@ -7,7 +7,7 @@ export default function DecomposicaoEconomia({ pessoas, total }: { pessoas: numb
   return (
     <p data-testid="decomposicao-economia" className="tabular-nums">
       Economia em pessoas <strong>{formatarBRL(parcelas.pessoas / 100)}</strong>
-      {" "}{custosCaem ? "+" : "−"} {custosCaem ? "Economia em sistemas/recursos" : "Custos adicionados (sistemas/recursos)"}{" "}
+      {" "}{custosCaem ? "+" : "−"} {custosCaem ? "Economia em sistemas/equipamentos" : "Custos adicionados (sistemas/equipamentos)"}{" "}
       <strong>{formatarBRL(Math.abs(parcelas.custosAdicionados) / 100)}</strong>
       {" = Economia total "}<strong>{formatarBRL(parcelas.total / 100, "mês")}</strong>
     </p>

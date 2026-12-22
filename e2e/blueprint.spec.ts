@@ -336,18 +336,17 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
   const inicioNovo = (await page.locator(".react-flow__node-inicio.selected").getAttribute("data-testid"))!;
   await soltar("etapa", 170, 100);
   await renomear("Receber pedido");
-  const cargo = page.getByLabel("Cargo", { exact: true });
-  await expect(cargo).toHaveValue(/cargo-/);
-  const sistemasEtapa = page.getByTestId("sistemas-etapa");
-  await sistemasEtapa.getByRole("button", { name: "+ Sistema" }).click();
-  await sistemasEtapa.getByRole("checkbox", { name: /ERP Nuvem/ }).check();
+  await expect(page.getByTestId("linha-responsavel").getByTestId("vinculo")).toHaveCount(1);
+  const sistemasEtapa = page.getByTestId("linha-sistemas");
+  await sistemasEtapa.getByRole("button", { expanded: false }).click();
+  await sistemasEtapa.getByRole("checkbox", { name: /ERP Nuvem/ }).click();
   await soltar("decisao", 430, 90);
   await renomear("Aprovado?");
   await soltar("etapa", 570, 100);
   await renomear("Aprovar");
   await soltar("etapa", 440, 400);
   await renomear("Revisar");
-  await expect(page.getByTestId("sistemas-etapa").getByRole("button", { name: "Remover vínculo ERP Nuvem" })).toHaveCount(1);
+  await expect(page.getByTestId("linha-sistemas").getByTestId("vinculo").filter({ hasText: "ERP Nuvem" })).toHaveCount(1);
   // Mover entre raias atualiza o vínculo de sistema e o pertencimento.
   const revisar = page
     .locator(".react-flow__node-etapa")
@@ -362,12 +361,12 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
   }
   await moverRevisar(550, 170);
   await revisar.click();
-  await expect(page.getByTestId("sistemas-etapa").getByRole("button", { name: "Remover vínculo ERP Nuvem" })).toHaveCount(0);
+  await expect(page.getByTestId("linha-sistemas").getByTestId("vinculo").filter({ hasText: "ERP Nuvem" })).toHaveCount(0);
   await moverRevisar(440, 400);
   await revisar.click();
-  await expect(page.getByTestId("sistemas-etapa").getByRole("button", { name: "Remover vínculo ERP Nuvem" })).toHaveCount(1);
-  await page.getByLabel("Cargo", { exact: true }).selectOption({ index: 1 });
-  await page.getByTestId("avancado-atividade").locator("summary").click();
+  await expect(page.getByTestId("linha-sistemas").getByTestId("vinculo").filter({ hasText: "ERP Nuvem" })).toHaveCount(1);
+  await page.getByTestId("linha-responsavel").getByRole("button", { expanded: false }).click();
+  await page.getByTestId("lista-responsavel").getByRole("radio").first().click();
   await page.getByRole("radio", { name: /Híbrida/ }).click();
   await soltar("fim", 730, 250);
   await renomear("Fim");
@@ -447,7 +446,6 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
     .locator(".react-flow__node-etapa")
     .filter({ hasText: "Revisar" })
     .click();
-  await page.getByTestId("avancado-atividade").locator("summary").click();
   await page.getByRole("textbox", { name: "Tempo (min)", exact: true }).fill("30");
   await page.getByRole("radio", { name: /Automática/ }).click();
   await page

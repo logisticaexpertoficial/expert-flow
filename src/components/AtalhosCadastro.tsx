@@ -1,12 +1,12 @@
 "use client";
 
 import { foco } from "@/lib/foco";
-import { Forklift, Monitor, Users } from "lucide-react";
+import { Wrench, Monitor, Users } from "lucide-react";
 import { usePreferencias } from "@/lib/preferencias";
 import { CADASTROS, contagemCadastro, type Cadastro, useBlueprint } from "@/lib/store";
 import type { Cliente } from "@/lib/tipos";
 
-export const ICONE_CADASTRO: Record<Cadastro, typeof Monitor> = { gente: Users, recursos: Forklift, sistemas: Monitor };
+export const ICONE_CADASTRO: Record<Cadastro, typeof Monitor> = { gente: Users, recursos: Wrench, sistemas: Monitor };
 
 
 /**

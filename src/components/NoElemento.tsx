@@ -181,7 +181,7 @@ function NoElemento({
               <span
                 className={`whitespace-nowrap font-semibold text-blue-700 tabular-nums ${distante ? "" : "text-sm"}`}
                 data-testid="rollup-raia"
-                title={`Custo direto da fase: ${formatarBRL(rollup.mensal, "mês")}\nSoma dos cards desta fase: pessoas + uso de sistemas.\nRecursos e mensalidade dos sistemas contam 1× no fluxo, fora da fase. Subprocessos aparecem no consolidado do fluxo.${rollup.incompletas > 0 ? `\n⚠ ${rollup.incompletas === 1 ? "1 atividade com custo incompleto" : `${rollup.incompletas} atividades com custo incompleto`}: valor subestimado.` : ""}`}
+                title={`Custo direto da fase: ${formatarBRL(rollup.mensal, "mês")}\nSoma dos cards desta fase: pessoas + uso de sistemas.\nEquipamentos e mensalidade dos sistemas contam 1× no fluxo, fora da fase. Subprocessos aparecem no consolidado do fluxo.${rollup.incompletas > 0 ? `\n⚠ ${rollup.incompletas === 1 ? "1 atividade com custo incompleto" : `${rollup.incompletas} atividades com custo incompleto`}: valor subestimado.` : ""}`}
                 style={distante ? { fontSize: fonteQueCabe(`${formatarBRLCanvas(rollup.mensal, "mês")}${rollup.incompletas > 0 ? " ⚠" : ""}`, calha - 12, fonte * 0.8, true) } : undefined}
               >
                 {/* Bloco 1 — rótulo "custo direto" legível sem tooltip: perto, ao lado do valor; de longe, linha curta abaixo. */}

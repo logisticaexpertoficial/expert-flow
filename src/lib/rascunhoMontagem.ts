@@ -211,7 +211,7 @@ export function fluxoDeRascunho(r: RascunhoLido, cadastro: Cadastro, opcoes: Opc
     nome,
     atual: rascunhoParaCenario(r, cadastro, opcoes),
     proposto: null,
-    premissas: "Rascunho gerado a partir de texto (offline, sem IA). Revise tempos, frequências, cargos e sistemas.",
+    premissas: "Rascunho gerado a partir de texto. Revise tempos, frequências, cargos e sistemas.",
     criadoEm: agora,
     atualizadoEm: agora,
   };

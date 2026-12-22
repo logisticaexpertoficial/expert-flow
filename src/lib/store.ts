@@ -35,7 +35,7 @@ export type EstadoSalvamento = "salvo" | "pendente" | "gravando" | "erro" | "out
  */
 export const CADASTROS: { id: Cadastro; label: string; unidade: [string, string] }[] = [
   { id: "gente", label: "Gente", unidade: ["cargo", "cargos"] },
-  { id: "recursos", label: "Recursos", unidade: ["recurso", "recursos"] },
+  { id: "recursos", label: "Equipamentos", unidade: ["equipamento", "equipamentos"] },
   { id: "sistemas", label: "Sistemas", unidade: ["sistema", "sistemas"] },
 ];
 

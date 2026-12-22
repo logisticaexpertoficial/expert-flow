@@ -26,6 +26,7 @@ import AtalhosCadastro from "@/components/AtalhosCadastro";
 import MenuCelular from "@/components/MenuCelular";
 import { usePreferencias } from "@/lib/preferencias";
 import { useBlueprint, useClienteAtual, useFluxoAtual } from "@/lib/store";
+import { useIA } from "@/lib/ia/estado";
 import dynamic from "next/dynamic";
 
 function Carregando() {
@@ -102,6 +103,11 @@ export default function Home() {
     void carregar();
   }, [carregar, carregarLayout]);
 
+  // Volta do login da IA (OpenRouter): conclui a conexão e reabre o Rascunho com o texto que estava lá.
+  useEffect(() => {
+    void useIA.getState().concluir().then((voltou) => { if (voltou) usePreferencias.getState().abrirRascunho(true); });
+  }, []);
+
   // Atalhos: [ = navegação, ] = painel (fora de campos de texto).
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -170,7 +176,7 @@ export default function Home() {
           >
             <Menu size={18} aria-hidden="true" />
           </button>
-          <h1 className={`min-w-0 max-w-[20rem] max-xl:max-w-[7rem] shrink truncate text-sm font-semibold text-gray-500 ${cliente && fluxo ? "max-sm:hidden" : "max-sm:flex-1"}`} title={cliente?.nome}>
+          <h1 className={`min-w-0 max-w-[20rem] max-xl:max-w-[7rem] shrink truncate text-sm font-semibold text-gray-500 ${cliente && fluxo && nav ? "sm:max-2xl:sr-only" : ""} ${cliente && fluxo ? "max-sm:hidden" : "max-sm:flex-1"}`} title={cliente?.nome}>
             {cliente ? <button title="Visão do cliente" onClick={() => useBlueprint.getState().selecionar({ fluxoId: null, etapaSelecionadaId: null })}>{cliente.nome}</button> : "Nenhum cliente selecionado"}
           </h1>
           {cliente?.exemplo && !fluxo && <SeloExemplo />}
@@ -201,8 +207,8 @@ export default function Home() {
             {(estadoSalvamento === "salvo" || estadoSalvamento === "pendente") ? (
               <>
                 <span aria-hidden="true" className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${estadoSalvamento === "salvo" ? "bg-economia" : "bg-gray-400"}`} />
-                {/* Abaixo de xl só o ponto de estado (title e leitor de tela mantêm o texto); erros seguem sempre escritos, em linha própria. */}
-                <span className="sm:max-xl:sr-only">{textoSalvamento}</span>
+                {/* Abaixo de 2xl só o ponto de estado (title e leitor de tela mantêm o texto); erros seguem sempre escritos, em linha própria. */}
+                <span className="sm:max-2xl:sr-only">{textoSalvamento}</span>
               </>
             ) : textoSalvamento}
             {salvamento === "outra-aba" && dados && (

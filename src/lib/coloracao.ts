@@ -69,7 +69,7 @@ export const COR_MARCA = {
 
 /** Rótulo e explicação do valor da face do card (custo direto da atividade). */
 export const ROTULO_CUSTO_CARD = "Custo direto";
-export const REGRA_CUSTO_CARD = "Custo direto = pessoas (tempo × frequência × R$/h) + uso de sistemas. Recursos e mensalidade dos sistemas contam 1× no fluxo, fora do card.";
+export const REGRA_CUSTO_CARD = "Custo direto = pessoas (tempo × frequência × R$/h) + uso de sistemas. Equipamentos e mensalidade dos sistemas contam 1× no fluxo, fora do card.";
 
 // Bloco 2 — Legenda dos pontos coloridos, visível no desenho (só as marcas que aparecem nos cards abertos).
 export type MarcaVisivel = "pendente" | "so-atual" | "so-proposto" | "alterada" | "oportunidade" | "sugestao";

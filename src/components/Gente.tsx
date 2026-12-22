@@ -78,8 +78,8 @@ export default function Gente() {
             const uso = usos.get(cargo.id)!;
             return (
               <li key={cargo.id} className="flex items-start gap-2 rounded-lg border border-gray-200 bg-white p-3">
-                <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_8.5rem] gap-x-3 gap-y-2">
-                  <div className="min-w-0">
+                <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_8.5rem] gap-x-3 gap-y-2 max-sm:grid-cols-2">
+                  <div className="min-w-0 max-sm:col-span-2">
                     <label className="mb-1 block text-xs text-gray-500" htmlFor={`nome-${cargo.id}`}>Nome</label>
                     <input maxLength={MAX_NOME}
                       id={`nome-${cargo.id}`}
@@ -107,9 +107,9 @@ export default function Gente() {
                     </div>
                   </div>
                   <CalculadoraCustoHora aplicar={(custoHora) => alterar(cargo.id, { custoHora })} />
-                  <label className="flex items-center gap-2 whitespace-nowrap text-xs text-gray-500" title="Headcount do cargo (opcional): só informativo, não altera o custo/hora">
-                    Pessoas
-                    <CampoNumero maximo={MAXIMO.quantidade} valor={cargo.pessoas ?? null} permiteVazio placeholder="opcional" onChange={(n) => alterar(cargo.id, { pessoas: n })} ariaLabel={`Pessoas no cargo ${cargo.nome}`} className={`w-24 text-sm tabular-nums ${foco}`} />
+                  <label className="flex items-center gap-2 whitespace-nowrap text-xs text-gray-500 max-sm:order-1 max-sm:block" title="Headcount do cargo (opcional): só informativo, não altera o custo/hora">
+                    <span className="max-sm:mb-1 max-sm:block">Pessoas</span>
+                    <CampoNumero maximo={MAXIMO.quantidade} valor={cargo.pessoas ?? null} permiteVazio placeholder="opcional" onChange={(n) => alterar(cargo.id, { pessoas: n })} ariaLabel={`Pessoas no cargo ${cargo.nome}`} className={`w-24 text-sm tabular-nums max-sm:w-full ${foco}`} />
                   </label>
                 </div>
                 <button onClick={() => remover(cargo)} aria-label={`Excluir cargo ${cargo.nome}`} title="Excluir cargo" className={`rounded-md p-2 text-gray-600 hover:bg-red-50 hover:text-red-600 ${foco}`}><Trash2 size={16} aria-hidden="true" /></button>

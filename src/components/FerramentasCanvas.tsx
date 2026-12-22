@@ -44,8 +44,8 @@ export function Paleta({ onAdicionar, ativo = null, bloqueada = false }: { onAdi
   }, []);
   const alternarNomes = () => setNomes((v) => { const n = !v; try { localStorage.setItem(CHAVE_PALETA_NOMES, n ? "1" : "0"); } catch { /* sem armazenamento */ } return n; });
   const extra = mais ? "" : "max-sm:hidden";
-  const classe = `flex h-8 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50 ${nomes ? "w-auto justify-start gap-2 px-2 max-sm:w-8 max-sm:justify-center max-sm:px-0" : "w-8 justify-center"}`;
-  const rotuloVisivel = (t: string) => (nomes ? <span className="whitespace-nowrap text-xs font-medium max-sm:hidden">{t}</span> : null);
+  const classe = `flex h-8 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50 ${nomes ? `w-auto justify-start gap-2 px-2 ${mais ? "" : "max-sm:w-8 max-sm:justify-center max-sm:px-0"}` : `w-8 justify-center ${mais ? "max-sm:w-auto max-sm:justify-start max-sm:gap-2 max-sm:px-3" : ""}`}`;
+  const rotuloVisivel = (t: string) => (nomes || mais ? <span className={`whitespace-nowrap text-xs font-medium ${mais ? "" : "max-sm:hidden"} ${nomes ? "" : "sm:hidden"}`}>{t}</span> : null);
   return (
     <nav
       aria-label="Elementos do fluxograma"
@@ -108,6 +108,7 @@ export function Paleta({ onAdicionar, ativo = null, bloqueada = false }: { onAdi
         className={`${classe} hidden text-gray-600 hover:bg-gray-100 max-sm:flex ${mais ? "bg-blue-50 text-blue-700" : ""}`}
       >
         <MoreVertical size={16} aria-hidden="true" />
+        {mais && rotuloVisivel("Menos")}
       </button>
     </nav>
   );
@@ -287,7 +288,7 @@ function Legenda({ temProposto }: { temProposto: boolean }) {
       {/* A7 — alinhada ao card (A4): valor = custo direto; ponto âmbar = falta dado; conexões (A5). */}
       <p className="mb-1 mt-2 font-medium text-gray-800">{ROTULO_CUSTO_CARD} (valor no card)</p>
       <ul className="space-y-1">
-        <li title={REGRA_CUSTO_CARD}>Pessoas + uso de sistemas, por mês. Recursos e mensalidades contam 1× no fluxo.</li>
+        <li title={REGRA_CUSTO_CARD}>Pessoas + uso de sistemas, por mês. Equipamentos e mensalidades contam 1× no fluxo.</li>
         <li className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-400" /> Falta dado de custo
         </li>

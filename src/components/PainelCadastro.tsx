@@ -73,10 +73,10 @@ export default function PainelCadastro() {
       className="painel-cadastro absolute inset-y-0 right-0 z-30 flex w-full flex-col border-l bg-white shadow-2xl sm:w-[460px] print:hidden"
     >
       <div className="flex items-center gap-2 border-b px-4 py-2">
-        <span className="min-w-0 truncate text-xs text-gray-500" title={cliente.nome}>
+        <span className="min-w-0 truncate text-xs text-gray-500 max-sm:hidden" title={cliente.nome}>
           {cliente.nome}
         </span>
-        <span aria-hidden="true" className="text-gray-300">›</span>
+        <span aria-hidden="true" className="text-gray-300 max-sm:hidden">›</span>
         <div role="tablist" aria-label="Cadastros do cliente" className="flex shrink-0 rounded-lg bg-gray-100 p-0.5">
           {CADASTROS.map((c) => (
             <button

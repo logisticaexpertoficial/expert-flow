@@ -30,12 +30,13 @@ O Expert Flow junta o desenho do processo e o cálculo de custos no mesmo lugar,
 - **Visão do cliente**: consolidação dos fluxos e do total mensal.
 - **Relatório PDF** para o cliente (imprimir / salvar em PDF), com modelos estratégico, tático, operacional e personalizado, e marca configurável.
 - **Compartilhamento sem R$**: link ou arquivo `.obp` somente leitura; por padrão, R$/h, mensalidades e custos são removidos dos dados exportados.
-- **Rascunho a partir de texto**: cole o processo em lista ou texto corrido; decisões, tempos, frequências, cargos e retrabalho ("volta ao passo 2") viram desenho. Funciona offline, sem IA.
+- **Rascunho a partir de texto**: cole o processo em lista ou texto corrido; decisões, tempos, frequências, cargos e retrabalho ("volta ao passo 2") viram desenho. Funciona offline.
+- **Organizar com IA (opcional)**: conecte sua conta do OpenRouter para transformar conversas e transcrições em passos. Você vê o que será enviado e confere o resultado. Veja [docs/ia.md](docs/ia.md).
 - **Modelos de fluxo** do ciclo de armazém (recebimento, armazenagem, reabastecimento, separação, embalagem, expedição, inventário cíclico e devoluções), alinhados a boas práticas de armazenagem.
 
 ## Privacidade: local-first
 
-Os dados ficam apenas no navegador de quem usa (IndexedDB). Não há servidor, login nem envio de dados. Faça backup exportando o arquivo JSON com frequência. O IndexedDB é separado por origem (esquema, domínio e porta): ao trocar de endereço, exporte o backup no endereço antigo e importe no novo.
+Os dados ficam apenas no navegador de quem usa (IndexedDB). Não há servidor nem login, e nenhum dado é enviado, com uma exceção opcional: se você conectar a IA, o texto que confirmar é enviado ao OpenRouter. Faça backup exportando o arquivo JSON com frequência. O IndexedDB é separado por origem (esquema, domínio e porta): ao trocar de endereço, exporte o backup no endereço antigo e importe no novo.
 
 ## Como rodar
 
@@ -96,7 +97,7 @@ Itens que mudam regra de cálculo ou exigem servidor dependem de decisão do man
 - Percentual por ramo de decisão, para o custo refletir quantas vezes cada caminho acontece.
 - Backup automático em arquivo e, opcionalmente, sincronização entre computadores.
 - Histórico de versões e comentários por fluxo.
-- Gerar o rascunho com a chave de IA do próprio usuário (opcional; a chave ficaria só no navegador).
+- IA para sugerir o Proposto e escrever o resumo do relatório, depois de medir a qualidade da primeira etapa.
 
 ## Contribuir e segurança
 

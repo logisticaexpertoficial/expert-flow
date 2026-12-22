@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
       "img-src 'self' data: blob:",
       `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline'",
-      `connect-src 'self'${dev ? " ws: wss:" : ""}`,
+      `connect-src 'self' https://openrouter.ai${dev ? " ws: wss:" : ""}`,
       "frame-ancestors 'none'",
       "object-src 'none'",
       "base-uri 'self'",

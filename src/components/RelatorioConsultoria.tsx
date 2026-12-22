@@ -147,7 +147,7 @@ export default function RelatorioConsultoria({
         )}
         {recursosCapa.length > 0 && (
           <div data-testid="capa-recursos" className="mt-5 border-t border-slate-200 pt-5">
-            <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Recursos físicos envolvidos</div>
+            <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Equipamentos envolvidos</div>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-slate-700">
               {recursosCapa.map((rec) => (
                 <li key={rec.id} className="flex justify-between gap-3">

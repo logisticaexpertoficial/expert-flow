@@ -3,13 +3,6 @@ import { test } from "node:test";
 import { atividadesDoCenario, resumoCenario } from "../src/lib/custos.ts";
 import { consolidarCenario } from "../src/lib/consolidado.ts";
 import {
-  alternarPessoaRapido,
-  DICA_PICKER_RAPIDO,
-  papelRapido,
-  quadradosRapidos,
-  tornarResponsavelRapido,
-} from "../src/lib/edicaoRapida.ts";
-import {
   adicionarEssenciaisAoCliente,
   adicionarModeloAoCliente,
   criarClienteDeModelo,
@@ -21,7 +14,7 @@ import {
   resumoModelo,
 } from "../src/lib/modelos.ts";
 import { validarCliente } from "../src/lib/validacao.ts";
-import type { Cliente, EtapaData } from "../src/lib/tipos.ts";
+import type { Cliente } from "../src/lib/tipos.ts";
 
 // v0.6.0: templates 80/20 de logística, Gente multi na edição rápida e card consolidado.
 
@@ -97,56 +90,6 @@ test("pacote essenciais: novo cliente com as 5 frentes; adicionar ao cliente atu
 });
 
 // ---------- B) Gente multi ----------
-
-const d = (cargoId: string | null, env: string[] = []): Pick<EtapaData, "cargoId" | "envolvidosIds"> => ({
-  cargoId,
-  envolvidosIds: env,
-});
-
-test("gente multi: 1º marcado vira responsável; os demais entram como envolvidos", () => {
-  const p1 = alternarPessoaRapido(d(null), "a");
-  assert.equal(p1.cargoId, "a");
-  assert.equal(p1.custoHoraManual, null, "troca de responsável limpa sobrescrita de R$/h");
-  const p2 = alternarPessoaRapido(d("a"), "b");
-  assert.deepEqual(p2, { envolvidosIds: ["b"] });
-  assert.equal(papelRapido(d("a", ["b"]), "a"), "responsavel");
-  assert.equal(papelRapido(d("a", ["b"]), "b"), "envolvido");
-  assert.equal(papelRapido(d("a", ["b"]), "c"), null);
-});
-
-test("gente multi: desmarcar envolvido tira só ele; desmarcar responsável promove o 1º envolvido válido", () => {
-  assert.deepEqual(alternarPessoaRapido(d("a", ["b", "c"]), "b"), { envolvidosIds: ["c"] });
-  const p = alternarPessoaRapido(d("a", ["x", "b", "c"]), "a", [{ id: "a" }, { id: "b" }, { id: "c" }]);
-  assert.equal(p.cargoId, "b");
-  assert.deepEqual(p.envolvidosIds, ["x", "c"]);
-  const vazio = alternarPessoaRapido(d("a"), "a");
-  assert.equal(vazio.cargoId ?? null, null);
-  assert.deepEqual(vazio.envolvidosIds, []);
-});
-
-test("gente multi: ★ tornar responsável troca os papéis", () => {
-  const p = tornarResponsavelRapido(d("a", ["b", "c"]), "c");
-  assert.equal(p.cargoId, "c");
-  assert.equal(p.custoHoraManual, null);
-  assert.deepEqual(p.envolvidosIds, ["a", "b"]);
-  assert.deepEqual(tornarResponsavelRapido(d("a", ["b"]), "a"), {});
-  assert.deepEqual(tornarResponsavelRapido(d(null), "b").envolvidosIds, []);
-});
-
-test("gente multi: o quadrado Gente conta responsável + envolvidos; envolvidos não mudam o custo", () => {
-  const c = criarClienteDeModelo("picking");
-  const n = atividadesDoCenario(c.fluxos[0].atual).find((x) => (x.data.envolvidosIds ?? []).length > 0)!;
-  assert.equal(quadradosRapidos(n.data, c)[0].n, 1 + n.data.envolvidosIds!.length);
-  const antes = resumoCenario(c.fluxos[0].atual, c).totalMensal;
-  const outro = c.cargos.find((x) => x.id !== n.data.cargoId && !n.data.envolvidosIds!.includes(x.id))!;
-  Object.assign(n.data, alternarPessoaRapido(n.data, outro.id, c.cargos));
-  assert.ok(n.data.envolvidosIds!.includes(outro.id));
-  assert.equal(resumoCenario(c.fluxos[0].atual, c).totalMensal, antes);
-});
-
-test("pickers: todos os eixos avisam que aceitam vários", () => {
-  for (const t of Object.values(DICA_PICKER_RAPIDO)) assert.match(t, /^Vários/);
-});
 
 // ---------- C) Consolidado ----------
 

@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 
 async function conferirDecomposicao(linha: Locator) {
-  await expect(linha).toContainText(/Economia em pessoas R\$.* − Custos adicionados \(sistemas\/recursos\) R\$.* = Economia total R\$/);
+  await expect(linha).toContainText(/Economia em pessoas R\$.* − Custos adicionados \(sistemas\/equipamentos\) R\$.* = Economia total R\$/);
   const valores = await linha.locator("strong").allTextContents();
   const [pessoas, sistemasRecursos, total] = valores.map((valor) => Number(valor.replace(/[^\d]/g, "")));
   expect(sistemasRecursos).toBeGreaterThan(0);

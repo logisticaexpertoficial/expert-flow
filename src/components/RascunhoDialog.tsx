@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useIA } from "@/lib/ia/estado";
+import OrganizarComIA from "./OrganizarComIA";
 import { useFocoNoModal } from "./useFocoNoModal";
 import { AlertTriangle, Diamond, FileText, X } from "lucide-react";
 import { formatarDuracao, formatarNumero, plural } from "@/lib/formato";
@@ -39,6 +41,14 @@ export default function RascunhoDialog() {
   const caixa = useRef<HTMLTextAreaElement>(null);
   const modal = useRef<HTMLDivElement>(null);
 
+  const textoRecuperado = useIA((s) => s.textoRecuperado);
+  const usarTextoRecuperado = useIA((s) => s.usarTextoRecuperado);
+  // Volta do login da IA: devolve ao campo o que a pessoa estava escrevendo.
+  useEffect(() => {
+    if (textoRecuperado === null) return;
+    const recuperado = usarTextoRecuperado();
+    if (recuperado) setTexto((atual) => atual || recuperado);
+  }, [textoRecuperado, usarTextoRecuperado]);
   useEffect(() => setEquivalencias({}), [texto]);
   useEffect(() => {
     if (!aberto) return;
@@ -115,17 +125,17 @@ export default function RascunhoDialog() {
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-900/40 p-4" onPointerDown={(e) => e.target === e.currentTarget && abrirRascunho(false)}>
       <div ref={modal} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="titulo-rascunho" className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
         <div className="flex items-start gap-3 border-b px-6 py-4">
-          <FileText size={20} aria-hidden="true" className="mt-0.5 text-blue-600" />
+          <FileText size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-blue-600" />
           <div className="mr-auto">
             <h2 id="titulo-rascunho" className="text-lg font-semibold">Rascunho a partir de texto</h2>
-            <p className="text-sm text-gray-600">Cole o processo como lista ou em texto corrido (e-mail, WhatsApp). Funciona offline, sem IA: “Se …” vira decisão; tempo, frequência, cargo e sistema são lidos do texto.</p>
+            <p className="text-sm text-gray-600">Cole o processo como lista ou em texto corrido (e-mail, WhatsApp).<span className="max-sm:hidden"> Funciona offline: “Se …” vira decisão; tempo, frequência, cargo e sistema são lidos do texto.</span></p>
           </div>
           <button onClick={() => abrirRascunho(false)} aria-label="Fechar rascunho" className="rounded-md p-1 text-gray-600 hover:bg-gray-100">
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <div className="grid min-h-0 flex-1 gap-4 overflow-auto p-6 md:grid-cols-2">
-          <div className="flex min-h-0 flex-col gap-2">
+        <div className="grid min-h-0 flex-1 gap-4 overflow-auto p-6 max-md:auto-rows-max max-sm:p-4 md:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-2 md:min-h-0">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="texto-rascunho" className="font-medium text-gray-700">Processo em texto</label>
               <button onClick={() => setTexto(EXEMPLO_RASCUNHO)} className="text-blue-600 hover:underline">Usar exemplo</button>
@@ -143,9 +153,10 @@ export default function RascunhoDialog() {
             <p data-testid="contador-rascunho" role={excedeLimite ? "alert" : undefined} className={`text-micro ${excedeLimite ? "font-medium text-red-700" : "text-gray-500"}`}>
               {excedeLimite ? AVISO_RASCUNHO_LONGO(texto.length) : `${texto.length.toLocaleString("pt-BR")} / ${LIMITE_TEXTO_RASCUNHO.toLocaleString("pt-BR")} caracteres`}
             </p>
+            <OrganizarComIA texto={texto} cadastro={cadastroBase} onTexto={(t) => { setTexto(t); setConfirmar(false); }} />
             <p className="text-micro text-gray-500">Dicas: “15 min”, “2 h”, “200x/mês”, “10 por dia”; “[Conferente]” define o cargo; “volta ao passo 2” cria retrabalho.</p>
           </div>
-          <div className="flex min-h-0 flex-col gap-3 text-sm">
+          <div className="flex min-w-0 flex-col gap-3 text-sm md:min-h-0">
             <section aria-label="Prévia do rascunho" data-testid="previa-rascunho" className="min-h-[8rem] flex-1 overflow-auto rounded-md bg-gray-50 p-3 ring-1 ring-gray-200">
               {!lido ? (
                 <p className="text-xs text-gray-500">A prévia aparece aqui enquanto você digita.</p>

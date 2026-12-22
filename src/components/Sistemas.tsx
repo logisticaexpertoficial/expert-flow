@@ -94,7 +94,7 @@ export default function Sistemas() {
                         <span className="mb-1 block text-xs text-gray-600">Custo por uso · opcional</span>
                         <div className="relative">
                           <span className="pointer-events-none absolute left-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">R$</span>
-                          <CampoNumero maximo={MAXIMO.custoPorUso} valor={s.custoPorUso} permiteVazio placeholder="não informado" onChange={(n) => alterar(s.id, { custoPorUso: n })} ariaLabel="Custo por uso" className={`pl-7 pr-9 text-sm tabular-nums ${foco}`} />
+                          <CampoNumero maximo={MAXIMO.custoPorUso} valor={s.custoPorUso} permiteVazio placeholder="0,00" onChange={(n) => alterar(s.id, { custoPorUso: n })} ariaLabel="Custo por uso" className={`pl-7 pr-9 text-sm tabular-nums ${foco}`} />
                           <span className="pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">/uso</span>
                         </div>
                       </div>

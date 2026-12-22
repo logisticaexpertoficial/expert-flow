@@ -265,8 +265,8 @@ export default function ModelosDialog() {
         </div>
         <h4 className="mt-2.5 text-destaque font-semibold leading-snug text-gray-900">{titulo}</h4>
         <p className={`mt-1 text-sm leading-relaxed text-gray-600 ${largo ? "" : "line-clamp-2"}`} title={m.descricao}>{m.descricao}</p>
-        <p className="mt-2 text-xs text-gray-500" data-testid="vinculos-modelo" title="O que já vem ligado às caixas: cargos (Gente), recursos e sistemas">
-          {plural(r.atividades, "atividade", "atividades")} · {plural(r.cargos, "cargo", "cargos")} · {plural(r.recursos, "recurso", "recursos")} · {plural(r.sistemas, "sistema", "sistemas")}
+        <p className="mt-2 text-xs text-gray-500" data-testid="vinculos-modelo" title="O que já vem ligado às caixas: cargos (Gente), equipamentos e sistemas">
+          {plural(r.atividades, "atividade", "atividades")} · {plural(r.cargos, "cargo", "cargos")} · {plural(r.recursos, "equipamento", "equipamentos")} · {plural(r.sistemas, "sistema", "sistemas")}
         </p>
         <p className="mt-1 text-xs tabular-nums text-gray-500">
           Atual {formatarBRL(r.atualMensal, "mês")}
@@ -403,7 +403,7 @@ export default function ModelosDialog() {
               <div data-testid="modelos-essenciais">
                 <h3 className="text-sm font-semibold text-gray-900">Essenciais de logística · 80/20</h3>
                 <p className="mb-3 mt-0.5 text-xs text-gray-500">
-                  As 5 frentes que concentram tempo e custo do armazém. Caixas já ligadas a Gente (responsável + envolvidos), Recursos e Sistemas.
+                  As 5 frentes que concentram tempo e custo do armazém. Caixas já ligadas a Gente (responsável + envolvidos), Equipamentos e Sistemas.
                 </p>
                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {MODELOS_ESSENCIAIS.map((m) => cartaoPronto(m, false))}

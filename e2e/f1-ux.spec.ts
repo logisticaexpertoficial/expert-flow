@@ -43,7 +43,7 @@ async function medir(page: Page) {
     const controles = [...document.querySelectorAll("button, a[href], select, input:not([type=hidden]), summary, [role=button]")]
       .filter(visivel)
       .filter((el) => !el.closest(".react-flow, .react-flow__panel"))
-      // Gente/Recursos/Sistemas no topo são contexto do cliente (v0.5.4+), medidos à parte.
+      // Gente/Equipamentos/Sistemas no topo são contexto do cliente (v0.5.4+), medidos à parte.
       .filter((el) => !el.closest("[data-contexto-cliente]"))
       .map((el) => el.getAttribute("aria-label") || (el as HTMLElement).innerText.trim());
     const contexto = [...document.querySelectorAll("[data-contexto-cliente] button")].filter(visivel).length;
@@ -270,15 +270,10 @@ test("B6: edição rápida no card (tempo, frequência, cargo e modo nos quadrad
   await ed.getByLabel("Tempo (min)").fill("20");
   await ed.getByLabel("Vezes / mês").fill("500");
   await expect(card.getByTestId("badge-custo")).toHaveAttribute("title", /R\$\s5\.833,33/);
-  // v0.5.12: modo de execução é o 4º quadrado; clicar abre os 4 modos.
-  await ed.getByTestId("quadrado-rapido-modo").click();
-  await ed.getByTestId("picker-rapido-modo").getByRole("radio", { name: /Híbrida/ }).click();
+  await ed.getByRole("radio", { name: "Híbrida" }).click();
   await expect(card.locator("[data-modo]")).toHaveAttribute("data-modo", "hibrida");
-  await expect(ed.getByTestId("quadrado-rapido-modo")).toHaveAttribute("data-modo", "hibrida");
-  await ed.getByTestId("quadrado-rapido-gente").click();
-  // v0.6.0: Gente aceita várias pessoas — marcar inclui como envolvido; ★ torna responsável (define o R$/h).
-  await ed.getByTestId("picker-rapido-gente").getByRole("checkbox", { name: /Analista de faturamento/ }).click();
-  await ed.getByTestId("picker-rapido-gente").getByRole("button", { name: /Tornar .*Analista de faturamento responsável/ }).click();
+  await ed.getByTestId("linha-responsavel").getByRole("button", { expanded: false }).click();
+  await ed.getByRole("radio", { name: /Analista de faturamento/ }).click();
   await expect(card.getByTestId("badge-custo")).toHaveAttribute("title", /R\$\s13\.333,33/);
   // v0.5.11: R$/h vem do cargo em Gente e não é editável na edição rápida.
   await expect(ed.getByLabel("Custo/hora (R$)")).toHaveCount(0);

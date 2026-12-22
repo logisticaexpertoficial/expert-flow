@@ -45,7 +45,7 @@ test("UX-21: Gente mostra o custo/hora uma só vez, num campo com R$ e /h", asyn
 test("UX-24: recurso novo pede só o R$/hora; o modo mensal ÷ horas é o avançado", async ({ page }) => {
   await abrir(page, 1440, 900);
   await page.getByTestId("topo-recursos").click();
-  await painel(page).getByRole("button", { name: "Adicionar recurso" }).first().click();
+  await painel(page).getByRole("button", { name: "Adicionar equipamento" }).first().click();
   const novo = painel(page).getByTestId("item-recurso").last();
   await expect(novo.getByRole("radio", { name: "R$ por hora" })).toHaveAttribute("aria-checked", "true");
   await expect(novo.getByRole("radio", { name: /Avançado: mensal ÷ horas/ })).toHaveAttribute("aria-checked", "false");

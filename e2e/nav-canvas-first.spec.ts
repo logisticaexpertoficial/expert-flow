@@ -105,10 +105,8 @@ test("canvas-first no desktop: painel de cadastros sobre o canvas, Esc/X/clique 
   await page.locator(".react-flow__node-etapa").first().click();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Mostrar painel do fluxo" }).click();
-  // B3/B5: "Gerenciar →" fica no rodapé do seletor (envolvidos, em Avançado).
-  await page.getByTestId("avancado-atividade").locator("summary").click();
-  await page.getByTestId("avancado-atividade").getByRole("button", { name: "+ Envolvido" }).click();
-  await page.getByRole("button", { name: "Gerenciar cargos →" }).click();
+  await page.getByTestId("linha-participam").getByRole("button", { expanded: false }).click();
+  await page.getByRole("button", { name: "Abrir cadastro" }).click();
   await expect(page.getByRole("tab", { name: "Gente" })).toHaveAttribute("aria-selected", "true");
   // Esc logo após trocar de aba pode chegar antes do foco assentar: repete até fechar.
   await expect(async () => {

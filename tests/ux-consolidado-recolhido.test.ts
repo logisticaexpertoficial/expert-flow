@@ -22,10 +22,10 @@ test("abaixo de xl, Tabela e Entregar viram só ícone sem perder o nome acessí
   assert.match(entregar, /aria-label="Entregar ao cliente"/);
 });
 
-test("salvamento abaixo de xl: ponto de estado com title e último backup; erro segue escrito em linha própria", () => {
+test("salvamento abaixo de 2xl: ponto de estado com title e último backup; erro segue escrito em linha própria", () => {
   const pagina = ler("../src/app/page.tsx");
   assert.ok(pagina.includes("title={`${textoSalvamento}. ${regraBackup(ultimoBackup, false).titulo}`}"));
-  assert.match(pagina, /<span className="sm:max-xl:sr-only">\{textoSalvamento\}<\/span>/);
+  assert.match(pagina, /<span className="sm:max-2xl:sr-only">\{textoSalvamento\}<\/span>/);
   assert.match(pagina, /\) : textoSalvamento\}/, "erro e 'Salvando…' não usam sr-only");
   assert.match(pagina, /<header [^>]*max-xl:flex-wrap/);
   // A barra do fluxo tem base 0 e não empurra o nome do cliente: sem este teto ela transborda sobre o salvamento.

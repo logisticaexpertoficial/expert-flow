@@ -94,7 +94,7 @@ export default function ListaFluxos() {
       </div>
       <div className="px-4 py-2 space-y-2 text-xs">
         <button className="block text-blue-700 hover:underline" onClick={() => { selecionar({ fluxoId: null, etapaSelecionadaId: null, cadastro: null }); if (ehCelular()) usePreferencias.getState().definir({ nav: false }); }}>Visão do cliente</button>
-        <label>Ordenar por <select aria-label="Ordenar fluxos" value={ordem} onChange={(e) => setOrdem(e.target.value as "nome" | "custo")}><option value="nome">Nome</option><option value="custo">Maior custo</option></select></label>
+        {cliente.fluxos.length > 1 && <label>Ordenar por <select aria-label="Ordenar fluxos" value={ordem} onChange={(e) => setOrdem(e.target.value as "nome" | "custo")}><option value="nome">Nome</option><option value="custo">Maior custo</option></select></label>}
         {cliente.fluxos.length > 5 && <input aria-label="Buscar fluxos" placeholder="Buscar fluxos" className="w-full rounded-md border px-2 py-1" value={busca} onChange={(e) => setBusca(e.target.value)} />}
       </div>
       <div className="flex-1 overflow-auto p-2 space-y-0.5">
