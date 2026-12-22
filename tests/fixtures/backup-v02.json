@@ -1,0 +1,77 @@
+{
+  "app": "ops-blueprint-br",
+  "versao": 2,
+  "escopo": "tudo",
+  "exportadoEm": "2026-10-26T11:30:00.000Z",
+  "clientes": [
+    {
+      "id": "cli-v02a",
+      "nome": "[TESTE] Clínica v0.2",
+      "cargos": [
+        { "id": "cargo-analista", "nome": "[TESTE] Analista", "custoHora": 80 },
+        { "id": "cargo-gerente", "nome": "[TESTE] Gerente", "custoHora": 150 }
+      ],
+      "ferramentas": [
+        { "id": "ferr-erp", "nome": "[TESTE] ERP", "custoMensal": 600 },
+        { "id": "ferr-robo", "nome": "[TESTE] Robô", "custoMensal": 400 }
+      ],
+      "fluxos": [
+        {
+          "id": "flx-v02a",
+          "nome": "[TESTE] Faturamento",
+          "atual": {
+            "nodes": [
+              {
+                "id": "receber",
+                "type": "etapa",
+                "position": { "x": 0, "y": 120 },
+                "width": 208,
+                "height": 84,
+                "selected": false,
+                "data": { "label": "[TESTE] Receber guias", "tempoMinutos": 10, "frequenciaMensal": 400, "cargoId": "cargo-analista", "custoHoraManual": null, "ferramentaIds": [], "observacao": "campo extra" }
+              },
+              {
+                "id": "lancar",
+                "type": "etapa",
+                "position": { "x": 260, "y": 120 },
+                "data": { "label": "[TESTE] Lançar no ERP", "tempoMinutos": 8, "frequenciaMensal": 400, "cargoId": "cargo-analista", "custoHoraManual": 95, "ferramentaIds": ["ferr-erp"] }
+              },
+              {
+                "id": "aprovar",
+                "type": "etapa",
+                "position": { "x": 520, "y": 120 },
+                "data": { "label": "[TESTE] Aprovar lote", "tempoMinutos": 60, "frequenciaMensal": 4, "cargoId": "cargo-gerente", "custoHoraManual": null, "ferramentaIds": ["ferr-erp"] }
+              }
+            ],
+            "edges": [
+              { "id": "e-receber-lancar", "source": "receber", "target": "lancar" },
+              { "id": "e-lancar-aprovar", "source": "lancar", "target": "aprovar", "animated": false }
+            ]
+          },
+          "proposto": {
+            "nodes": [
+              {
+                "id": "receber",
+                "type": "etapa",
+                "position": { "x": 0, "y": 120 },
+                "data": { "label": "[TESTE] Receber guias", "tempoMinutos": 10, "frequenciaMensal": 400, "cargoId": "cargo-analista", "custoHoraManual": null, "ferramentaIds": [] }
+              },
+              {
+                "id": "lancar",
+                "type": "etapa",
+                "position": { "x": 260, "y": 120 },
+                "data": { "label": "[TESTE] Lançar no ERP", "tempoMinutos": 3, "frequenciaMensal": 400, "cargoId": "cargo-analista", "custoHoraManual": null, "ferramentaIds": ["ferr-erp", "ferr-robo"] }
+              }
+            ],
+            "edges": [{ "id": "e-receber-lancar", "source": "receber", "target": "lancar" }]
+          },
+          "premissas": "[TESTE] Premissa da v0.2",
+          "criadoEm": "2026-10-20T10:00:00.000Z",
+          "atualizadoEm": "2026-10-25T10:00:00.000Z"
+        }
+      ],
+      "criadoEm": "2026-10-20T10:00:00.000Z",
+      "atualizadoEm": "2026-10-25T10:00:00.000Z"
+    }
+  ]
+}

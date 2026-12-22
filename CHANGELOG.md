@@ -1,0 +1,158 @@
+# Histórico de versões
+
+## 0.8.0 — correções e auditoria independente
+
+- Modelos e textos deixam de citar entidades externas de mercado.
+
+### Auditoria independente — pendências finais
+
+- "+" cria a atividade com tempo e frequência em branco, igual ao esqueleto de fluxo novo (N12).
+- Texto miúdo do card completo compensa o zoom (~11 px na tela a 1440 px); a 1366 px o canvas já abre no resumo legível.
+- Páginas dos desenhos do fluxo no relatório saem em A4 paisagem (texto ~40% maior no papel).
+- Seletor de cargo do painel quebra de linha em vez de ser cortado no celular (N9).
+
+### Auditoria independente — lote D
+
+- Tokens no tema: cores semânticas de economia/aumento, tamanhos `micro`/`cartao`/`destaque` e raios (md/lg/xl/full), sem valores soltos (teste `aud-tokens`).
+- Classe única `numero-heroi` nos totais dos painéis; Visão do cliente ganha o valor anual da economia e perde a repetição do total.
+- Contraste: separador do cabeçalho, nota da tabela e atribuição do React Flow (continua visível, 11 px).
+- "N pontos a revisar" em cinza para pendências comuns; o aviso âmbar fica só para erro grave (N18).
+
+### Auditoria independente — lotes B e C
+
+- Legenda e dica de navegação empilhadas no canto inferior esquerdo (não cobrem mais uma à outra nem o minimapa); no celular a dica some (N3).
+- Abertura do fluxo dá folga à paleta só quando o desenho começa sob ela (N4); no celular o card selecionado sobe para a parte livre acima da folha (N5).
+- Barra do fluxo e card do fluxo na lateral sem truncar nomes (N6, N14); Enter no card abre o painel e a ligação focada ganha contorno visível (N7).
+- Sinais ↓/↑ e precisão únicos no relatório e no painel do fluxo; nota explica "economia em pessoas" maior que a total (N8); Sistemas sem valor repetido (N9).
+- Rótulo "Cargo" no lugar de "Passagem" (N10); "Só com diferença" no lugar de "Só com gap" (N11); tabela sem quebra em horas, busca sem corte e caixas de seleção maiores (N13).
+- Boas-vindas sem o botão duplicado "Usar um modelo" e com exemplo como ação secundária (N15); Criar proposto em azul (N16); "Excluir proposto" discreto até o hover (N17).
+
+
+### Segurança
+- Compartilhamento por link/`.obp` limita a descompressão a 20 MB e recusa códigos maiores que o limite (proteção contra "zip bomb").
+- Dependências: Next 15.5.29 e PostCSS 8.5.33 (auditoria de produção sem vulnerabilidades).
+- **Compartilhamento sem valores em R$ (padrão):** R$/h, mensalidades e custos de recursos são removidos dos dados exportados, não só ocultados. Visão compartilhada em horas; o modo completo continua disponível por escolha. Um arquivo adulterado é saneado na leitura.
+
+### UX/UI — UX-30 enxuto ("Criar proposto" com custo do Atual e sugestões) — aprovado pelo responsável
+- "Criar proposto" (barra, menu do celular, card consolidado) agora abre um diálogo: as 5 atividades mais caras do Atual (valor e %) e, opcionalmente, as Sugestões de automação já existentes, para aplicar na criação. Mostra a estimativa de economia (só pessoas, rascunho) antes de gravar.
+- Nada é gravado até confirmar; Cancelar/Esc não alteram nada; o Atual nunca muda. Sem sugestão marcada, o resultado é exatamente o `criarProposto` de antes. Duas sugestões da mesma atividade não valem juntas. Mesmo motor e mesmas regras de Sugestões: nenhuma fórmula nova.
+- Testes: `tests/ux30-criar-guiado.test.ts`, `e2e/ux30-criar-proposto.spec.ts`; 2 e2e antigos agora confirmam no diálogo.
+
+### UX/UI — UX-28 (botão "+" no card selecionado) — aprovado pelo responsável
+- O card de atividade selecionado ganha um "+" no canto inferior direito: um clique cria a próxima Atividade já ligada (à direita, na mesma fase; cai no primeiro lugar livre se estiver ocupado; a fase alarga se estiver cheia). Um único passo de desfazer (Ctrl+Z remove atividade e ligação).
+- Só aparece com o card selecionado e fora da edição rápida; só parte de Atividade (decisão/fim ficam como estão). Fica no canto, não no meio do lado direito, para não cobrir o rótulo das ligações existentes.
+- A atividade nova nasce com os valores padrão de sempre (30 min, 10×/mês, 1º cargo); só ela soma ao custo. Testes: `tests/ux28-proxima.test.ts`, `e2e/ux28-proxima.spec.ts`.
+
+### UX/UI — UX-29 (busca e comandos, Ctrl/Cmd + K) — aprovado pelo responsável
+- Nova paleta: Ctrl/Cmd + K (a barra de status mostra a dica; no celular há "Buscar" no menu ⋯) abre uma busca única. "Ir para atividade" seleciona o card e centraliza o desenho (também a partir da tabela e do comparativo); "Ações" abre tabela, desenho, cenário Atual/Proposto e Atual × Proposto.
+- Busca por nome (sem acento/caixa) e também por cargo. Só navega: não grava, exclui, envia nem publica; "Criar proposto" ficou de fora de propósito.
+- Acessibilidade: diálogo nomeado, foco preso e devolvido ao ponto de origem (hook `useFocoNoModal`), setas/Enter/Esc; não abre por cima de outro diálogo.
+- Testes: `tests/ux29-busca.test.ts`, `e2e/ux29-paleta.spec.ts`. Fórmulas e dados inalterados.
+
+### UX/UI — Etapa 4, lote 2 (retorno do investimento / payback) — aprovado pelo responsável
+- Campo opcional "Investimento para implantar o Proposto" por fluxo (só na tela do Comparativo) e bloco "Retorno do investimento": investimento ÷ economia total por mês, em meses (arredondado para cima). Sem investimento informado nada é exibido; sem economia o texto explica em vez de dar prazo. A nota deixa claro que não considera prazo de implantação, desconto nem inflação.
+- Aditivo: nenhum total do motor muda (teste de regressão compara `resumoCenario` e `compararCenarios` com e sem o campo). Campo validado no backup (ida e volta), descartado quando inválido ou sem Proposto, removido ao excluir o Proposto e **nunca** incluído no pacote "sem custos" (nem em arquivo adulterado).
+- Testes: `tests/etapa4-retorno.test.ts` e `e2e/e4-retorno.spec.ts`.
+
+### UX/UI — Etapa 4, lote 1 (consistência financeira na apresentação)
+- Visão do cliente mostrava o mesmo custo atual como "R$ 15.980,00" no card e "R$ 16 mil" no número grande e na tabela (a diferença exata, R$ 8.980,00, não fechava com 16 mil − 7 mil). Painéis passam a mostrar o valor completo; o abreviado fica só no canvas e na lista lateral (agora com o valor exato no tooltip).
+- `formatarBRL` nunca mostra "−R$ 0,00" (−0 ou ruído abaixo de meio centavo).
+- Teste `tests/etapa4-financeiro.test.ts` impede o valor abreviado fora do canvas. Nenhuma fórmula financeira foi alterada: os totais do motor são os mesmos.
+
+### UX/UI — Etapa 3, lote 3 (tabelas e sombras)
+- 58 cabeçalhos de coluna com `scope="col"`; cabeçalhos vazios ganham rótulo só para leitor de tela.
+- As 11 tabelas ganham nome acessível (`aria-label`); alinhamento numérico conferido no navegador (sem desalinhamento).
+- Sombras na escala sm / lg / 2xl (modais e painéis 2xl; menus e popovers lg); guia atualizado.
+- Testes novos em `tests/ds-tokens.test.ts`. Nenhuma fórmula financeira foi tocada.
+
+### UX/UI — Etapa 3, lote 2 (estados de foco e modais)
+- Modais de Rascunho e Modelos prendem o Tab/Shift+Tab, levam o foco para dentro ao abrir e o devolvem ao botão que abriu (antes, 42 de 45 Tabs saíam do modal e o foco ia para o corpo da página). Hook único: `useFocoNoModal`.
+- Anel de foco definido uma só vez em `src/lib/foco.ts` (antes repetido em 12 arquivos).
+- Testes: `e2e/ds2-modal.spec.ts` e 2 casos novos em `tests/ds-tokens.test.ts`. Nenhuma fórmula financeira foi tocada.
+
+### UX/UI — Etapa 3, lote 1 (Design System)
+- Guia curto em `docs/design-system.md` (tipografia, cor, forma, estados, regra financeira).
+- Token `text-micro` (11 px) no lugar de 76 valores soltos; escala em `tailwind.config.js`.
+- Interface usa a família `gray`; `slate` fica só nos relatórios impressos.
+- 19 textos corrigidos para contraste ≥ 4,5:1 (cinza-500/vermelho-600 sobre cinza-100/azul-50/vermelho-50).
+- Teste `ds-tokens` impede regressão. Nenhuma fórmula financeira foi tocada.
+
+### UX/UI — Fase 11 (P1/P2 restantes)
+- **UX-22** O menu "⋯" do cenário (uma única ação) foi eliminado. "Excluir proposto" fica na barra de status, ao lado do estado do Proposto, com confirmação e Ctrl+Z. Controles persistentes da barra superior: 9 → 8.
+- **UX-21** Cadastro Gente: o custo/hora aparece uma vez só, num campo com "R$" e "/h" dentro (antes: o valor repetido acima do campo). O nome do cargo ganha tooltip com o texto inteiro.
+- **UX-24** Recurso novo começa em "R$ por hora"; "Avançado: mensal ÷ horas" continua disponível. Só muda o ponto de partida da tela: o `novoRecurso` do modelo e as fórmulas ficam como estavam.
+- **UX-23** Diagnóstico do card consolidado: três achados (mais cara, mais demorada, fase mais demorada) com valor e atalho que seleciona e centraliza o elemento; o restante (tempo total, passagens, decisões, por cargo/sistema) fica em "Mais detalhes". `diagnosticoCenario` passou a devolver o `id` da atividade (campo novo, cálculo igual).
+- **UX-26** No celular o fluxo abre inteiro na largura da tela (zoom mínimo de abertura 0,28 em vez de 0,5; o desktop não muda).
+- **UX-15** Textos de 9–10 px passaram a 11 px (iniciais do cargo e do sistema, "custo direto" sem caixa alta, selos, rótulos do card consolidado, texto do desenho exportado). A atribuição "React Flow" é da biblioteca e foi mantida.
+- **Reauditoria (11b)** Rótulo "Passagem" nas conexões de 10 → 11 px; tempo e "/mês" do card em cinza-600 (contraste 4,41 → ≥ 4,5:1).
+- **UX-17** A paleta vem antes do desenho na ordem do Tab (topo → paleta → desenho → painel) e o card em foco por teclado tem anel azul. Os conectores já tinham realce de foco.
+
+### UX/UI — Fase 10 (itens estruturais aprovados)
+- **UX-10 + UX-20** Barra de status única (24 px) sobre a borda inferior do desenho: cenário e estado do Proposto à esquerda (o seletor de estado saiu do cabeçalho), pendências como indicador à direita (abre a lista; cada item leva ao elemento). O selo do topo e o painel flutuante de problemas deixaram de existir. Painéis de baixo sobem 32 px.
+- **UX-11** Paleta com ícone e nome (a partir de 1280 px), recolhível para só ícones; a escolha fica lembrada. No celular continua só ícones.
+- **UX-12** Consolidado: resultado em destaque (↓ verde / ↑ vermelho) e linha de valor por ano no detalhe (diferença mensal × 12).
+- **UX-14** Visão do cliente em quatro respostas: custo atual, custo proposto, economia e maiores oportunidades. Oportunidades são o efeito de cada atividade isolada e não são somadas. Tabela com coluna "Diferença/mês" no padrão ↓/↑. Nenhuma fórmula financeira alterada (`comparativoCliente` só reutiliza `compararCenarios`).
+
+### UX/UI — P1 lote 2 (leitura financeira e linguagem)
+- **UX-13** Regra única de sinal e cor em todo o app: ↓ verde = o proposto custa menos (economia); ↑ vermelho = custa mais (aumento). Sem prefixo "−"/"+"; o rótulo acompanha o sentido (nunca "Economia" com valor negativo). Só apresentação: nenhuma fórmula financeira foi alterada.
+- **UX-16** Textos pequenos e contadores em cinza-500 (contraste ≥ 4,5:1) no lugar de cinza-400.
+- **UX-18** O exemplo abre completo (Início → … → Fim), sem "problemas no fluxo" na primeira impressão, ainda em cards completos a 1366 px.
+- **UX-25** Linguagem: Handoff → Passagem entre cargos; Gap → Diferença; Lead time → Tempo total.
+- **UX-27** "Início"/"Fim" não quebram mais dentro do círculo.
+- **UX-19** Não reproduz mais a 768 px (barra sem rolagem); nenhuma mudança necessária.
+
+### UX/UI — P0 da auditoria de 21/11/2026 (nota 6,3 → reauditoria só após P1)
+- **UX-01** Elemento novo (paleta, atalho ou soltar) que caia sob a paleta, a legenda, o minimapa ou fora da tela faz o desenho andar o mínimo para ele aparecer (`areaSegura.ts`). Antes: 53–76 % do card coberto.
+- **UX-02** O selo "Rascunho · estimativa" saiu do canto superior esquerdo (onde cobria o botão Atividade) para o centro do topo.
+- **UX-03** Pontos de conexão de 6×6 px para 10×10 (≈12 ao passar o mouse) com área de captura de 24 px; 14 px e 28 px em telas de toque.
+- **UX-04** Cliente sem fluxo abre no centro três portas: Desenhar do zero, Colar texto, Usar um modelo (em vez da Visão do cliente vazia).
+- **UX-05** Cliente, fluxo, cenário e visão são lembrados ao recarregar (`opsbp:sessao:v1`, só ids, fora dos dados e do backup). Se o cliente/fluxo foi excluído, volta ao padrão.
+- **UX-06** Fluxo criado pelo usuário nasce com Início → Atividade 1 → Fim ligados. A atividade começa com tempo e frequência em branco: nenhum custo inventado; fórmulas e `resumoCenario` intocados. Importação, modelos e subprocessos seguem vazios.
+- Testes: +7 unitários (428), +6 e2e (`e2e/f7-p0.spec.ts`); dois e2e antigos atualizados por mudança intencional de comportamento.
+
+### UX/UI — P1, lote 1 (UX-07, UX-08, UX-09)
+- **UX-07** Clicar numa atividade não é mais "alteração": o clique soltava o nó com um movimento vazio que entrava no Desfazer e disparava o aviso de backup. Arrastar de verdade, mover por teclado e editar continuam avisando e desfazendo.
+- **UX-08** O seletor de estado do Proposto (Rascunho / Em validação / Aprovado) só aparece com o Proposto aberto e com largura que mostra o texto inteiro (antes: 40 px, cortado em "Ra", também no Atual).
+- **UX-09** Selo do cargo ignora prefixos entre colchetes: "[TESTE] Recepcionista" → "R" (antes "[R").
+- Testes: 430 unitários (+2), 89 e2e (+5 em `e2e/f8-p1.spec.ts`; dois e2e de contagem de controles ajustados: 9 controles no Atual).
+
+### Licença
+- Licença do repositório público: MIT (ver `LICENSE`).
+
+### Edição e entrega
+- **Modelos de relatório** (impressão/PDF): Estratégico (diretoria: economia, horas, oportunidades e riscos; sem desenho nem R$/h por cargo), Tático (completo, padrão), Operacional (só horas, sem R$) e Personalizado (marque as seções). "Pontos de atenção" aparece sempre que o custo está incompleto; seções do Proposto só existem se houver Proposto. A escolha fica lembrada por fluxo. Link/.obp por modelo vêm numa próxima etapa.
+- Compartilhar: os dois modos agora se chamam como os modelos (Operacional = sem R$, padrão; Tático = completo). O modelo Estratégico por link exige um pacote só com números agregados (sem dados brutos) e ficou para uma etapa própria.
+- Refatoração sem mudança de comportamento: atalhos de edição (`useAtalhosEdicao`) e painel "Checar fluxo" (`PainelProblemas`) saíram do `WorkflowCanvas`.
+- **Copiar, colar e duplicar** atividades no desenho: Ctrl/Cmd + C, V e D. Colar e duplicar são um único passo de desfazer; as ligações entre os itens copiados vêm junto; a cópia não herda sugestão aplicada; ao colar em outro cliente, cargo, sistemas e recursos são desvinculados (ids são locais ao cliente).
+- **Checar fluxo**: o painel de avisos do canvas agora lista problemas de estrutura (ligação para si mesma ou repetida, elemento fora do caminho Início→Fim, subprocesso sem fluxo, atividade sem nome, tempo ou frequência) e cada item leva ao elemento no desenho.
+- **Baixar SVG e PNG** do desenho do fluxo (relatório e visão compartilhada); na visão sem R$, a imagem também não tem valores.
+
+### Desempenho
+- Canvas renderiza só os elementos visíveis; miniatura limitada a 800 nós; avisos em O(n) em vez de O(n²).
+- Medido com Node 24: 1.000 nós de 5 para 39 fps e abertura de 3,3 s para 2,3 s; 5.000 nós de 1 para 22 fps e abertura de 17,7 s para 7,4 s.
+
+### Correções
+- Rascunho por texto não corta mais o texto colado em silêncio: aviso e bloqueio acima de 10.000 caracteres.
+- Comparativo cabe em telas de 390 px.
+- Fonte Inter embutida (sem rede); ARIA válido no menu do celular; contraste e `<dl>` válido no card da atividade; lint sem avisos.
+
+### Documentação e projeto
+- Estrutura de repositório: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CI, CodeQL, Dependabot e templates de issue/PR.
+- Documentos de arquitetura, fórmulas financeiras e formatos de arquivo; definição de licença.
+
+Regras de cálculo preservadas (`resumoCenario` inalterado; regressão coberta em `tests/p2-sem-custos.test.ts`).
+
+## 0.8.0
+
+- Visão do cliente com consolidação mensal, completude e fluxos compartilhando sistemas e equipamentos.
+- Proposto com estados Rascunho, Em validação e Aprovado.
+- Canvas com fases, raias, responsáveis, handoffs, subprocessos e tabela de edição em lote.
+- Rascunho por texto com cargos pendentes, decisões aninhadas e revisão antes de aplicar.
+- Compartilhamento de fluxo por `.obp`/link, relatório com marca configurável e modelos reutilizáveis.
+- Salvamento pendente ao fechar a aba, desfazer por gesto e correções de interação no celular.
+- Recuperação de clientes íntegros com quarentena e download bruto; lembrete de backup e aviso de persistência.
+- Marca neutra por padrão; predefinição do consultor opcional; dados locais de cliente ignorados.
+- Backups com versão do app e aviso para arquivos de versão mais nova.
+- Node >=24, lint e comando de verificação documentados.
+
+Base: `git log v0.7.0..HEAD`, complementado pelas mudanças aud-03/10/11 ainda sem commit. Nenhuma tag criada nesta entrega. Regras de cálculo preservadas.

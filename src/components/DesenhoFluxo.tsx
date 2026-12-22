@@ -1,0 +1,190 @@
+import { useId } from "react";
+import { contarIncompletas, custoEtapa, resumoCenario, situacaoCusto } from "@/lib/custos";
+import { layoutDesenho, PASSO_TITULO, RECUO_TITULO } from "@/lib/desenho";
+import { COR_HANDOFF } from "@/lib/handoffs";
+import { formatarBRL, formatarDuracao } from "@/lib/formato";
+import LogoSistema from "./LogoSistema";
+import { resumirLogos } from "@/lib/logos-sistemas";
+import { INFO_TIPO_ATIVIDADE, tipoAtividadeEfetivo } from "@/lib/tipoAtividade";
+import type { Cenario, Cliente } from "@/lib/tipos";
+const corte = (s: string, n: number) =>
+  s.length > n ? s.slice(0, n - 1) + "…" : s;
+/** SVG vetorial imprimível, com as posições do canvas e espaço para os títulos completos. */
+export default function DesenhoFluxo({
+  cenario,
+  cliente,
+  semCustos = false,
+}: {
+  cenario: Cenario;
+  cliente: Cliente;
+  /** Modo "Compartilhável": não desenha R$ nem avisos de custo incompleto (só horas e tempos). */
+  semCustos?: boolean;
+}) {
+  const seta = useId().replace(/:/g, "");
+  const { largura, altura, formas, ligacoes } = layoutDesenho(cenario, cliente.cargos);
+  if (!formas.length) return <p>Fluxo sem elementos.</p>;
+  const forma = (f: (typeof formas)[number]) => {
+    const { largura: w, altura: h, tipo, node, tituloForma } = f,
+      c = custoEtapa(node, cliente),
+      atividade = tipo === "etapa",
+      sub = tipo === "subprocesso";
+    const logos = resumirLogos(c.sistemas);
+    const infoTipo = atividade ? INFO_TIPO_ATIVIDADE[tipoAtividadeEfetivo(node.data).tipo] : null;
+    const deslocamento = tituloForma.deslocamento;
+    const alinhadoAoTopo = atividade || sub || tipo === "raia";
+    const xTitulo = alinhadoAoTopo ? RECUO_TITULO : w / 2;
+    const yTitulo = alinhadoAoTopo ? 22 : h / 2 + 4 - deslocamento / 2;
+    const ref = cliente.fluxos.find((x) => x.id === node.data.fluxoRefId);
+    const proposto = cliente.fluxos.some((x) => x.proposto === cenario);
+    const resumoRef = sub && ref ? resumoCenario(proposto ? (ref.proposto ?? ref.atual) : ref.atual, cliente, undefined, proposto ? "proposto" : "atual") : null;
+    const mensal = resumoRef ? resumoRef.totalMensal : c.mensal;
+    // F3-G: nunca R$ 0 silencioso — subprocesso sem fluxo ou com atividades incompletas é sinalizado.
+    const subIncompleto = sub && (!resumoRef || contarIncompletas(resumoRef) > 0 || resumoRef.recursosIncompletos.length > 0);
+    return (
+      <g key={f.id} transform={`translate(${f.x} ${f.y})`} data-forma={tipo}>
+        <title>{node.data.label}</title>
+        {tipo === "inicio" || tipo === "fim" ? (
+          <ellipse
+            cx={w / 2}
+            cy={h / 2}
+            rx={w / 2 - 2}
+            ry={h / 2 - 2}
+            fill="white"
+            stroke="#475569"
+            strokeWidth={tipo === "fim" ? 4 : 2}
+          />
+        ) : tipo === "decisao" ? (
+          <polygon
+            points={`${w / 2},0 ${w},${h / 2} ${w / 2},${h} 0,${h / 2}`}
+            fill="#fffbeb"
+            stroke="#a16207"
+          />
+        ) : (
+          <rect
+            width={w}
+            height={h}
+            rx={tipo === "raia" ? 0 : 8}
+            fill={
+              tipo === "raia"
+                ? "#eff6ff"
+                : "#fff"
+            }
+            stroke={infoTipo?.cor ?? "#64748b"}
+          />
+        )}
+        <text
+          x={xTitulo}
+          y={yTitulo}
+          textAnchor={alinhadoAoTopo ? "start" : "middle"}
+          fontSize={tituloForma.fonte}
+          fill="#111827"
+        >
+          {tituloForma.linhas.map((linha, i) => (
+            <tspan key={i} x={xTitulo} y={yTitulo + i * PASSO_TITULO}>{linha}</tspan>
+          ))}
+        </text>
+        {(atividade || sub) && (
+          <>
+            <text x={10} y={(atividade ? 56 : 43) + deslocamento} fontSize={11} fill="#64748b">
+              {sub
+                ? (ref?.nome ?? "Referência inválida")
+                : corte(c.cargoNome ?? "Sem cargo", logos.visiveis.length ? 17 : 30)}
+            </text>
+            {semCustos ? null : atividade && situacaoCusto(c).estado !== "completo" ? (
+              <text x={10} y={h - 10} fontSize={11} fill="#b45309">
+                ⚠ {situacaoCusto(c).texto}
+              </text>
+            ) : sub && !ref ? (
+              <text x={10} y={h - 10} fontSize={11} fill="#b45309">
+                ⚠ Sem fluxo apontado
+              </text>
+            ) : subIncompleto ? (
+              <text x={10} y={h - 10} fontSize={12} fill="#b45309">
+                {formatarBRL(mensal, "mês")} ⚠ subestimado
+              </text>
+            ) : (
+              <text x={10} y={h - 10} fontSize={12} fill="#1d4ed8">
+                {formatarBRL(mensal, "mês")}
+              </text>
+            )}
+            {atividade && c.tempoMinutos > 0 && (
+              <text x={w - 10} y={h - 10} fontSize={11} fill="#64748b" textAnchor="end">
+                {formatarDuracao(c.tempoMinutos)}
+              </text>
+            )}
+          </>
+        )}
+        {atividade && (
+          <>
+            {infoTipo && (
+              <text x={10} y={38 + deslocamento} fontSize={11} fill={infoTipo.cor}>
+                {infoTipo.rotulo}
+              </text>
+            )}
+            <g transform={`translate(${w - 10 - logos.visiveis.length * 22 - (logos.restantes.length ? 30 : 0)} ${43 + deslocamento})`}>
+              {logos.visiveis.map((s, i) => (
+                <g key={s.id} transform={`translate(${i * 22} 0)`}>
+                  <LogoSistema sistema={s} tamanho={18} svg />
+                </g>
+              ))}
+              {logos.restantes.length > 0 && (
+                <text x={logos.visiveis.length * 22} y={13} fontSize={11} fill="#64748b">
+                  <title>{logos.restantes.map((s) => s.nome).join(", ")}</title>
+                  +{logos.restantes.length}
+                </text>
+              )}
+            </g>
+          </>
+        )}
+      </g>
+    );
+  };
+  return (
+    <svg
+      viewBox={`0 0 ${largura} ${altura}`}
+      className="w-full h-auto max-h-[650px] border rounded-md bg-white"
+      role="img"
+      aria-label="Desenho do processo"
+    >
+      <defs>
+        {[[seta, "#64748b"], [`${seta}-passagem`, COR_HANDOFF]].map(([id, cor]) => (
+          <marker key={id} id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill={cor} />
+          </marker>
+        ))}
+      </defs>
+      {formas.filter((f) => f.tipo === "raia").map(forma)}
+      {ligacoes.map(({ id, d, rx, ry, retorno, rotulo: { texto, tom, soIcone, passagem } }) => (
+        <g key={id}>
+          <path
+            d={d}
+            fill="none"
+            stroke={passagem ? COR_HANDOFF : "#64748b"}
+            strokeWidth={1.5}
+            strokeDasharray={retorno ? "6 4" : undefined}
+            markerEnd={`url(#${passagem ? `${seta}-passagem` : seta})`}
+          />
+          {texto && (
+            <text
+              x={rx}
+              y={ry}
+              textAnchor={soIcone ? "middle" : undefined}
+              dominantBaseline={soIcone ? "central" : undefined}
+              fontSize={11}
+              fontWeight={tom ? 600 : undefined}
+              fill={soIcone ? COR_HANDOFF : tom === "sim" ? "#047857" : tom === "nao" ? "#b91c1c" : "#334155"}
+              stroke="white"
+              strokeWidth={3}
+              paintOrder="stroke"
+              aria-label={passagem ? `${texto} — ${passagem}` : undefined}
+            >
+              {passagem && <title>{passagem}</title>}
+              {texto}
+            </text>
+          )}
+        </g>
+      ))}
+      {formas.filter((f) => f.tipo !== "raia").map(forma)}
+    </svg>
+  );
+}

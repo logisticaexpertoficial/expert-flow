@@ -1,0 +1,126 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import ReactFlow, { Background, Controls } from "reactflow";
+import "reactflow/dist/style.css";
+import { criarCacheCustosCanvas } from "@/lib/custosCanvas";
+import { situacaoCusto } from "@/lib/custos";
+import { ehAtividade, tipoDoNo } from "@/lib/elementos";
+import { rollupFases } from "@/lib/fases";
+import { formatarBRL, formatarDuracao, formatarNumero } from "@/lib/formato";
+import { passagensPorAresta } from "@/lib/handoffs";
+import { ZOOM_MINIMO } from "@/lib/lod";
+import { INFO_TIPO_ATIVIDADE, tipoAtividadeEfetivo } from "@/lib/tipoAtividade";
+import type { Cliente, Fluxo, NomeCenario } from "@/lib/tipos";
+import { arestaVisual } from "./ArestaVisual";
+import { ContextoCanvas, useTetoTitulo, type ValorCanvas } from "./ContextoCanvas";
+import { nodeTypes } from "./nosCanvas";
+import SugestoesAutomacao from "./SugestoesAutomacao";
+
+export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, criarCopia }: {
+  cliente: Cliente;
+  fluxo: Fluxo;
+  nomeCenario: NomeCenario;
+  abrirFluxo: (id: string) => void;
+  criarCopia: () => void;
+}) {
+  const [atividadeId, setAtividadeId] = useState<string | null>(null);
+  const [aba, setAba] = useState<"atividade" | "sugestoes">("sugestoes");
+  const cenario = nomeCenario === "proposto" ? fluxo.proposto ?? fluxo.atual : fluxo.atual;
+  const tetoTitulo = useTetoTitulo(cenario);
+  const contexto = useMemo<ValorCanvas>(() => ({
+    tetoTitulo,
+    previa: { cliente, cenario, nomeCenario, abrirFluxo },
+    custos: criarCacheCustosCanvas(cliente)(cenario),
+    rollupRaias: rollupFases(cenario, cliente),
+    classes: new Map(),
+    deltaEtapas: new Map(),
+    deltaRaias: new Map(),
+    lenteCargoId: null,
+  }), [cliente, cenario, nomeCenario, abrirFluxo, tetoTitulo]);
+  const arestas = useMemo(() => {
+    const passagens = passagensPorAresta(cenario, cliente.cargos);
+    return cenario.edges.map((e) => ({ ...arestaVisual(e, null, passagens.get(e.id)), selected: false, focusable: false }));
+  }, [cenario, cliente.cargos]);
+  const nos = useMemo(() => cenario.nodes.map((n) => ({
+    ...n,
+    type: tipoDoNo(n),
+    draggable: false,
+    connectable: false,
+    selectable: false,
+    focusable: ehAtividade(n),
+    ariaLabel: n.data.label,
+    selected: n.id === atividadeId,
+    zIndex: tipoDoNo(n) === "raia" ? -1 : 2,
+  })), [cenario, atividadeId]);
+  const atividade = cenario.nodes.find((n) => n.id === atividadeId && ehAtividade(n));
+  const custo = atividade && contexto.custos.get(atividade.id);
+  const inspecionar = (id: string) => {
+    if (!cenario.nodes.some((n) => n.id === id && ehAtividade(n))) return;
+    setAtividadeId(id);
+    setAba("atividade");
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col sm:flex-row" data-testid="previa-fluxo">
+      <div className="relative min-h-0 flex-1 bg-gray-50 [&_.react-flow__handle]:!invisible [&_.react-flow__node-etapa]:cursor-pointer">
+        <ContextoCanvas.Provider value={contexto}>
+          <ReactFlow
+            nodes={nos}
+            edges={arestas}
+            nodeTypes={nodeTypes}
+            nodesDraggable={false}
+            nodesConnectable={false}
+            elementsSelectable={false}
+            edgesUpdatable={false}
+            connectOnClick={false}
+            deleteKeyCode={null}
+            selectionKeyCode={null}
+            multiSelectionKeyCode={null}
+            zoomOnDoubleClick={false}
+            disableKeyboardA11y
+            minZoom={ZOOM_MINIMO}
+            fitView
+            fitViewOptions={{ padding: 0.15, maxZoom: 1 }}
+            onNodeClick={(_, node) => inspecionar(node.id)}
+            onKeyDown={(e) => {
+              const id = (e.target as HTMLElement).closest(".react-flow__node")?.getAttribute("data-id");
+              if (id && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                inspecionar(id);
+              }
+            }}
+          >
+            <Background />
+            <Controls showInteractive={false} aria-label="Navegação do desenho" />
+          </ReactFlow>
+        </ContextoCanvas.Provider>
+      </div>
+      <aside className="flex h-2/5 min-h-0 flex-col border-t bg-white sm:h-auto sm:w-72 sm:border-l sm:border-t-0" aria-label="Painel do exemplo">
+        <div className="flex shrink-0 gap-4 border-b px-4 py-3 text-sm">
+          <button type="button" onClick={() => setAba("atividade")} aria-pressed={aba === "atividade"} className="aria-pressed:font-semibold aria-pressed:text-blue-700">Atividade</button>
+          <button type="button" onClick={() => setAba("sugestoes")} aria-pressed={aba === "sugestoes"} className="aria-pressed:font-semibold aria-pressed:text-blue-700">Sugestões</button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto p-4">
+          {aba === "sugestoes" ? <SugestoesAutomacao fluxo={fluxo} cliente={cliente} criarCopia={criarCopia} /> : (
+            <section aria-label="Atividade em somente leitura" className="space-y-3 text-sm">
+              {atividade && custo ? <>
+                <p className="text-xs text-gray-500">Somente leitura</p>
+                <h3 className="font-semibold">{custo.nome}</h3>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 [&_dt]:text-gray-500">
+                  <dt>Tipo</dt><dd>{INFO_TIPO_ATIVIDADE[tipoAtividadeEfetivo(atividade.data).tipo].rotulo}</dd>
+                  <dt>Cargo</dt><dd>{custo.cargoNome ?? "—"}</dd>
+                  <dt>Sistemas</dt><dd>{custo.sistemas.map((s) => s.nome).join(", ") || "—"}</dd>
+                  <dt>Recursos</dt><dd>{cliente.recursos.filter((r) => atividade.data.recursoIds?.includes(r.id)).map((r) => r.nome).join(", ") || "—"}</dd>
+                  <dt>Tempo</dt><dd>{custo.tempoMinutos ? formatarDuracao(custo.tempoMinutos) : "—"}</dd>
+                  <dt>Frequência</dt><dd>{custo.frequenciaMensal ? `${formatarNumero(custo.frequenciaMensal)}/mês` : "—"}</dd>
+                  <dt>Custo direto</dt><dd>{situacaoCusto(custo).estado === "completo" ? formatarBRL(custo.mensal, "mês") : "Dados pendentes"}</dd>
+                </dl>
+              </> : <p>Selecione uma atividade no desenho.</p>}
+            </section>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}

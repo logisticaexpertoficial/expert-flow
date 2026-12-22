@@ -1,0 +1,331 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Impressão / PDF do relatório (F2: padrão consultoria) */
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm;
+  @bottom-left {
+    content: "Expert Flow · Diagnóstico de processo";
+    font: 8pt system-ui, sans-serif;
+    color: #475569;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 8pt system-ui, sans-serif;
+    color: #475569;
+  }
+}
+/* Auditoria #10: a página do desenho do fluxo é paisagem, para o texto ficar maior no papel. */
+@page desenho {
+  size: A4 landscape;
+  margin: 14mm 14mm 16mm;
+  @bottom-left {
+    content: "Expert Flow · Diagnóstico de processo";
+    font: 8pt system-ui, sans-serif;
+    color: #475569;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 8pt system-ui, sans-serif;
+    color: #475569;
+  }
+}
+@media print {
+  .secao-paisagem {
+    page: desenho;
+  }
+  .secao-paisagem svg[aria-label="Desenho do processo"] {
+    max-height: 150mm !important;
+  }
+}
+@page :first {
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+.relatorio {
+  font-family: "Inter Variable", Inter, "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  line-height: 1.5;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .relatorio {
+    max-width: none;
+    font-size: 10pt;
+  }
+  .relatorio table {
+    break-inside: auto;
+  }
+  .relatorio tr,
+  .relatorio svg,
+  .relatorio h2,
+  .relatorio [data-testid="relatorio-incompletas"] {
+    break-inside: avoid;
+  }
+  .relatorio h2 {
+    break-after: avoid;
+  }
+  .relatorio details > summary {
+    list-style: none;
+  }
+}
+
+/* Espaço + arrastar: o desenho inteiro vira "mão" (cards e conectores não capturam o arrasto). */
+.modo-mover .react-flow__node,
+.modo-mover .react-flow__edge,
+.modo-mover .react-flow__edgelabel-renderer {
+  pointer-events: none !important;
+}
+.modo-mover .react-flow__pane,
+.modo-mover .react-flow__renderer {
+  cursor: grab;
+}
+.modo-mover .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+/* Painel de cadastro (Gente/Recursos/Sistemas): entra deslizando sobre o canvas, sem trocar de tela. */
+@keyframes painel-entrar {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .painel-cadastro { animation: painel-entrar 160ms ease-out; }
+}
+
+/* v0.7.0 — Tela (não impressão): todo controle com ≥ 24 × 24 px (WCAG 2.5.8), inclusive os ícones de
+   ação das listas. O celular sobe para 44 px logo abaixo. Cards e conectores do desenho ficam de fora. */
+@media screen {
+  :where(button, [role="button"], select, summary):not(:where(.react-flow__node *, .react-flow__edge, .react-flow__attribution *)) {
+    min-height: 24px;
+    min-width: 24px;
+  }
+}
+
+/* v0.7.0 — Celular (< 640px, mesmo limite de ehCelular): todo alvo de toque com ≥ 44 × 44 px
+   (WCAG 2.5.5 / Apple HIG). Uma regra só, em vez de classes espalhadas; os cards do desenho
+   ficam de fora (o alvo é o card inteiro). Campos com 16 px evitam o zoom automático do iOS. */
+@media (max-width: 639px) {
+  :where(button, [role="button"], select, summary, a[href]):not(:where(.react-flow__node *, .react-flow__edge, .react-flow__attribution *)) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select):not(:where(.react-flow__node *)) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  :where(label:has(> input[type="checkbox"]), label:has(> input[type="radio"]), label:has(> span > input[type="checkbox"])) {
+    min-height: 44px;
+  }
+  .react-flow__controls-button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Raia não "gruda": o corpo é transparente ao mouse (arrastar ali move o desenho, clique desmarca).
+   Cabeçalho, faixas de seleção da moldura e alças de redimensionar recebem o ponteiro.
+   !important vence o pointer-events:all que o React Flow põe inline no nó. */
+.react-flow__node-raia { pointer-events: none !important; }
+.react-flow__node-raia .raia-pega,
+.react-flow__node-raia .raia-selecao,
+.react-flow__node-raia .react-flow__resize-control { pointer-events: all; }
+.modo-mover .react-flow__node-raia .raia-pega,
+.modo-mover .react-flow__node-raia .raia-selecao,
+.modo-mover .react-flow__node-raia .react-flow__resize-control { pointer-events: none; }
+
+/* Faixa centrada na moldura, com ~12 px de tela; o interior continua livre para pan.
+   Sem z-index: cabeçalho e controles de resize continuam por cima das faixas. */
+.react-flow__node-raia .raia-pega { position: relative; }
+.raia-selecao { position: absolute; cursor: pointer; }
+.raia-selecao-top, .raia-selecao-bottom { left: 0; right: 0; height: var(--raia-alca, 12px); }
+.raia-selecao-left, .raia-selecao-right { top: 0; bottom: 0; width: var(--raia-alca, 12px); }
+.raia-selecao-top { top: -2px; transform: translateY(-50%); }
+.raia-selecao-bottom { bottom: -2px; transform: translateY(50%); }
+.raia-selecao-left { left: -2px; transform: translateX(-50%); }
+.raia-selecao-right { right: -2px; transform: translateX(50%); }
+
+/* Raia: alças de redimensionar fáceis de pegar, sem poluir (só aparecem com a raia selecionada). */
+.react-flow__resize-control.handle.raia-alca {
+  width: var(--raia-alca, 12px);
+  height: var(--raia-alca, 12px);
+  border: calc(var(--raia-alca, 12px) / 6) solid #fff;
+  border-radius: 3px;
+  background-color: #2563eb;
+  box-shadow: 0 0 0 1px rgb(37 99 235 / 0.35);
+  z-index: 2;
+}
+/* Borda: faixa invisível de 12px como área de pega; a linha visível continua fina (::after). */
+.react-flow__resize-control.line.raia-borda {
+  border-width: 0 !important;
+  background: transparent;
+  z-index: 1;
+}
+.react-flow__resize-control.line.raia-borda.left,
+.react-flow__resize-control.line.raia-borda.right { width: var(--raia-alca, 12px); }
+.react-flow__resize-control.line.raia-borda.top,
+.react-flow__resize-control.line.raia-borda.bottom { height: var(--raia-alca, 12px); }
+.react-flow__resize-control.line.raia-borda::after {
+  content: "";
+  position: absolute;
+  background: #2563eb;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.react-flow__resize-control.line.raia-borda:hover::after { opacity: 0.6; }
+.react-flow__resize-control.line.raia-borda.left::after,
+.react-flow__resize-control.line.raia-borda.right::after { top: 0; bottom: 0; left: calc(50% - var(--raia-alca, 12px) / 12); width: calc(var(--raia-alca, 12px) / 6); }
+.react-flow__resize-control.line.raia-borda.top::after,
+.react-flow__resize-control.line.raia-borda.bottom::after { left: 0; right: 0; top: calc(50% - var(--raia-alca, 12px) / 12); height: calc(var(--raia-alca, 12px) / 6); }
+
+/* A5 — Conector selecionado/em foco: destaque azul sobre a cor base (o estilo da linha é inline). */
+.react-flow__edge.selected .react-flow__edge-path,
+.react-flow__edge:focus-visible .react-flow__edge-path,
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: #2563eb !important;
+  stroke-width: 2.5 !important;
+}
+/* Auditoria N7: em foco pelo teclado a conexão ganha traço mais grosso e halo (antes só escurecia). */
+.react-flow__edge:focus-visible .react-flow__edge-path {
+  stroke-width: 4 !important;
+  filter: drop-shadow(0 0 3px rgba(37, 99, 235, 0.85));
+}
+.react-flow__edge:focus-visible { outline: none; }
+
+/* A ponta tem pega discreta e um contorno transparente que amplia o arraste. */
+.react-flow .react-flow__edgeupdater {
+  r: 5px;
+  stroke-width: 14px;
+}
+.react-flow__edge:is(:hover, :focus-visible, .selected) .react-flow__edgeupdater {
+  fill: #2563eb;
+}
+
+/* UX-17 — Atividade em foco pelo teclado: anel visível (antes: nenhum). */
+.react-flow .react-flow__node.selectable:focus-visible,
+.react-flow .react-flow__node:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* O toolbar precisa competir com os Panels (z=5), sem ficar preso no renderer (z=4).
+   Seus nós continuam no viewport (z=2) e a edição rápida usa z=6. */
+.react-flow__renderer:has(.react-flow__node-toolbar) { z-index: auto; }
+
+/* UX-03 — O ::after mantém pelo menos 22 px de captura lateral a 50% de zoom. */
+.react-flow .react-flow__handle {
+  --escala-handle: 1;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  background: #2563eb;
+  box-shadow: 0 0 0 1px #2563eb;
+  transform: translate(0, -50%) scale(var(--escala-handle));
+  transition: transform 0.1s;
+}
+.react-flow .react-flow__handle::after {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border-radius: 9999px;
+}
+.react-flow .react-flow__handle:is(.react-flow__handle-top, .react-flow__handle-bottom) {
+  transform: translate(-50%, 0) scale(var(--escala-handle));
+}
+/* UX-03 — 46 px no desenho dão 23 px de captura vertical a 50% de zoom.
+   O pixel extra desconta a borda do card de atividade. A escala no hover cresce para fora. */
+.react-flow .react-flow__handle-left { left: -8px; }
+.react-flow .react-flow__handle-right { right: -8px; }
+.react-flow .react-flow__handle.target {
+  background: white;
+  border-color: #2563eb;
+  pointer-events: all;
+}
+.react-flow .react-flow__handle-top {
+  top: auto;
+  bottom: calc(100% + 1px);
+  transform-origin: center bottom;
+}
+.react-flow .react-flow__handle-bottom {
+  top: calc(100% + 1px);
+  bottom: auto;
+  transform-origin: center top;
+}
+.react-flow .react-flow__handle:is(.react-flow__handle-top, .react-flow__handle-bottom)::after {
+  inset-inline: -22px;
+  height: 46px;
+  border-radius: 8px;
+}
+.react-flow .react-flow__handle-top::after { top: auto; bottom: 0; }
+.react-flow .react-flow__handle-bottom::after { top: 0; bottom: auto; }
+.react-flow .react-flow__node:hover .react-flow__handle,
+.react-flow .react-flow__handle:is(.connecting, .connectionindicator.valid) {
+  --escala-handle: 1.25;
+  box-shadow: 0 0 0 2px #2563eb;
+}
+.modo-conectar:not(.modo-mover) .react-flow :is(.react-flow__pane, .react-flow__node, .react-flow__edge) {
+  cursor: crosshair !important;
+}
+.modo-conectar .react-flow__node :is(button, a, .react-flow__handle, .react-flow__resize-control) {
+  pointer-events: none;
+}
+.modo-conectar .react-flow .origem-conexao {
+  outline: 3px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+/* Toque: alvo maior (o dedo é menos preciso que o mouse). */
+@media (pointer: coarse) {
+  .react-flow .react-flow__handle {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* A área de pega do losango é centrada no ponto visível e acompanha o zoom. */
+.react-flow .react-flow__handle.pega-decisao {
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+}
+.react-flow .pega-decisao.react-flow__handle-left { left: 0; }
+.react-flow .pega-decisao.react-flow__handle-right { left: 100%; right: auto; }
+.react-flow .pega-decisao.react-flow__handle-top { top: 0; bottom: auto; }
+.react-flow .pega-decisao.react-flow__handle-bottom { top: 100%; }
+.react-flow .react-flow__handle.pega-decisao::after {
+  inset: calc((12px - var(--pega-decisao)) / 2);
+  height: auto;
+  border-radius: 4px;
+}
+
+/* UX-10: a barra de status (24 px) fica sobre a borda inferior do desenho; os painéis de baixo sobem para não ficarem sob ela. */
+.react-flow .react-flow__panel.bottom,
+.react-flow .react-flow__minimap {
+  margin-bottom: 32px;
+}
+
+/* Auditoria #10: a atribuição do React Flow (exigida pela licença) continua visível, com contraste AA e 11 px. */
+.react-flow__attribution {
+  background: rgba(255, 255, 255, 0.9) !important;
+  font-size: 11px !important;
+}
+.react-flow__attribution a {
+  color: #4b5563 !important;
+}
+
+/* Auditoria #7/#8: número-herói único (total de custo/economia nos painéis): mesmo tamanho, peso e algarismos tabulares. */
+@layer components {
+  .numero-heroi {
+    @apply text-xl font-semibold tabular-nums tracking-tight;
+  }
+}

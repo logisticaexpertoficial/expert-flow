@@ -1,0 +1,18 @@
+node_modules/
+.next/
+.next-*/
+*.log
+.env*.local
+.smoke/
+*.tsbuildinfo
+
+# Saídas de testes
+test-results/
+
+# aud-03: dados locais de clientes (retirada do índice feita pelo responsável)
+seeds/*.json
+docs/import/
+
+tunel/
+
+out/

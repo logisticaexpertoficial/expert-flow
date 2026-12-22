@@ -1,0 +1,66 @@
+"use client";
+
+import { CheckCircle2, Trash2 } from "lucide-react";
+import PainelProblemas from "./PainelProblemas";
+import type { Problema } from "@/lib/checarFluxo";
+import { ehEstadoProposto, rotuloEstadoProposto } from "@/lib/estadoProposto";
+import type { EstadoProposto } from "@/lib/tipos";
+
+/**
+ * UX-10/UX-20: uma única faixa de estado embaixo do desenho.
+ * Substitui o selo do topo e o painel flutuante de problemas: cenário e estado à esquerda,
+ * pendências como indicador (abre a lista, cada item leva ao elemento) à direita.
+ */
+export default function BarraStatus({ aberto, estado, onEstado, onExcluir, problemas, temElementos, irPara }: {
+  aberto: "atual" | "proposto";
+  estado: EstadoProposto | null;
+  onEstado: (e: EstadoProposto) => void;
+  /** UX-22: exclui o cenário Proposto (pede confirmação e permite desfazer). */
+  onExcluir?: () => void;
+  problemas: Problema[];
+  temElementos: boolean;
+  irPara: (elementoId: string) => void;
+}) {
+  return (
+    <div data-testid="barra-status" className="absolute inset-x-0 bottom-0 z-20 flex min-h-6 flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-3 border-t bg-white/95 px-3 text-micro leading-none text-gray-600">
+      <span className="font-semibold text-gray-800">{aberto === "proposto" ? "Proposto" : "Atual"}</span>
+      {aberto === "proposto" && estado && (
+        <select
+          data-testid="estado-proposto-badge"
+          aria-label="Estado do Proposto"
+          value={estado}
+          onChange={(e) => { if (ehEstadoProposto(e.target.value)) onEstado(e.target.value); }}
+          className={`h-5 rounded-md border px-1 text-micro ${estado === "rascunho" ? "text-amber-900 bg-amber-50 border-amber-300" : "bg-gray-50 text-gray-700"}`}
+        >
+          {(["rascunho", "em_validacao", "aprovado"] as const).map((v) => <option key={v} value={v}>{rotuloEstadoProposto(v)}</option>)}
+        </select>
+      )}
+      {aberto === "proposto" && onExcluir && (
+        <button
+          type="button"
+          data-testid="excluir-proposto"
+          onClick={onExcluir}
+          title="Exclui só o cenário Proposto; o Atual não muda. Dá para desfazer em seguida."
+          className="inline-flex h-5 items-center gap-1 rounded-md px-1 text-micro text-gray-700 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 max-sm:hidden"
+        >
+          <Trash2 size={12} aria-hidden="true" /> Excluir proposto
+        </button>
+      )}
+      {aberto === "proposto" && estado === "rascunho" && (
+        <span className="rounded-md border border-amber-300 bg-amber-50 px-1 py-0.5 text-amber-900">
+          Proposto em rascunho · estimativa, não aprovada
+        </span>
+      )}
+      <span className="ml-auto flex items-center gap-3">
+        <span data-testid="dica-paleta" className="text-micro text-gray-600 max-sm:hidden" title="Buscar atividade ou comando">
+          <kbd className="rounded-md border bg-white px-1">Ctrl K</kbd> buscar
+        </span>
+        {problemas.length > 0 ? (
+          <PainelProblemas problemas={problemas} irPara={irPara} />
+        ) : temElementos ? (
+          <span data-testid="sem-problemas" className="inline-flex items-center gap-1 text-economia"><CheckCircle2 size={14} aria-hidden="true" /> Sem pendências no fluxo</span>
+        ) : null}
+      </span>
+    </div>
+  );
+}

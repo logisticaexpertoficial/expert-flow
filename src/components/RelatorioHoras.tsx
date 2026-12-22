@@ -1,0 +1,115 @@
+import SeloExemplo from "./SeloExemplo";
+import DesenhoExportavel from "@/components/DesenhoExportavel";
+import DesenhoFluxo from "@/components/DesenhoFluxo";
+import IdentidadeConsultor from "@/components/MarcaConsultor";
+import ResumoTiposAtividade, { NotaTiposInferidos } from "@/components/ResumoTiposAtividade";
+import { ehAtividade } from "@/lib/elementos";
+import { formatarData, formatarDuracao, formatarHoras, formatarNumero, plural } from "@/lib/formato";
+import { marcaPreenchida, type MarcaConsultor } from "@/lib/marca";
+import { resumoHoras } from "@/lib/relatorioHoras";
+import { INFO_TIPO_ATIVIDADE, tipoAtividadeEfetivo } from "@/lib/tipoAtividade";
+import type { Cenario, Cliente, Fluxo } from "@/lib/tipos";
+
+const STATUS = { removida: "Removida no Proposto", nova: "Nova no Proposto", alterada: "Alterada", igual: "Igual" } as const;
+
+function rotulosTipos(cenario: Cenario) {
+  return new Map(cenario.nodes.filter(ehAtividade).map(({ id, data }) => {
+    const { tipo } = tipoAtividadeEfetivo(data);
+    return [id, INFO_TIPO_ATIVIDADE[tipo].rotulo];
+  }));
+}
+
+/** Visão compartilhável SEM valores em R$ (P2): fluxo, tempos e horas por mês. Nada aqui lê custo. */
+export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca }: { cliente: Cliente; fluxo: Fluxo; geradoEm?: string; marca?: MarcaConsultor | null }) {
+  const h = resumoHoras(fluxo, cliente);
+  const tiposAtual = rotulosTipos(fluxo.atual);
+  const tiposProposto = fluxo.proposto ? rotulosTipos(fluxo.proposto) : null;
+  const comMarca = marcaPreenchida(marca) ? marca : null;
+  const data = formatarData(geradoEm ? new Date(geradoEm) : new Date());
+  return (
+    <article className="relatorio mx-auto max-w-4xl bg-white p-12 text-slate-900 shadow print:p-0 print:shadow-none max-sm:p-5" data-somente-leitura="sim" data-sem-custos="sim">
+      <header className="flex items-center justify-between border-b border-slate-200 pb-4">
+        <span data-testid="capa-marca-topo"><IdentidadeConsultor marca={comMarca} /></span>
+        <span className="text-xs text-slate-500">Diagnóstico de processo · {data}</span>
+      </header>
+      <h1 className="mt-8 text-3xl font-semibold leading-tight max-sm:text-2xl">{fluxo.nome}</h1>
+      {(fluxo.exemplo || cliente.exemplo) && <div className="mt-2"><SeloExemplo /></div>}
+      <div className="mt-2 text-slate-600">Cliente: <strong className="text-slate-800">{cliente.nome}</strong></div>
+      <p data-testid="aviso-sem-custos" className="mt-4 rounded-md bg-slate-100 px-3 py-2 text-sm text-slate-700">
+        Versão compartilhada <strong>sem valores em R$</strong>: os custos não fazem parte deste arquivo. Aqui estão o fluxo, os tempos e as horas por mês.
+      </p>
+
+      <section data-testid="horas-resumo" className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="rounded-lg border p-4"><div className="text-xs uppercase tracking-wider text-slate-500">Horas/mês — Atual</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatarHoras(h.horasAtual)}</div></div>
+        {h.horasProposto !== null && <div className="rounded-lg border p-4"><div className="text-xs uppercase tracking-wider text-slate-500">Horas/mês — Proposto</div><div className="mt-1 text-2xl font-semibold tabular-nums">{formatarHoras(h.horasProposto)}</div></div>}
+        {h.horasLiberadasMes !== null && (
+          <div className="rounded-lg border border-emerald-200 bg-economia-fundo p-4">
+            <div className="text-xs uppercase tracking-wider text-economia-escuro">{h.horasLiberadasMes >= 0 ? "Horas liberadas/mês" : "Horas adicionais/mês"}</div>
+            <div className="mt-1 text-2xl font-semibold tabular-nums">{formatarHoras(Math.abs(h.horasLiberadasMes))}</div>
+            {h.ftes !== null && h.horasLiberadasMes > 0 && <div className="text-xs text-emerald-900">≈ {plural(Math.round(h.ftes * 10) / 10, "pessoa", "pessoas")} em tempo integral</div>}
+          </div>
+        )}
+      </section>
+      <div className="mt-4 rounded-md border p-3">
+        <ResumoTiposAtividade atual={fluxo.atual} proposto={fluxo.proposto} mostrarSugestoes={false} />
+      </div>
+
+      <h2 className="mt-10 text-lg font-semibold">{fluxo.proposto ? "Fluxo atual" : "Fluxo"}</h2>
+      <div className="mt-3"><DesenhoExportavel nome={fluxo.nome} cenario="atual"><DesenhoFluxo cenario={fluxo.atual} cliente={cliente} semCustos /></DesenhoExportavel></div>
+      {fluxo.proposto && (
+        <>
+          <h2 className="mt-10 text-lg font-semibold">Fluxo proposto</h2>
+          <div className="mt-3"><DesenhoExportavel nome={fluxo.nome} cenario="proposto"><DesenhoFluxo cenario={fluxo.proposto} cliente={cliente} semCustos /></DesenhoExportavel></div>
+        </>
+      )}
+
+      <h2 className="mt-10 text-lg font-semibold">Atividades e horas por mês</h2>
+      <div className="mt-3 overflow-x-auto">
+        <table aria-label="Horas por atividade" data-testid="tabela-horas" className="w-full text-left text-sm">
+          <thead><tr className="border-b text-xs uppercase tracking-wider text-slate-500">
+            <th scope="col" className="py-2 pr-3">Atividade</th>
+            <th scope="col" className="pr-3">Tipo</th>
+            <th scope="col" className="pr-3">Tempo</th>
+            <th scope="col" className="pr-3">Vezes/mês</th>
+            <th scope="col" className="pr-3 text-right">Horas/mês</th>
+            {h.horasProposto !== null && <th scope="col" className="pr-3 text-right">Proposto</th>}
+            {h.horasProposto !== null && <th scope="col">Situação</th>}
+          </tr></thead>
+          <tbody>
+            {h.atividades.map((a) => {
+              const tipoAtual = tiposAtual.get(a.id);
+              const tipoProposto = tiposProposto?.get(a.id);
+              return (
+                <tr key={a.id} className="border-b align-top">
+                  <td className="py-2 pr-3">{a.nome}{a.mudancas.length > 0 && <div className="text-xs text-slate-500">{a.mudancas.join(" · ")}</div>}</td>
+                  <td className="pr-3 text-xs text-slate-600">
+                    {tipoAtual ?? tipoProposto ?? "—"}
+                    {tipoAtual && tipoProposto && tipoAtual !== tipoProposto && (
+                      <span className="block">Proposto · {tipoProposto}</span>
+                    )}
+                  </td>
+                  <td className="pr-3 tabular-nums">{formatarDuracao(a.tempoMinutos)}</td>
+                  <td className="pr-3 tabular-nums">{formatarNumero(a.frequenciaMensal)}</td>
+                  <td className="pr-3 text-right tabular-nums">{formatarHoras(a.horasMes)}</td>
+                  {h.horasProposto !== null && <td className="pr-3 text-right tabular-nums">{a.horasMesProposto === null ? "—" : formatarHoras(a.horasMesProposto)}</td>}
+                  {h.horasProposto !== null && <td>{a.status ? STATUS[a.status] : ""}</td>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {fluxo.premissas.trim() && (<><h2 className="mt-10 text-lg font-semibold">Premissas</h2><p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{fluxo.premissas}</p></>)}
+      {comMarca && (
+        <div data-testid="capa-marca" className="mt-8 border-t border-slate-200 pt-4 text-sm text-slate-600">
+          <span className="text-xs uppercase tracking-wider text-slate-500">Preparado por </span>
+          {[comMarca.nome, comMarca.empresa, comMarca.contato].filter(Boolean).join(" · ")}
+        </div>
+      )}
+      <footer className="mt-10 border-t pt-3 text-xs text-slate-500">
+        <NotaTiposInferidos atual={fluxo.atual} proposto={fluxo.proposto} />
+        Feito com Expert Flow · Visão compartilhada somente leitura, sem valores em R$.
+      </footer>
+    </article>
+  );
+}

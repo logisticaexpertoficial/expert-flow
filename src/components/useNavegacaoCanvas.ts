@@ -1,0 +1,189 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { getRectOfNodes, getViewportForBounds, useNodesInitialized, useStoreApi, useReactFlow } from "reactflow";
+
+import { useBlueprint } from "@/lib/store";
+import { tamanhoNo } from "@/lib/elementos";
+import { enquadramentoAbertura, MARGEM_CONSOLIDADO, ALTURA_PALETA, MARGEM_PALETA, ZOOM_ABERTURA_MINIMO_CELULAR, ZOOM_MINIMO } from "@/lib/lod";
+import { ehCelular, ehRolagemDeTrackpad, usePreferencias } from "@/lib/preferencias";
+import { areaAcimaDaFolha, deslocamentoParaVisivel, projetarNo } from "@/lib/visibilidade";
+import type { EtapaNode } from "@/lib/tipos";
+import type { Cenario, Fluxo } from "@/lib/tipos";
+
+// Sem animação ao abrir (evita "pulo" e coordenadas instáveis); animação curta só no botão.
+export const ENQUADRAR = { padding: 0.15, maxZoom: 1 } as const;
+const ENQUADRAR_ABERTURA = { minZoom: ZOOM_MINIMO, maxZoom: ENQUADRAR.maxZoom, padding: ENQUADRAR.padding };
+/** UX-26: no celular o fluxo abre cabendo na largura (piso de zoom menor que o do desktop). */
+const aberturaDoDispositivo = () => (ehCelular() ? { ...ENQUADRAR_ABERTURA, piso: ZOOM_ABERTURA_MINIMO_CELULAR } : { ...ENQUADRAR_ABERTURA, paleta: { largura: MARGEM_PALETA, altura: ALTURA_PALETA } });
+const DURACAO_ENQUADRAR = 200;
+/** Largura do painel lateral (w-80). */
+const LARGURA_PAINEL = 320;
+/** Folga (px na tela) entre o nó selecionado e a borda do canvas. */
+const MARGEM_VISIVEL = 24;
+
+/** Espaço pressionado (fora de campos de texto): o arrasto passa por cima dos cards e move o desenho. */
+function useEspacoPressionado() {
+  const [ativo, setAtivo] = useState(false);
+  useEffect(() => {
+    // Só no canvas ou sem foco: Espaço continua acionando botões e digitando em campos.
+    const noDesenho = (t: EventTarget | null) =>
+      t === document.body || (t instanceof HTMLElement && !!t.closest(".react-flow, .area-desenho") && !t.closest("button, input, textarea, select"));
+    const baixo = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || !noDesenho(e.target)) return;
+      e.preventDefault();
+      setAtivo(true);
+    };
+    const cima = (e: KeyboardEvent) => e.code === "Space" && setAtivo(false);
+    const soltar = () => setAtivo(false);
+    window.addEventListener("keydown", baixo);
+    window.addEventListener("keyup", cima);
+    window.addEventListener("blur", soltar);
+    return () => {
+      window.removeEventListener("keydown", baixo);
+      window.removeEventListener("keyup", cima);
+      window.removeEventListener("blur", soltar);
+    };
+  }, []);
+  return ativo;
+}
+
+export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cenario | undefined, arestaId: string | null) {
+  const { getViewport, setViewport, getNodes } = useReactFlow();
+  const lojaFluxo = useStoreApi();
+  const nosProntos = useNodesInitialized();
+  /** Montagem do desenho ainda sem o ajuste de abertura legível (incrementa no onInit). */
+  const [montagem, setMontagem] = useState(0);
+  const ajustada = useRef(0);
+  const espaco = useEspacoPressionado();
+  const etapaSelecionadaId = useBlueprint((s) => s.etapaSelecionadaId);
+  const painel = usePreferencias((s) => s.painel);
+  const editandoId = usePreferencias((s) => s.editandoId);
+  const visao = useBlueprint((s) => s.visao);
+  const painelLateral = useRef<HTMLElement>(null);
+  const areaDesenho = useRef<HTMLDivElement>(null);
+  // Abertura legível: depois do "mostrar tudo", se o zoom ficou < 0,5 (fluxos altos, muitas raias),
+  // enquadra pela largura e alinha no topo; o resto fica a uma rolagem. Se o fluxo invade a margem
+  // do card consolidado, reenquadra para o card não cobrir a última coluna. Só uma vez por montagem.
+  useEffect(() => {
+    if (!montagem || !nosProntos || ajustada.current === montagem) return;
+    ajustada.current = montagem;
+    if (etapaSelecionadaId) return;
+    const quadro = requestAnimationFrame(() => {
+      const { width, height } = lojaFluxo.getState();
+      const nos = getNodes();
+      if (!nos.length) return;
+      // Mesmo algoritmo do botão Enquadrar: "mostrar tudo" pelos limites dos nós e depois abertura
+      // legível. Não parte do viewport atual (o fitView pode ter ficado fora do lugar, com zoom ≥ 0,5).
+      const vp = enquadramentoAbertura(getRectOfNodes(nos), width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo());
+      // No celular o consolidado fica sobre o canto superior: começa o desenho abaixo dele.
+      const ferramentas = areaDesenho.current?.querySelector<HTMLElement>(".react-flow__panel.top.right");
+      if (vp && ehCelular() && ferramentas) vp.y = Math.max(vp.y, ferramentas.offsetTop + ferramentas.offsetHeight + 16 - getRectOfNodes(nos).y * vp.zoom);
+      if (vp) setViewport(vp);
+    });
+    return () => cancelAnimationFrame(quadro);
+  }, [montagem, nosProntos, etapaSelecionadaId, getNodes, setViewport, lojaFluxo]);
+  // Botão Enquadrar: mesmo resultado da abertura ("mostrar tudo" + abertura legível), calculado de uma vez para animar sem dois saltos.
+  const enquadrar = () => {
+    const nos = getNodes();
+    if (!nos.length) return;
+    const { width, height } = lojaFluxo.getState();
+    const limites = getRectOfNodes(nos);
+    const vp = enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo())
+      ?? getViewportForBounds(limites, width, height, ZOOM_MINIMO, ENQUADRAR.maxZoom, ENQUADRAR.padding);
+    const ferramentas = areaDesenho.current?.querySelector<HTMLElement>(".react-flow__panel.top.right");
+    if (ehCelular() && ferramentas) vp.y = Math.max(vp.y, ferramentas.offsetTop + ferramentas.offsetHeight + 16 - limites.y * vp.zoom);
+    setViewport(vp, { duration: DURACAO_ENQUADRAR });
+  };
+  // Trackpad: dois dedos movem o desenho; roda do mouse e pinça (ctrl+roda) continuam no zoom do React Flow.
+  useEffect(() => {
+    const el = areaDesenho.current;
+    if (!el) return;
+    const rolar = (e: WheelEvent) => {
+      if (!ehRolagemDeTrackpad(e) || (e.target as HTMLElement).closest?.(".nowheel")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const v = getViewport();
+      setViewport({ x: v.x - e.deltaX, y: v.y - e.deltaY, zoom: v.zoom });
+    };
+    el.addEventListener("wheel", rolar, { capture: true, passive: false });
+    return () => el.removeEventListener("wheel", rolar, { capture: true });
+  }, [getViewport, setViewport, visao, fluxo?.id]);
+
+  // Abrir/fechar o painel pelo botão (ou atalho) mantém o centro do desenho: desloca meia largura do painel.
+  // Pela seleção não desloca, para o card não "fugir" do ponteiro durante cliques.
+  const outroAberto = !!(
+    cenario &&
+    ((arestaId && cenario.edges.some((e) => e.id === arestaId)) ||
+      (etapaSelecionadaId && editandoId !== etapaSelecionadaId && cenario.nodes.some((n) => n.id === etapaSelecionadaId)))
+  );
+  const painelAnterior = useRef(painel);
+  useEffect(() => {
+    const mudou = painelAnterior.current !== painel;
+    painelAnterior.current = painel;
+    // Se a seleção já mantinha o painel aberto, a largura do canvas não muda.
+    if (!mudou || outroAberto || visao !== "desenho") return;
+    const v = getViewport();
+    setViewport({ ...v, x: v.x + (painel ? -LARGURA_PAINEL / 2 : LARGURA_PAINEL / 2) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [painel]);
+
+  // Ao selecionar (o painel abre e o canvas encolhe), se o nó ficou sob o painel ou fora da área,
+  // desloca suavemente só o necessário para ele ficar visível. Já visível: não mexe.
+  // Não depende da visão: ao voltar da tabela, quem posiciona é o centralizar do onInit.
+  // O pedido da paleta tem prioridade sobre o deslocamento mínimo da seleção.
+  // Medimos a área útil depois de abrir o painel, inclusive com nós virtualizados.
+  const [pedido, centralizar] = useState<{ id: string } | null>(null);
+  const atendido = useRef<typeof pedido>(null);
+  const painelVisivel = painel || outroAberto;
+  useEffect(() => {
+    // A edição rápida posiciona seu próprio popover: não disputar duas animações.
+    if (visao !== "desenho" || !etapaSelecionadaId || editandoId) return;
+    const quadro = requestAnimationFrame(() => {
+      const desenho = areaDesenho.current?.querySelector(".react-flow")?.getBoundingClientRect();
+      // Celular: a folha inferior cobre o desenho; o card tem de ficar acima dela.
+      const folha = ehCelular() ? painelLateral.current?.getBoundingClientRect() : null;
+      const alvo = getNodes().find((n) => n.id === etapaSelecionadaId);
+      if (!desenho || !alvo || alvo.hidden) return;
+      const area = areaAcimaDaFolha(desenho, folha);
+      const v = getViewport();
+      if (pedido && pedido !== atendido.current && pedido.id === alvo.id) {
+        atendido.current = pedido;
+        const zoom = Math.max(v.zoom, 0.8);
+        const caixa = projetarNo(alvo, tamanhoNo(alvo as EtapaNode), { x: 0, y: 0, zoom }, desenho);
+        setViewport({
+          x: (area.left + area.right - caixa.left - caixa.right) / 2,
+          y: (area.top + area.bottom - caixa.top - caixa.bottom) / 2,
+          zoom,
+        }, { duration: 250 });
+        return;
+      }
+      const no = projetarNo(alvo, tamanhoNo(alvo as EtapaNode), v, desenho);
+      const d = deslocamentoParaVisivel(no, area, MARGEM_VISIVEL);
+      if (!d.x && !d.y) return;
+      setViewport({ x: v.x + d.x, y: v.y + d.y, zoom: v.zoom }, { duration: 250 });
+    });
+    return () => cancelAnimationFrame(quadro);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etapaSelecionadaId, painelVisivel, editandoId, pedido]);
+
+  // Auditoria N5: no celular a folha da atividade cobre ~62% da tela; ao selecionar, o card sobe para a parte livre de cima.
+  useEffect(() => {
+    if (!ehCelular() || !etapaSelecionadaId || visao !== "desenho") return;
+    if (pedido && pedido !== atendido.current && pedido.id === etapaSelecionadaId) return;
+    const no = getNodes().find((n) => n.id === etapaSelecionadaId);
+    if (!no || !no.width || !no.height || !no.positionAbsolute) return;
+    const { width, height } = lojaFluxo.getState();
+    const { zoom } = getViewport();
+    const topo = (height * 0.38) / 2;
+    // Espera o duplo toque terminar antes de mover o card (o segundo toque cairia no vazio e desmarcaria).
+    const espera = setTimeout(() => {
+      setViewport({ x: width / 2 - (no.positionAbsolute!.x + no.width! / 2) * zoom, y: topo - (no.positionAbsolute!.y + no.height! / 2) * zoom, zoom }, { duration: 200 });
+    }, 400);
+    return () => clearTimeout(espera);
+    // Só reage à troca de seleção (não a cada arrasto/zoom do usuário).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etapaSelecionadaId, visao, pedido]);
+
+  return { areaDesenho, painelLateral, setMontagem, enquadrar, espaco, centralizar };
+}

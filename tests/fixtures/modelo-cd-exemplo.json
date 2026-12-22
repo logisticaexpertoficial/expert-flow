@@ -1,0 +1,1144 @@
+{
+  "app": "ops-blueprint-br",
+  "versao": 3,
+  "appVersao": "0.8.0",
+  "escopo": "cliente",
+  "exportadoEm": "2026-11-23T02:51:53.437Z",
+  "clientes": [
+    {
+      "id": "cli-modelo-cd-exemplo-mwso6j8dr8zxzqrg",
+      "nome": "[MODELO] CD Exemplo",
+      "cargos": [
+        {
+          "id": "car-cd-porteiro",
+          "nome": "Porteiro",
+          "custoHora": 19
+        },
+        {
+          "id": "car-cd-conferente",
+          "nome": "Conferente",
+          "custoHora": 22
+        },
+        {
+          "id": "car-cd-empilhadeira",
+          "nome": "Operador de empilhadeira",
+          "custoHora": 24
+        },
+        {
+          "id": "car-cd-assistente",
+          "nome": "Assistente administrativo",
+          "custoHora": 23
+        },
+        {
+          "id": "car-cd-lider",
+          "nome": "Líder de recebimento",
+          "custoHora": 35
+        }
+      ],
+      "sistemas": [
+        {
+          "id": "sis-cd-erp",
+          "nome": "ERP",
+          "logo": null,
+          "custoMensal": 2500,
+          "custoPorUso": null
+        },
+        {
+          "id": "sis-cd-planilha",
+          "nome": "Planilha",
+          "logo": null,
+          "custoMensal": 0,
+          "custoPorUso": null
+        },
+        {
+          "id": "sis-cd-wms",
+          "nome": "WMS",
+          "logo": null,
+          "custoMensal": 3500,
+          "custoPorUso": null
+        },
+        {
+          "id": "sis-cd-rf",
+          "nome": "Coletor de dados (RF/código de barras)",
+          "logo": null,
+          "custoMensal": 800,
+          "custoPorUso": null
+        }
+      ],
+      "recursos": [
+        {
+          "id": "rec-cd-empilhadeira",
+          "nome": "[MODELO] Empilhadeira",
+          "tipo": "empilhadeira",
+          "quantidade": 2,
+          "horasPrevistas": 130,
+          "modoCusto": "mensal",
+          "custoHora": null,
+          "custoMensal": 5500,
+          "horasReferencia": 176,
+          "notas": "[MODELO] Locação por unidade. Mesmo rateio de uso para descarga e putaway nos dois cenários."
+        }
+      ],
+      "fluxos": [
+        {
+          "id": "flx-cd-exemplo-mwso6j8c4ajcljdd",
+          "nome": "[MODELO] Recebimento e armazenagem",
+          "atual": {
+            "nodes": [
+              {
+                "id": "raia-1",
+                "type": "raia",
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "style": {
+                  "width": 3530,
+                  "height": 220
+                },
+                "zIndex": -1,
+                "data": {
+                  "label": "Portaria e agendamento",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "raiaTipo": "area",
+                  "raiaRefId": null
+                }
+              },
+              {
+                "id": "raia-2",
+                "type": "raia",
+                "position": {
+                  "x": 0,
+                  "y": 220
+                },
+                "style": {
+                  "width": 3530,
+                  "height": 300
+                },
+                "zIndex": -1,
+                "data": {
+                  "label": "Recebimento físico",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "raiaTipo": "area",
+                  "raiaRefId": null
+                }
+              },
+              {
+                "id": "raia-3",
+                "type": "raia",
+                "position": {
+                  "x": 0,
+                  "y": 520
+                },
+                "style": {
+                  "width": 3530,
+                  "height": 220
+                },
+                "zIndex": -1,
+                "data": {
+                  "label": "Entrada no sistema",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "raiaTipo": "area",
+                  "raiaRefId": null
+                }
+              },
+              {
+                "id": "raia-4",
+                "type": "raia",
+                "position": {
+                  "x": 0,
+                  "y": 740
+                },
+                "style": {
+                  "width": 3530,
+                  "height": 220
+                },
+                "zIndex": -1,
+                "data": {
+                  "label": "Armazenagem (putaway)",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "raiaTipo": "area",
+                  "raiaRefId": null
+                }
+              },
+              {
+                "id": "ini",
+                "type": "inicio",
+                "position": {
+                  "x": 316,
+                  "y": 90
+                },
+                "data": {
+                  "label": "Início",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual"
+                }
+              },
+              {
+                "id": "chegada",
+                "type": "etapa",
+                "position": {
+                  "x": 740,
+                  "y": 76
+                },
+                "data": {
+                  "label": "Receber caminhão sem agenda (fila)",
+                  "tempoMinutos": 5,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-porteiro",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "tipoAtividade": "recebimento"
+                },
+                "raiaId": "raia-1",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "papel",
+                "type": "etapa",
+                "position": {
+                  "x": 990,
+                  "y": 76
+                },
+                "data": {
+                  "label": "Conferir NF e romaneio em papel na portaria",
+                  "tempoMinutos": 12,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-porteiro",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "tipoAtividade": "manual"
+                },
+                "raiaId": "raia-1",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "descarga",
+                "type": "etapa",
+                "position": {
+                  "x": 1240,
+                  "y": 296
+                },
+                "data": {
+                  "label": "Descarregar caminhão",
+                  "tempoMinutos": 25,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-empilhadeira",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "recursoIds": [
+                    "rec-cd-empilhadeira"
+                  ],
+                  "modo": "manual",
+                  "tipoAtividade": "manual"
+                },
+                "raiaId": "raia-2",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "contagem",
+                "type": "etapa",
+                "position": {
+                  "x": 1490,
+                  "y": 296
+                },
+                "data": {
+                  "label": "Contar volumes manualmente",
+                  "tempoMinutos": 28,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-conferente",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "tipoAtividade": "manual"
+                },
+                "raiaId": "raia-2",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "conferencia-nf",
+                "type": "etapa",
+                "position": {
+                  "x": 1740,
+                  "y": 296
+                },
+                "data": {
+                  "label": "Conferir contagem contra a NF",
+                  "tempoMinutos": 18,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-conferente",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "tipoAtividade": "manual"
+                },
+                "raiaId": "raia-2",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "decisao",
+                "type": "decisao",
+                "position": {
+                  "x": 2042,
+                  "y": 286
+                },
+                "data": {
+                  "label": "Divergência?",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual"
+                }
+              },
+              {
+                "id": "excecao",
+                "type": "etapa",
+                "position": {
+                  "x": 1990,
+                  "y": 411
+                },
+                "data": {
+                  "label": "Tratar divergência por e-mail com fornecedor/compras",
+                  "tempoMinutos": 24,
+                  "frequenciaMensal": 32,
+                  "cargoId": "car-cd-lider",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "sistema",
+                  "tipoAtividade": "envio"
+                },
+                "raiaId": "raia-2",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "entrada",
+                "type": "etapa",
+                "position": {
+                  "x": 2240,
+                  "y": 596
+                },
+                "data": {
+                  "label": "Digitar NF e itens no ERP e na planilha paralela",
+                  "tempoMinutos": 24,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-assistente",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-erp",
+                    "sis-cd-planilha"
+                  ],
+                  "modo": "sistema",
+                  "tipoAtividade": "sistema"
+                },
+                "raiaId": "raia-3",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "endereco",
+                "type": "etapa",
+                "position": {
+                  "x": 2490,
+                  "y": 816
+                },
+                "data": {
+                  "label": "Escolher endereço de cabeça",
+                  "tempoMinutos": 1.5,
+                  "frequenciaMensal": 2112,
+                  "cargoId": "car-cd-empilhadeira",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "tipoAtividade": "manual"
+                },
+                "raiaId": "raia-4",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "mover",
+                "type": "etapa",
+                "position": {
+                  "x": 2740,
+                  "y": 816
+                },
+                "data": {
+                  "label": "Mover palete com empilhadeira",
+                  "tempoMinutos": 4,
+                  "frequenciaMensal": 2112,
+                  "cargoId": "car-cd-empilhadeira",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "recursoIds": [
+                    "rec-cd-empilhadeira"
+                  ],
+                  "modo": "manual",
+                  "tipoAtividade": "manual"
+                },
+                "raiaId": "raia-4",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "saldo",
+                "type": "etapa",
+                "position": {
+                  "x": 2990,
+                  "y": 816
+                },
+                "data": {
+                  "label": "Atualizar saldo por endereço depois na planilha, sem confirmação",
+                  "tempoMinutos": 1.4,
+                  "frequenciaMensal": 2112,
+                  "cargoId": "car-cd-assistente",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-planilha"
+                  ],
+                  "modo": "sistema",
+                  "tipoAtividade": "sistema"
+                },
+                "raiaId": "raia-4",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "fim",
+                "type": "fim",
+                "position": {
+                  "x": 3316,
+                  "y": 830
+                },
+                "data": {
+                  "label": "Carga armazenada",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual"
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "lig-ini-chegada",
+                "source": "ini",
+                "target": "chegada",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-chegada-papel",
+                "source": "chegada",
+                "target": "papel",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-papel-descarga",
+                "source": "papel",
+                "target": "descarga",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-descarga-contagem",
+                "source": "descarga",
+                "target": "contagem",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-contagem-conferencia-nf",
+                "source": "contagem",
+                "target": "conferencia-nf",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-conferencia-nf-decisao",
+                "source": "conferencia-nf",
+                "target": "decisao",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-decisao-excecao",
+                "source": "decisao",
+                "target": "excecao",
+                "sourceHandle": "baixo",
+                "targetHandle": "topo",
+                "data": {
+                  "rotulo": "Sim",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-decisao-entrada",
+                "source": "decisao",
+                "target": "entrada",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "Não",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-excecao-entrada",
+                "source": "excecao",
+                "target": "entrada",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-entrada-endereco",
+                "source": "entrada",
+                "target": "endereco",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-endereco-mover",
+                "source": "endereco",
+                "target": "mover",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-mover-saldo",
+                "source": "mover",
+                "target": "saldo",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-saldo-fim",
+                "source": "saldo",
+                "target": "fim",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              }
+            ]
+          },
+          "proposto": {
+            "nodes": [
+              {
+                "id": "raia-1",
+                "type": "raia",
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "style": {
+                  "width": 3530,
+                  "height": 220
+                },
+                "zIndex": -1,
+                "data": {
+                  "label": "Portaria e agendamento",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "raiaTipo": "area",
+                  "raiaRefId": null
+                }
+              },
+              {
+                "id": "raia-2",
+                "type": "raia",
+                "position": {
+                  "x": 0,
+                  "y": 220
+                },
+                "style": {
+                  "width": 3530,
+                  "height": 300
+                },
+                "zIndex": -1,
+                "data": {
+                  "label": "Recebimento físico",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "raiaTipo": "area",
+                  "raiaRefId": null
+                }
+              },
+              {
+                "id": "raia-3",
+                "type": "raia",
+                "position": {
+                  "x": 0,
+                  "y": 520
+                },
+                "style": {
+                  "width": 3530,
+                  "height": 220
+                },
+                "zIndex": -1,
+                "data": {
+                  "label": "Entrada no sistema",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "raiaTipo": "area",
+                  "raiaRefId": null
+                }
+              },
+              {
+                "id": "raia-4",
+                "type": "raia",
+                "position": {
+                  "x": 0,
+                  "y": 740
+                },
+                "style": {
+                  "width": 3530,
+                  "height": 220
+                },
+                "zIndex": -1,
+                "data": {
+                  "label": "Armazenagem (putaway)",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual",
+                  "raiaTipo": "area",
+                  "raiaRefId": null
+                }
+              },
+              {
+                "id": "ini",
+                "type": "inicio",
+                "position": {
+                  "x": 316,
+                  "y": 90
+                },
+                "data": {
+                  "label": "Início",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual"
+                }
+              },
+              {
+                "id": "agenda",
+                "type": "etapa",
+                "position": {
+                  "x": 490,
+                  "y": 76
+                },
+                "data": {
+                  "label": "Validar janela de doca reservada pelo fornecedor no portal",
+                  "tempoMinutos": 2,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-porteiro",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-wms"
+                  ],
+                  "modo": "sistema",
+                  "tipoAtividade": "sistema"
+                },
+                "raiaId": "raia-1",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "asn",
+                "type": "etapa",
+                "position": {
+                  "x": 740,
+                  "y": 76
+                },
+                "data": {
+                  "label": "Receber ASN eletrônico antes da chegada",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-assistente",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-wms"
+                  ],
+                  "modo": "automatica",
+                  "tipoAtividade": "recebimento"
+                },
+                "raiaId": "raia-1",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "chegada",
+                "type": "etapa",
+                "position": {
+                  "x": 990,
+                  "y": 76
+                },
+                "data": {
+                  "label": "Receber caminhão na janela agendada",
+                  "tempoMinutos": 5,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-porteiro",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-wms"
+                  ],
+                  "modo": "sistema",
+                  "tipoAtividade": "recebimento"
+                },
+                "raiaId": "raia-1",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "descarga",
+                "type": "etapa",
+                "position": {
+                  "x": 1240,
+                  "y": 296
+                },
+                "data": {
+                  "label": "Descarregar caminhão",
+                  "tempoMinutos": 25,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-empilhadeira",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "recursoIds": [
+                    "rec-cd-empilhadeira"
+                  ],
+                  "modo": "manual",
+                  "tipoAtividade": "manual"
+                },
+                "raiaId": "raia-2",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "contagem",
+                "type": "etapa",
+                "position": {
+                  "x": 1490,
+                  "y": 296
+                },
+                "data": {
+                  "label": "Conferência cega por coletor: ler códigos e cruzar com ASN",
+                  "tempoMinutos": 15,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-conferente",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-wms",
+                    "sis-cd-rf"
+                  ],
+                  "modo": "sistema",
+                  "tipoAtividade": "sistema"
+                },
+                "raiaId": "raia-2",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "decisao",
+                "type": "decisao",
+                "position": {
+                  "x": 2042,
+                  "y": 286
+                },
+                "data": {
+                  "label": "Divergência?",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual"
+                }
+              },
+              {
+                "id": "excecao",
+                "type": "etapa",
+                "position": {
+                  "x": 1990,
+                  "y": 411
+                },
+                "data": {
+                  "label": "Tratar exceção de recebimento no WMS",
+                  "tempoMinutos": 12,
+                  "frequenciaMensal": 32,
+                  "cargoId": "car-cd-lider",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-wms"
+                  ],
+                  "modo": "sistema",
+                  "tipoAtividade": "sistema"
+                },
+                "raiaId": "raia-2",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "entrada",
+                "type": "etapa",
+                "position": {
+                  "x": 2240,
+                  "y": 596
+                },
+                "data": {
+                  "label": "Dar entrada automática no WMS/ERP (ASN/NF)",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 264,
+                  "cargoId": "car-cd-assistente",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-wms",
+                    "sis-cd-erp"
+                  ],
+                  "modo": "automatica",
+                  "tipoAtividade": "automatica"
+                },
+                "raiaId": "raia-3",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "endereco",
+                "type": "etapa",
+                "position": {
+                  "x": 2490,
+                  "y": 816
+                },
+                "data": {
+                  "label": "WMS sugere endereço de armazenagem",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 2112,
+                  "cargoId": "car-cd-empilhadeira",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-wms",
+                    "sis-cd-rf"
+                  ],
+                  "modo": "automatica",
+                  "tipoAtividade": "automatica"
+                },
+                "raiaId": "raia-4",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "mover",
+                "type": "etapa",
+                "position": {
+                  "x": 2740,
+                  "y": 816
+                },
+                "data": {
+                  "label": "Mover palete com empilhadeira ao endereço sugerido",
+                  "tempoMinutos": 3.4,
+                  "frequenciaMensal": 2112,
+                  "cargoId": "car-cd-empilhadeira",
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "recursoIds": [
+                    "rec-cd-empilhadeira"
+                  ],
+                  "modo": "manual",
+                  "tipoAtividade": "manual"
+                },
+                "raiaId": "raia-4",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "saldo",
+                "type": "etapa",
+                "position": {
+                  "x": 2990,
+                  "y": 816
+                },
+                "data": {
+                  "label": "Confirmar putaway: bipar endereço e etiqueta LPN",
+                  "tempoMinutos": 0.4,
+                  "frequenciaMensal": 2112,
+                  "cargoId": "car-cd-empilhadeira",
+                  "custoHoraManual": null,
+                  "sistemaIds": [
+                    "sis-cd-wms",
+                    "sis-cd-rf"
+                  ],
+                  "modo": "sistema",
+                  "tipoAtividade": "sistema"
+                },
+                "raiaId": "raia-4",
+                "raiaCargoId": null,
+                "raiaSistemaId": null
+              },
+              {
+                "id": "fim",
+                "type": "fim",
+                "position": {
+                  "x": 3316,
+                  "y": 830
+                },
+                "data": {
+                  "label": "Carga armazenada",
+                  "tempoMinutos": 0,
+                  "frequenciaMensal": 0,
+                  "cargoId": null,
+                  "custoHoraManual": null,
+                  "sistemaIds": [],
+                  "modo": "manual"
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "lig-ini-agenda",
+                "source": "ini",
+                "target": "agenda",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-agenda-asn",
+                "source": "agenda",
+                "target": "asn",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-asn-chegada",
+                "source": "asn",
+                "target": "chegada",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-chegada-descarga",
+                "source": "chegada",
+                "target": "descarga",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-descarga-contagem",
+                "source": "descarga",
+                "target": "contagem",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-contagem-decisao",
+                "source": "contagem",
+                "target": "decisao",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-decisao-excecao",
+                "source": "decisao",
+                "target": "excecao",
+                "sourceHandle": "baixo",
+                "targetHandle": "topo",
+                "data": {
+                  "rotulo": "Sim",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-decisao-entrada",
+                "source": "decisao",
+                "target": "entrada",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "Não",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-excecao-entrada",
+                "source": "excecao",
+                "target": "entrada",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-entrada-endereco",
+                "source": "entrada",
+                "target": "endereco",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-endereco-mover",
+                "source": "endereco",
+                "target": "mover",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-mover-saldo",
+                "source": "mover",
+                "target": "saldo",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              },
+              {
+                "id": "lig-saldo-fim",
+                "source": "saldo",
+                "target": "fim",
+                "sourceHandle": null,
+                "targetHandle": null,
+                "data": {
+                  "rotulo": "",
+                  "tipo": "normal"
+                }
+              }
+            ]
+          },
+          "premissas": "[MODELO] Valores de exemplo para demonstração — revisar antes de usar com cliente.\nCD de porte médio em SP: 22 dias úteis/mês × 12 cargas/dia = 264 cargas/mês. Em média, 8 paletes e 20 linhas de NF por carga. Frequências por carga, por palete (2112/mês) ou por exceção (32 cargas divergentes/mês nos dois cenários).\nTempos, volumes, salários e mensalidades são [MODELO]. O custo/hora vai de R$ 19 a R$ 35 com encargos CLT e benefícios. Os tempos representam esforço de trabalho. O tempo de espera na fila e o tempo de máquina nas integrações ficam fora do esforço de pessoal.\nProposto: o fornecedor reserva a janela no portal do WMS e envia o ASN (aviso eletrônico de embarque) antes da chegada. O conferente registra a contagem cega no coletor sem visualizar a quantidade esperada. O WMS compara com o ASN, encaminha divergências para o líder e integra a entrada aceita ao ERP com a NF.\nPutaway dirigido com confirmação por leitura do endereço e da etiqueta LPN (identificador do palete). ERP e empilhadeiras são compartilhados pelos dois cenários. O WMS inclui o portal, e os coletores RF são locados. O cálculo mensal exclui implantação e treinamento.\nReferência de boas práticas de armazenagem: receber, verificar e transferir o produto ao estoque.",
+          "criadoEm": "2026-11-23T02:51:53.436Z",
+          "atualizadoEm": "2026-11-23T02:51:53.436Z"
+        }
+      ],
+      "criadoEm": "2026-11-23T02:51:53.436Z",
+      "atualizadoEm": "2026-11-23T02:51:53.436Z"
+    }
+  ]
+}

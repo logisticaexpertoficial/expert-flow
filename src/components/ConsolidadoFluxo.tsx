@@ -1,0 +1,423 @@
+"use client";
+
+// v0.6.0 — Card minimalista do processo aberto: tempo total e custo/mês. Recolhível (1 linha).
+// Bloco 4 — Atual destaca custo total; Proposto destaca economia (R$ e %) no topo.
+// Sem Proposto: custo total em destaque,
+// diagnóstico curto (mais cara, mais demorada, % por cargo e por sistema) e convite para criar o proposto.
+// A3 — "Premissas do cálculo" (recolhível): custo/hora dos cargos usados (edita o cadastro Gente),
+// frequências editáveis e o texto livre fluxo.premissas.
+// Bloco 7 / 7.3: volume mensal do processo (ciclos) não tem campo no modelo — fica para quando houver (exige mudança de modelo).
+// Pacote (a) / 2.1 — sem dados de custo nunca mostra "R$ 0" como resultado: "Sem dados de custo" +
+// completude (X de N) + atalho "Preencher em lote" (abre a Tabela). Parcial: valor rotulado "parcial · X de N".
+// Com decisões (losangos): aviso discreto de que a estimativa soma todos os ramos (sem % nas arestas — Bloco 4).
+import DecomposicaoEconomia from "./DecomposicaoEconomia";
+import { memo, useState } from "react";
+import { ehCelular } from "@/lib/preferencias";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { consolidadoComecaAberto, type dadosConsolidado, type FatiaDiagnostico } from "@/lib/consolidado";
+import { useBlueprint } from "@/lib/store";
+import CampoNumero from "./CampoNumero";
+import ResumoTiposAtividade from "./ResumoTiposAtividade";
+import { formatarBRL, formatarBRLCanvas, formatarDuracao, formatarHoras, formatarNumero, formatarPercentual, plural, variacaoDeCusto } from "@/lib/formato";
+import type { Cenario } from "@/lib/tipos";
+
+function ConsolidadoFluxo({
+  dados,
+  cenario,
+  outro,
+  onCriarProposto,
+  onCustoHoraCargo,
+  premissas,
+  onPremissas,
+  onPreencherEmLote,
+  onIrPara,
+  editarFrequencia = true,
+  estimativa = false,
+}: {
+  /** Habilitar apenas quando cenario for o cenário aberto no store. */
+  editarFrequencia?: boolean;
+  estimativa?: boolean;
+  dados: ReturnType<typeof dadosConsolidado>;
+  cenario: Cenario;
+  outro?: { cenario: Cenario; nome: "atual" | "proposto" } | null;
+  /** Sem Proposto: cria o cenário proposto como cópia do atual (criarProposto) e o abre. */
+  onCriarProposto?: () => void;
+  /** A3: grava o custo/hora no cadastro Gente do cliente (vale em todos os fluxos). */
+  onCustoHoraCargo?: (cargoId: string, custoHora: number) => void;
+  /** A3: texto livre do fluxo (fluxo.premissas), o mesmo do relatório. */
+  premissas?: string;
+  onPremissas?: (texto: string) => void;
+  /** Pacote (a): atalho para a visão Tabela (mesmo controle "Tabela" da barra superior). */
+  onPreencherEmLote?: () => void;
+  /** UX-23: leva ao elemento no desenho (seleciona e centraliza). */
+  onIrPara?: (elementoId: string) => void;
+}) {
+  // v0.6.1 — no celular começa recolhido (uma faixa: R$/mês · h/mês) para não cobrir o desenho.
+  // UX-nota: A (recolhido abaixo de 1280 px, total à vista) em vez de B (esconder em telas pequenas).
+  const [aberto, setAberto] = useState(() => consolidadoComecaAberto(window.innerWidth, ehCelular()));
+  const atualizarAtividadesEmLote = useBlueprint((s) => s.atualizarAtividadesEmLote);
+  const [frequenciaLote, setFrequenciaLote] = useState<number | null>(null);
+  const { frequencias, semFrequencia, c, diag, prem } = dados;
+  const resumoTipos = (
+    <details className="text-micro">
+      <summary className="w-fit cursor-pointer select-none text-gray-600 hover:text-gray-900">Tipos de atividade</summary>
+      <div className="mt-1">
+        <ResumoTiposAtividade
+          atual={outro?.nome === "atual" ? outro.cenario : cenario}
+          proposto={outro?.nome === "atual" ? cenario : outro?.cenario}
+        />
+      </div>
+    </details>
+  );
+  if (c.atividades === 0) {
+    return outro ? (
+      <details open={aberto} className="w-56 rounded-lg border bg-white/95 text-xs shadow-sm max-sm:w-auto max-sm:max-w-[11rem]">
+        <summary className="cursor-pointer px-2 py-1.5 font-medium">Processo consolidado</summary>
+        <div className="border-t px-2 py-1.5">{resumoTipos}</div>
+      </details>
+    ) : null;
+  }
+  const semDados = c.estadoDados === "sem-dados";
+  const parcial = c.estadoDados === "parcial";
+  const completude = `${c.preenchidas} de ${c.atividades}`;
+  const linha = (rotulo: string, valor: number, testid: string) => (
+    <div className="flex justify-between gap-3" data-testid={testid}>
+      <dt className="text-gray-500">{rotulo}</dt>
+      <dd className={`tabular-nums ${semDados ? "text-gray-500" : "text-gray-800"}`}>{semDados ? "—" : formatarBRL(valor)}</dd>
+    </div>
+  );
+  const comp = c.comparacao?.aberto === "proposto" ? c.comparacao : null;
+  const pct = (n: number) => formatarPercentual(Math.round(n));
+  const resumoFatias = (lista: FatiaDiagnostico[]) =>
+    lista.slice(0, 3).map((f) => `${f.nome} ${pct(f.percentual)}`).join(" · ") + (lista.length > 3 ? ` · +${lista.length - 3}` : "");
+  const economia = comp?.economiaMensal ?? 0;
+  const sinalPct = comp?.percentual != null && comp.economiaMensal !== 0 ? ` (${economia > 0 ? "↓" : "↑"} ${formatarPercentual(Math.abs(Math.round(comp.percentual)))})` : comp?.percentual === null ? " (sem base)" : "";
+  return (
+    <section
+      aria-label="Processo consolidado"
+      data-testid="consolidado-fluxo"
+      data-aberto={aberto ? "sim" : "nao"}
+      className="w-56 rounded-lg border bg-white/95 text-xs shadow-sm max-sm:w-auto max-sm:max-w-[11rem]"
+    >
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        aria-label={`Processo consolidado: ${
+          semDados ? `sem dados de custo, ${completude} atividades preenchidas` : `${formatarBRL(c.totalMensal, "mês")}${parcial ? ` (parcial, ${completude} atividades preenchidas)` : ""}`
+        }${
+          comp && economia !== 0 ? ` · ${economia > 0 ? "economia" : "aumento"} ${formatarBRL(Math.abs(economia), "mês")}${sinalPct}` : ""
+        }`}
+        title={aberto ? "Recolher" : "Ver detalhes do processo"}
+        className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      >
+        <span className="min-w-0">
+          {estimativa && <span className="block text-micro text-gray-500">estimativa</span>}
+          {comp && (
+            <span
+              data-testid="consolidado-comparacao"
+              data-sinal={economia > 0 ? "economia" : economia < 0 ? "aumento" : "igual"}
+              title={`Custo total do cenário proposto − o do atual, por mês${comp.percentual != null ? " e em % do atual" : ""}`}
+              className={`mb-1 block rounded-md px-1.5 py-1 tabular-nums max-sm:py-0.5 ${
+                economia > 0 ? "bg-economia-fundo text-economia-escuro" : economia < 0 ? "bg-red-50 text-red-800" : "bg-gray-50 text-gray-600"
+              }`}
+            >
+              {economia === 0 ? (
+                <span className="text-micro">Igual ao cenário atual{comp.percentual === null ? " (sem base)" : " (0%)"}</span>
+              ) : (
+                <>
+                  <span className="block text-micro uppercase tracking-wide opacity-80 max-sm:sr-only">
+                    {economia > 0 ? "Economia" : "Aumento"} {comp.aberto === "atual" ? "do cenário proposto" : "vs. cenário atual"}
+                  </span>
+                  <span data-testid="consolidado-heroi" className="text-base font-bold whitespace-nowrap sm:text-xl" title={formatarBRL(Math.abs(economia), "mês")}>
+                    {variacaoDeCusto(economia).seta}{" "}
+                    {formatarBRLCanvas(Math.abs(economia), "mês")}
+                  </span>
+                  <span className="text-micro">{sinalPct}</span>
+                </>
+              )}
+            </span>
+          )}
+          <span className={`block text-micro uppercase tracking-wide text-gray-500 ${comp ? "max-sm:sr-only" : ""}`}>
+            {comp ? (comp.aberto === "atual" ? "Cenário atual" : "Cenário proposto") : "Custo total"}
+            <span className="max-sm:sr-only"> do processo</span>
+          </span>
+          {semDados ? (
+            <span
+              className="font-semibold text-gray-500"
+              data-testid="consolidado-total"
+              data-estado="sem-dados"
+              title="Nenhuma atividade tem tempo, frequência e custo/hora preenchidos"
+            >
+              Sem dados de custo
+            </span>
+          ) : (
+            <span
+              className={`font-semibold tabular-nums text-gray-900 ${comp ? "" : "text-base"}`}
+              data-testid="consolidado-total"
+              data-estado={c.estadoDados}
+              title={`${formatarBRL(c.totalMensal, "mês")}${parcial ? " — parcial: há atividades sem dados de custo, total subestimado" : ""}`}
+            >
+              {formatarBRLCanvas(c.totalMensal, "mês")}
+            </span>
+          )}
+          {parcial && (
+            <span
+              data-testid="consolidado-parcial"
+              title="Total parcial: há atividades sem dados de custo (total subestimado)"
+              className="ml-1 whitespace-nowrap rounded-md bg-amber-50 px-1 text-micro tabular-nums text-amber-800"
+            >
+              parcial · {completude}
+            </span>
+          )}
+          {/* Celular com Proposto: as horas ficam no detalhe, para a faixa recolhida não crescer. */}
+          {!(semDados && c.horasMes === 0) && (
+            <span className={`tabular-nums text-gray-500 ${comp ? "max-sm:hidden" : ""}`}> · {formatarHoras(c.horasMes)}/mês</span>
+          )}
+        </span>
+        {aberto ? <ChevronUp size={14} className="shrink-0 text-gray-500" /> : <ChevronDown size={14} className="shrink-0 text-gray-500" />}
+      </button>
+      {c.estadoDados !== "completo" && (
+        <div
+          data-testid="consolidado-completude"
+          className="flex items-center justify-between gap-2 border-t px-2 py-1 text-micro"
+        >
+          <span className="tabular-nums text-amber-700" title={c.preenchidas === c.atividades ? "Há subprocessos com atividades sem dados de custo" : "Atividades com tempo, frequência e custo/hora preenchidos"}>
+            {completude} atividades preenchidas
+          </span>
+          {onPreencherEmLote && (
+            <button
+              type="button"
+              data-testid="consolidado-preencher-lote"
+              onClick={onPreencherEmLote}
+              title="Abrir a tabela de atividades para preencher os dados"
+              className="shrink-0 rounded-md px-1 text-blue-700 underline-offset-2 hover:underline max-sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              Preencher em lote
+            </button>
+          )}
+        </div>
+      )}
+      {aberto && c.comparacao && !semDados && (
+        <div className="border-t px-2 py-1 text-xs text-gray-700">
+          <DecomposicaoEconomia pessoas={c.comparacao.economiaPessoasMensal} total={c.comparacao.economiaMensal} />
+        </div>
+      )}
+      {aberto && (
+        <div className="space-y-1.5 border-t px-2 pb-2 pt-1.5">
+          <dl className="space-y-0.5">
+            <div className="flex justify-between gap-3" data-testid="consolidado-ciclo" title="Soma do tempo das atividades em uma execução (sem paralelismo)">
+              <dt className="text-gray-500">Tempo por ciclo</dt>
+              <dd className="tabular-nums text-gray-800">{formatarDuracao(c.cicloMinutos)}</dd>
+            </div>
+            {comp && economia !== 0 && (
+              <div className="flex justify-between gap-3" data-testid="consolidado-anual" title="Diferença mensal × 12 (estimativa, sem sazonalidade)">
+                <dt className="whitespace-nowrap text-gray-500">{economia > 0 ? "Economia" : "Aumento"}/ano</dt>
+                <dd className={`whitespace-nowrap tabular-nums font-medium ${economia > 0 ? "text-economia" : "text-red-700"}`}>{variacaoDeCusto(economia).seta} {formatarBRLCanvas(Math.abs(economia) * 12, "ano")}</dd>
+              </div>
+            )}
+            {linha("Gente", c.parcelas.gente, "consolidado-gente")}
+            {linha("Recursos", c.parcelas.recursos, "consolidado-recursos")}
+            {linha("Sistemas", c.parcelas.sistemas, "consolidado-sistemas")}
+          </dl>
+          <div className="flex flex-wrap justify-between gap-x-2 text-micro text-gray-500">
+            <span>{plural(c.atividades, "atividade", "atividades")}</span>
+
+          </div>
+          {c.decisoes > 0 && (
+            <p
+              data-testid="consolidado-aviso-decisoes"
+              title={`${plural(c.decisoes, "decisão", "decisões")} neste cenário. O cálculo não usa probabilidade nos ramos: cada atividade conta com o seu próprio “vezes/mês”.`}
+              className="text-micro leading-snug text-gray-500"
+            >
+              ⓘ A estimativa soma todas as atividades, inclusive ramos alternativos. Ajuste “vezes/mês” nos ramos para refletir a frequência real.
+            </p>
+          )}
+          {diag && (
+            <details data-testid="consolidado-diagnostico" className="border-t pt-1.5 text-micro">
+              <summary className="cursor-pointer select-none text-gray-600 hover:text-gray-900">Diagnóstico</summary>
+              {/* UX-23: três achados com valor e atalho para o elemento; o restante fica em "Mais detalhes". */}
+              <ul data-testid="diag-achados" className="mt-1 space-y-1">
+                {diag.maisCara && (
+                  <li data-testid="diag-mais-cara" className="flex items-baseline justify-between gap-2" title="Atividade com maior custo direto por mês">
+                    <span className="min-w-0">
+                      <span className="text-gray-500">Mais cara: </span>
+                      {onIrPara ? <button type="button" onClick={() => onIrPara(diag.maisCara!.id)} className="text-left text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{diag.maisCara.nome}</button> : <span className="text-gray-800">{diag.maisCara.nome}</span>}
+                    </span>
+                    <span className="shrink-0 tabular-nums text-gray-800">{formatarBRL(diag.maisCara.mensal, "mês")}</span>
+                  </li>
+                )}
+                {diag.maisDemorada && (
+                  <li data-testid="diag-mais-demorada" className="flex items-baseline justify-between gap-2" title="Atividade com maior tempo por execução">
+                    <span className="min-w-0">
+                      <span className="text-gray-500">Mais demorada: </span>
+                      {onIrPara ? <button type="button" onClick={() => onIrPara(diag.maisDemorada!.id)} className="text-left text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{diag.maisDemorada.nome}</button> : <span className="text-gray-800">{diag.maisDemorada.nome}</span>}
+                    </span>
+                    <span className="shrink-0 tabular-nums text-gray-800">{formatarDuracao(diag.maisDemorada.tempoMinutos)}</span>
+                  </li>
+                )}
+                <li data-testid="diag-fase" className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0">
+                    <span className="text-gray-500">Fase mais demorada: </span>
+                    {diag.faseMaisDemorada
+                      ? onIrPara ? <button type="button" onClick={() => onIrPara(diag.faseMaisDemorada!.faseId)} className="text-left text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{diag.faseMaisDemorada.nome}</button> : <span className="text-gray-800">{diag.faseMaisDemorada.nome}</span>
+                      : <span className="text-gray-500">falta fase com tempo</span>}
+                  </span>
+                  {diag.faseMaisDemorada && <span className="shrink-0 tabular-nums text-gray-800">{formatarDuracao(diag.faseMaisDemorada.cicloMinutos)}</span>}
+                </li>
+              </ul>
+              <details data-testid="diag-detalhes" className="mt-1.5 text-gray-500">
+                <summary className="cursor-pointer select-none hover:text-gray-900">Mais detalhes</summary>
+                <dl className="mt-1 space-y-0.5">
+                  <div><dt className="inline text-gray-500">Tempo total: </dt><dd className="inline text-gray-800">{diag.leadTimeMinutos === null ? "falta tempo" : formatarDuracao(diag.leadTimeMinutos)}</dd></div>
+                  <div><dt className="inline text-gray-500">Passagens entre cargos: </dt><dd className="inline text-gray-800">{diag.handoffs}{diag.ligacoesSemCargo > 0 && ` · ${diag.ligacoesSemCargo} ligações sem cargo`}</dd><dt className="ml-2 inline text-gray-500">Decisões: </dt><dd className="inline text-gray-800">{diag.decisoes}</dd></div>
+                  {diag.porCargo.length > 0 && (
+                    <div data-testid="diag-por-cargo" title={`Custo de gente por cargo, em % do custo total do processo:\n${diag.porCargo.map((f) => `${f.nome}: ${formatarBRL(f.mensal, "mês")} (${pct(f.percentual)})`).join("\n")}`}>
+                      <dt className="inline text-gray-500">Por cargo: </dt>
+                      <dd className="inline tabular-nums text-gray-800">{resumoFatias(diag.porCargo)}</dd>
+                    </div>
+                  )}
+                  {diag.porSistema.length > 0 && (
+                    <div data-testid="diag-por-sistema" title={`Mensalidade + uso de cada sistema, em % do custo total do processo:\n${diag.porSistema.map((f) => `${f.nome}: ${formatarBRL(f.mensal, "mês")} (${pct(f.percentual)})`).join("\n")}`}>
+                      <dt className="inline text-gray-500">Por sistema: </dt>
+                      <dd className="inline tabular-nums text-gray-800">{resumoFatias(diag.porSistema)}</dd>
+                    </div>
+                  )}
+                </dl>
+              </details>
+              {diag.pendencias.length > 0 && <p className="mt-1 text-gray-500">Falta: {diag.pendencias.join(" · ")}</p>}
+            </details>
+          )}
+          {(editarFrequencia || onCustoHoraCargo || onPremissas) && (
+            <details data-testid="consolidado-premissas" className="border-t pt-1.5 text-micro">
+              <summary className="cursor-pointer select-none text-gray-600 hover:text-gray-900 max-sm:py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                Premissas do cálculo
+              </summary>
+              <div className="pointer-events-auto mt-1 max-h-[45vh] space-y-2 overflow-y-auto pr-0.5">
+                {onCustoHoraCargo && prem.cargos.length > 0 && (
+                  <div data-testid="premissas-cargos">
+                    <p className="text-gray-500">Custo/hora dos cargos</p>
+                    <p className="text-amber-700" data-testid="premissas-aviso-gente">
+                      Muda o cadastro Gente: vale em todos os fluxos do cliente.
+                    </p>
+                    <ul className="mt-1 space-y-1">
+                      {prem.cargos.map(({ cargo, atividades, fluxos }) => (
+                        <li key={cargo.id} className="flex items-center justify-between gap-1.5" data-testid="premissa-cargo">
+                          <span className="min-w-0 text-gray-800" title={`${cargo.nome}: ${plural(atividades, "atividade", "atividades")} aqui${fluxos > 1 ? ` · usado em ${fluxos} fluxos` : ""}`}>
+                            <span className="block min-w-0 break-words [hyphens:none]">{cargo.nome}</span>
+                            {fluxos > 1 && <span className="block text-micro text-gray-500">em {fluxos} fluxos</span>}
+                          </span>
+                          <span className="flex shrink-0 items-center gap-0.5 text-gray-500">
+                            R$
+                            <span className="w-16">
+                              <CampoNumero
+                                valor={cargo.custoHora}
+                                onChange={(n) => onCustoHoraCargo(cargo.id, n ?? 0)}
+                                ariaLabel={`Custo/hora de ${cargo.nome} (R$)`}
+                                className="px-1 py-0.5 text-right text-micro tabular-nums text-gray-900 max-sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                              />
+                            </span>
+                            /h
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    {prem.comCustoProprio > 0 && (
+                      <p className="mt-1 text-gray-500">
+                        {plural(prem.comCustoProprio, "atividade tem", "atividades têm")} custo/hora próprio: edite na atividade.
+                      </p>
+                    )}
+                  </div>
+                )}
+                {prem.frequencia.atividades > 0 && (
+                  <p data-testid="premissas-frequencia" className="text-gray-600">
+                    <span className="text-gray-500">Frequência: </span>
+                    {prem.frequencia.min === null
+                      ? "nenhuma atividade com frequência"
+                      : prem.frequencia.min === prem.frequencia.max
+                        ? `${formatarNumero(prem.frequencia.min)}×/mês`
+                        : `de ${formatarNumero(prem.frequencia.min)} a ${formatarNumero(prem.frequencia.max!)}×/mês`}
+                    {prem.frequencia.semFrequencia > 0 && prem.frequencia.min !== null && (
+                      <span className="text-amber-700"> · {plural(prem.frequencia.semFrequencia, "sem frequência", "sem frequência")}</span>
+                    )}
+                    <span className="block text-gray-500">Também editável na atividade e na Tabela.</span>
+                  </p>
+                )}
+                {editarFrequencia && frequencias.length > 0 && (
+                  <details data-testid="premissas-frequencias-lista">
+                    <summary className="cursor-pointer text-gray-600">Vezes/mês por atividade</summary>
+                    <ul className="mt-1 space-y-1">
+                      {frequencias.map(({ id, nome, frequenciaMensal }) => (
+                        <li key={id} className="flex items-center justify-between gap-1.5">
+                          <span className="min-w-0 break-words [hyphens:none]">{nome}</span>
+                          <span className="w-16 shrink-0">
+                            <CampoNumero
+                              valor={frequenciaMensal}
+                              permiteVazio
+                              ariaLabel={`Vezes/mês de ${nome}`}
+                              data-testid="premissa-freq-atividade"
+                              className="px-1 py-0.5 text-right text-micro tabular-nums text-gray-900 max-sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                              onChange={(n) => atualizarAtividadesEmLote([id], { frequenciaMensal: n ?? 0 })}
+                            />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-2 space-y-1">
+                      <CampoNumero
+                        valor={frequenciaLote}
+                        permiteVazio
+                        ariaLabel="Vezes/mês para atividades sem frequência"
+                        className="px-1 py-0.5 text-right text-micro tabular-nums text-gray-900 max-sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                        onChange={setFrequenciaLote}
+                      />
+                      <button
+                        type="button"
+                        data-testid="premissas-freq-aplicar-vazias"
+                        disabled={!(frequenciaLote && frequenciaLote > 0) || semFrequencia.length === 0}
+                        onClick={() => {
+                          if (frequenciaLote && frequenciaLote > 0 && semFrequencia.length > 0)
+                            atualizarAtividadesEmLote(semFrequencia, { frequenciaMensal: frequenciaLote });
+                        }}
+                        className="rounded-md border px-1.5 py-1 text-blue-700 disabled:opacity-50"
+                      >
+                        Aplicar às sem frequência
+                      </button>
+                    </div>
+                  </details>
+                )}
+                {onPremissas && (
+                  <label className="block">
+                    <span className="text-gray-500">Observações (saem no relatório)</span>
+                    <textarea maxLength={10_000}
+                      data-testid="premissas-texto"
+                      value={premissas ?? ""}
+                      onChange={(e) => onPremissas(e.target.value)}
+                      rows={3}
+                      placeholder="Ex.: volumes da entrevista com a equipe; não auditados."
+                      className="mt-0.5 w-full resize-y rounded-md border px-1.5 py-1 text-micro text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    />
+                  </label>
+                )}
+              </div>
+            </details>
+          )}
+          {!outro && onCriarProposto && (
+            <button
+              type="button"
+              data-testid="consolidado-criar-proposto"
+              onClick={onCriarProposto}
+              title="Cria uma cópia do cenário atual para você simular as melhorias; o atual não muda"
+              className="w-full rounded-md border border-dashed border-blue-200 px-1.5 py-1 text-left text-micro text-blue-700 hover:bg-blue-50 max-sm:min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              + Criar cenário proposto a partir do atual
+            </button>
+          )}
+          <div className="border-t pt-1.5">{resumoTipos}</div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default memo(ConsolidadoFluxo);
