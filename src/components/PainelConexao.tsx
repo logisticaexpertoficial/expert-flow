@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_NOME } from "@/lib/limitesEntrada";
 import { useBlueprint } from "@/lib/store";
 import { nomesConexao } from "@/lib/conexoes";
 import type { Aresta } from "@/lib/tipos";
@@ -42,7 +43,7 @@ export default function PainelConexao({
           Rótulo
           <input
             ref={campo}
-            maxLength={10_000}
+            maxLength={MAX_NOME}
             aria-label="Rótulo do conector"
             placeholder="Ex.: SIM, NÃO, aprovado…"
             className="mt-1 w-full rounded-md border px-2 py-1 text-sm font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"

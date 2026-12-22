@@ -15,6 +15,7 @@ import { useBlueprint } from "@/lib/store";
 import type { Cliente } from "@/lib/tipos";
 import { avisarExclusao } from "./AvisoDesfazer";
 import { useDialogo } from "./Dialogo";
+import { exportarBackupGeral } from "./exportarBackup";
 import MenuMais from "./MenuMais";
 
 const NENHUM: Cliente[] = [];
@@ -95,7 +96,6 @@ export default function SeletorCliente() {
     }
     avisarExclusao(`Cliente “${c.nome}” excluído`);
   };
-  const exportarTudo = () => { baixarJSON(nomeArquivoBackup("tudo"), gerarBackup(clientes, "tudo")); void registrarBackup(); };
   const exportarCliente = (c: Cliente) => { baixarJSON(nomeArquivoBackup("cliente", c.nome), gerarBackup([c], "cliente")); void registrarBackup(); };
   const importar = async (file: File) => {
     if (arquivoExcedeLimite(file)) { await confirmar(ERRO_TAMANHO, false); return; }
@@ -181,7 +181,7 @@ export default function SeletorCliente() {
             <button onClick={novo} title="Novo cliente" aria-label="Novo cliente" className={`${rodape} text-blue-700`}>
               <Plus size={15} aria-hidden="true" /> Novo cliente
             </button>
-            <button onClick={exportarTudo} className={rodape}><Download size={14} aria-hidden="true" /> Exportar tudo (JSON)</button>
+            <button onClick={exportarBackupGeral} className={rodape}><Download size={14} aria-hidden="true" /> Exportar tudo (JSON)</button>
             <button onClick={() => arquivo.current?.click()} className={rodape}><Upload size={14} aria-hidden="true" /> Importar backup</button>
           </div>
         </div>

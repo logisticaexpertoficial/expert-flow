@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useBlueprint } from "@/lib/store";
 import { CHAVE_ULTIMO_BACKUP, lerRegistro } from "@/lib/storage";
 import { regraBackup } from "@/lib/lembreteBackup";
+import { exportarBackupGeral } from "./exportarBackup";
 
 export function useUltimoBackup() {
   const [ultimo, setUltimo] = useState<unknown>();
@@ -31,9 +32,10 @@ export default function AvisoBackup() {
     }
   }, [persistenciaPendente]);
   if (!backup && !persistenciaPendente) return null;
-  return <aside aria-label="Proteção dos dados" className="border-b bg-amber-50 px-3 py-1 text-xs text-amber-950">
+  return <aside aria-label="Proteção dos dados" className="border-b bg-amber-50 px-3 py-1 text-xs text-amber-950 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3">
     {backup && <span data-testid="aviso-backup">Exporte um backup para proteger suas alterações. </span>}
-    {persistenciaPendente && <span>O navegador não confirmou armazenamento persistente. Mantenha um backup. </span>}
+    {backup && <button type="button" className="mr-3 font-medium underline" onClick={exportarBackupGeral}>Exportar agora</button>}
+    {persistenciaPendente && <span className={backup ? "max-sm:hidden" : ""}>O navegador não confirmou armazenamento persistente. Mantenha um backup. </span>}
     <button className="underline" onClick={() => { setDispensado(true); setPersistenciaVista(true); }}>Dispensar aviso</button>
   </aside>;
 }

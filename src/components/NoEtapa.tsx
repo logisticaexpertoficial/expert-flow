@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import { Handle, NodeToolbar, Position, useStore, type NodeProps } from "reactflow";
 import { HANDLE_ENTRADA_TOPO, HANDLE_SAIDA_BAIXO } from "@/lib/elementos";
 import { Clock, Monitor, Plus, Sparkles, Zap } from "lucide-react";
-import { COR_MARCA, INFO_MARCA, REGRA_CUSTO_CARD, ROTULO_CUSTO_CARD, legendaCard } from "@/lib/coloracao";
+import { COR_MARCA, INFO_MARCA, REGRA_CUSTO_CARD, ROTULO_CUSTO_CARD } from "@/lib/coloracao";
 import { identidadeCargo } from "@/lib/coresCargo";
 import { situacaoCusto } from "@/lib/custos";
 import { formatarBRL, formatarBRLCanvas, formatarDuracao, formatarNumero, variacaoDeCusto } from "@/lib/formato";
@@ -98,8 +98,6 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
       : `Custo direto vs. cenário atual: ${dif.delta < 0 ? "↓ economia de" : "↑ aumento de"} ${formatarBRL(Math.abs(dif.delta), "mês")}`
     : "";
   const difCor = !dif ? "" : dif.delta < 0 ? "bg-economia-fundo text-economia-escuro ring-emerald-300" : dif.delta > 0 ? "bg-red-50 text-red-700 ring-red-300" : "bg-gray-50 text-gray-600 ring-gray-300";
-  // A4 — legenda das marcas só em tooltip (borda = modo; pontos conforme coloracao.ts).
-  const legenda = legendaCard(modo.rotulo);
   const valorTexto = formatarBRLCanvas(custo.mensal);
   const tempoTexto = custo.tempoMinutos > 0 ? formatarDuracao(custo.tempoMinutos) : null;
   const sistemasTexto = custo.sistemas.length
@@ -136,7 +134,7 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
           {data.sugestaoAplicada?.antes && Number.isFinite(data.sugestaoAplicada.antes.tempoMinutos) && (
             <span
               data-testid="marca-sugestao"
-              title={`Sugestão aplicada: ${data.sugestaoAplicada.titulo} (antes: ${formatarDuracao(data.sugestaoAplicada.antes.tempoMinutos)}). Desfaça no Painel.\n\n${legenda}`}
+              title={`Sugestão aplicada: ${data.sugestaoAplicada.titulo} (antes: ${formatarDuracao(data.sugestaoAplicada.antes.tempoMinutos)}). Desfaça no Painel.`}
               className="flex h-4 w-4 items-center justify-center rounded-full bg-white ring-1 ring-violet-300"
             >
               <Sparkles size={10} aria-label="Sugestão de automação aplicada" className="text-violet-600" />
@@ -144,7 +142,7 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
           )}
           {classe?.oportunidade && (
             <span
-              title={`${INFO_MARCA.oportunidade.rotulo}: ${INFO_MARCA.oportunidade.descricao}\n\n${legenda}`}
+              title={`${INFO_MARCA.oportunidade.rotulo}: ${INFO_MARCA.oportunidade.descricao}`}
               className="flex h-4 w-4 items-center justify-center rounded-full bg-white ring-1 ring-amber-300"
             >
               <Zap size={10} aria-label="Oportunidade de automação" style={{ color: INFO_MARCA.oportunidade.cor }} />
@@ -154,7 +152,7 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
             <span
               role="img"
               aria-label={presenca.rotulo}
-              title={`Ponto ${COR_MARCA[classe!.presenca as keyof typeof COR_MARCA]} — ${presenca.rotulo}: ${presenca.descricao}\n\n${legenda}`}
+              title={`Ponto ${COR_MARCA[classe!.presenca as keyof typeof COR_MARCA]} — ${presenca.rotulo}: ${presenca.descricao}`}
               className="block h-3 w-3 rounded-full ring-2 ring-white"
               style={{ background: presenca.cor }}
             />
@@ -178,7 +176,7 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
         // As duas faces ocupam a mesma célula. O card cresce se o resumo de três linhas precisar de espaço.
         <div
           data-testid="resumo-distante"
-          title={`${custo.nome} · ${INFO_TIPO_ATIVIDADE[tipoAtividade.tipo].rotulo} · ${completo ? `${formatarBRL(custo.mensal, "mês")} (${ROTULO_CUSTO_CARD.toLowerCase()})` : situacao.texto}\n\n${legenda}`}
+          title={`${custo.nome} · ${INFO_TIPO_ATIVIDADE[tipoAtividade.tipo].rotulo} · ${completo ? `${formatarBRL(custo.mensal, "mês")} (${ROTULO_CUSTO_CARD.toLowerCase()})` : situacao.texto}`}
           className="col-start-1 row-start-1 z-[1] min-w-0 rounded-lg px-2 py-1.5"
         >
           <TituloCanvas nome={custo.nome} testId="titulo-distante" className="font-semibold leading-[1.3] tracking-tight" fonte={fonteTitulo} />

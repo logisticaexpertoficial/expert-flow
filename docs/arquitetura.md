@@ -1,13 +1,14 @@
 # Arquitetura
 
-Visão de alto nível do Expert Flow (v0.8.x). O detalhe de cada recurso está nas notas em `docs/`.
+Visão de alto nível do Expert Flow (v0.9.x). O detalhe de cada recurso está nas notas em `docs/`.
 
 ## Princípios
 
 1. **Local-first.** Tudo fica no navegador (IndexedDB, banco `dados-v3`). Não há backend, login nem telemetria.
 2. **Motor financeiro único.** Todo valor em R$ sai de `resumoCenario` (`src/lib/custos.ts`). Telas, relatório e comparativo só apresentam o que o motor calcula. Ver [formulas-financeiras.md](formulas-financeiras.md).
 3. **Lógica pura fora do React.** Regras ficam em `src/lib/` (testáveis com `node --test`, sem DOM). Componentes só montam a interface.
-4. **Entradas externas são hostis.** Arquivos, backups e links passam por validação, migração e limites antes de tocar o estado.
+4. **Um único leitor de números.** Todo número digitado passa por `lerNumero` (`src/lib/formato.ts`), no padrão brasileiro: "1.000" é mil. Os tetos ficam em `src/lib/limitesNumericos.ts` e a tela usa sempre `CampoNumero`.
+5. **Entradas externas são hostis.** Arquivos, backups e links passam por validação, migração e limites antes de tocar o estado.
 
 ## Stack
 

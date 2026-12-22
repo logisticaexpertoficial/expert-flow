@@ -1,4 +1,4 @@
-import type { Cliente, NomeCenario } from "./tipos.ts";
+import type { Cliente } from "./tipos.ts";
 /** Considera Atual e Proposto para impedir ciclos até na troca de cenário. */
 export function erroReferencia(
   cliente: Pick<Cliente, "fluxos">,
@@ -23,12 +23,4 @@ export function erroReferencia(
   return alcanca(destino)
     ? "Esta referência criaria um ciclo entre fluxos."
     : null;
-}
-export function cenarioReferenciado(
-  cliente: Pick<Cliente, "fluxos">,
-  id: string,
-  nome: NomeCenario,
-) {
-  const f = cliente.fluxos.find((f) => f.id === id);
-  return f ? (nome === "proposto" ? (f.proposto ?? f.atual) : f.atual) : null;
 }

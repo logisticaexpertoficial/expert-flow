@@ -1,5 +1,6 @@
 import SeloExemplo from "./SeloExemplo";
 import DesenhoExportavel from "@/components/DesenhoExportavel";
+import DetalheDesenho from "@/components/DetalheDesenho";
 import DesenhoFluxo from "@/components/DesenhoFluxo";
 import IdentidadeConsultor from "@/components/MarcaConsultor";
 import ResumoTiposAtividade, { NotaTiposInferidos } from "@/components/ResumoTiposAtividade";
@@ -55,11 +56,11 @@ export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca }: { cl
       </div>
 
       <h2 className="mt-10 text-lg font-semibold">{fluxo.proposto ? "Fluxo atual" : "Fluxo"}</h2>
-      <div className="mt-3"><DesenhoExportavel nome={fluxo.nome} cenario="atual"><DesenhoFluxo cenario={fluxo.atual} cliente={cliente} semCustos /></DesenhoExportavel></div>
+      <div className="mt-3"><DesenhoExportavel nome={fluxo.nome} cenario="atual"><DesenhoFluxo cenario={fluxo.atual} cliente={cliente} semCustos /></DesenhoExportavel><DetalheDesenho cenario={fluxo.atual} cliente={cliente} semCustos /></div>
       {fluxo.proposto && (
         <>
           <h2 className="mt-10 text-lg font-semibold">Fluxo proposto</h2>
-          <div className="mt-3"><DesenhoExportavel nome={fluxo.nome} cenario="proposto"><DesenhoFluxo cenario={fluxo.proposto} cliente={cliente} semCustos /></DesenhoExportavel></div>
+          <div className="mt-3"><DesenhoExportavel nome={fluxo.nome} cenario="proposto"><DesenhoFluxo cenario={fluxo.proposto} cliente={cliente} semCustos /></DesenhoExportavel><DetalheDesenho cenario={fluxo.proposto} cliente={cliente} semCustos /></div>
         </>
       )}
 

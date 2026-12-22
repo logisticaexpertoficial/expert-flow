@@ -61,6 +61,6 @@ test("B6/B7: custo grande + linha; detalhe só com 2 componentes; mensalidade/re
 test("B8: excluir só pelo ⋯ (menuitem) com confirmação e desfazer", () => {
   assert.match(painel, /role="menuitem"/);
   assert.match(painel, /title="Mais ações da atividade"/);
-  assert.match(painel, /confirmar\(`Excluir a atividade/);
+  assert.match(painel, /confirmar\(`Excluir \$\{artigo\} \$\{nome\}/);
   assert.match(painel, /avisarExclusao\(/);
 });

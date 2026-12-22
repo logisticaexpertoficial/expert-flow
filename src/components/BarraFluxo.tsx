@@ -44,7 +44,7 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
       <span className="min-w-0 shrink truncate text-sm font-medium text-gray-800 sm:max-xl:min-w-[6rem] max-sm:flex-1" title={fluxo.nome}>
         {nomeExibicaoFluxo(limparNomeExemplo(fluxo.nome))}
       </span>
-      {(fluxo.exemplo || cliente.exemplo) && <SeloExemplo />}
+      {(fluxo.exemplo || cliente.exemplo) && <span className={temProposto ? "contents max-sm:hidden" : "contents"}><SeloExemplo /></span>}
       <div role="group" aria-label="Cenário e comparação" className={`flex shrink-0 rounded-lg border bg-gray-100 p-0.5 ${temProposto ? "" : "max-sm:hidden"}`}>
         <button
           aria-pressed={visao !== "comparativo" && aberto === "atual"}

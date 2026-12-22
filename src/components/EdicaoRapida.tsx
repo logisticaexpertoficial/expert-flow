@@ -27,6 +27,7 @@ import { INFO_MODO, ORDEM_MODOS } from "@/lib/modos";
 import { useBlueprint } from "@/lib/store";
 import type { Cliente, EtapaData } from "@/lib/tipos";
 import { ICONE_CADASTRO } from "./AtalhosCadastro";
+import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 import IconeModo from "./IconeModo";
 
@@ -148,11 +149,11 @@ export default function EdicaoRapida({ id, data, cliente }: { id: string; data: 
       <div className="grid grid-cols-2 gap-2">
         <label>
           <span className={rotulo}>{data.modo === "automatica" ? "Tempo de pessoa (min)" : "Tempo (min)"}</span>
-          <CampoNumero ariaLabel="Tempo (min)" permiteVazio valor={data.modo === "automatica" ? data.tempoMinutos : data.tempoMinutos || null} onChange={(n) => alterar({ tempoMinutos: n ?? 0 })} />
+          <CampoNumero maximo={MAXIMO.tempoMinutos} ariaLabel="Tempo (min)" permiteVazio valor={data.modo === "automatica" ? data.tempoMinutos : data.tempoMinutos || null} onChange={(n) => alterar({ tempoMinutos: n ?? 0 })} />
         </label>
         <label>
           <span className={rotulo}>Vezes / mês</span>
-          <CampoNumero ariaLabel="Vezes / mês" permiteVazio valor={data.frequenciaMensal || null} onChange={(n) => alterar({ frequenciaMensal: n ?? 0 })} />
+          <CampoNumero maximo={MAXIMO.vezesPorMes} ariaLabel="Vezes / mês" permiteVazio valor={data.frequenciaMensal || null} onChange={(n) => alterar({ frequenciaMensal: n ?? 0 })} />
         </label>
       </div>
 

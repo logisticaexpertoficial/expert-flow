@@ -13,6 +13,8 @@ import {
 } from "reactflow";
 
 import { useBlueprint } from "@/lib/store";
+import { plural } from "@/lib/formato";
+import { avisarExclusao } from "./AvisoDesfazer";
 import { tamanhoNo, tipoDoNo } from "@/lib/elementos";
 import { validarReconexao } from "@/lib/conectar";
 import { ALTURA_FASE_RECOLHIDA, ocultosPorFasesRecolhidas } from "@/lib/fases";
@@ -114,6 +116,9 @@ export function useMudancasCanvas(cenario: Cenario | undefined, fluxo: Fluxo | n
         // Selecionar ou medir não deve reatribuir cargos e sistemas das fases.
         return op.historico === false ? proximo : moverConteudo(c, proximo, classificarMudancas(uteis));
       }, op);
+      const excluidos = uteis.filter((ch) => ch.type === "remove").length;
+      // O React Flow exclui as ligações na mesma tarefa: o aviso espera, para o Desfazer trazer tudo de volta.
+      if (excluidos) setTimeout(() => avisarExclusao(plural(excluidos, "elemento excluído", "elementos excluídos")), 0);
     },
     [atualizarCenario],
   );

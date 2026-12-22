@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_NOME } from "@/lib/limitesEntrada";
 import { focoComRecuo as foco } from "@/lib/foco";
 
 import { useState } from "react";
@@ -16,6 +17,7 @@ import {
   type CustoRecurso,
 } from "@/lib/recursos";
 import type { ModoCustoRecurso, Recurso, Sistema, TipoRecursoItem } from "@/lib/tipos";
+import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 
 const secundario = `inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${foco}`;
@@ -26,7 +28,7 @@ const rotulo = "mb-1 block text-xs text-gray-500";
 const porHora = (v: number) => `${formatarBRL(v, "h")}`;
 
 /** "2 un. × 150 h × R$ 36,93/h" — a conta do item, legível sem abrir. */
-function conta(r: Recurso, c: CustoRecurso): string {
+function conta(c: CustoRecurso): string {
   const h = c.horasPrevistas > 0 ? formatarHoras(c.horasPrevistas) : "— h";
   const ch = c.custoHora.valor === null ? "R$ —/h" : porHora(c.custoHora.valor);
   return `${formatarNumero(c.quantidade)} un. × ${h} × ${ch}`;
@@ -107,7 +109,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
             <span data-testid="tipo-recurso-linha" className="ml-1.5 text-xs font-normal text-gray-500">{rotuloTipo}</span>
           </span>
           <span data-testid="conta-recurso" className={`block min-w-0 break-words [hyphens:none] text-xs tabular-nums ${pendente ? "text-amber-700" : "text-gray-500"}`}>
-            {pendente ? c.texto : conta(r, c)}
+            {pendente ? c.texto : conta(c)}
             {!pendente && c.custoHora.origem === "derivado" && <span className="text-gray-500"> · derivado</span>}
           </span>
         </span>
@@ -134,7 +136,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
           <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-x-3 gap-y-2">
             <div className="col-span-2 min-w-0">
               <label htmlFor={`nome-${r.id}`} className={rotulo}>Nome</label>
-              <input maxLength={10_000} id={`nome-${r.id}`} aria-label="Nome do recurso" value={r.nome}
+              <input maxLength={MAX_NOME} id={`nome-${r.id}`} aria-label="Nome do recurso" value={r.nome}
                 onChange={(e) => onAlterar({ nome: e.target.value })}
                 className={`${campo} font-semibold text-gray-900`} />
             </div>
@@ -172,7 +174,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
             </div>
             <div>
               <span className={rotulo}>Quantidade</span>
-              <CampoNumero valor={r.quantidade} onChange={(n) => onAlterar({ quantidade: n ?? 0 })} ariaLabel="Quantidade" className={`text-sm tabular-nums ${foco}`} />
+              <CampoNumero maximo={MAXIMO.quantidade} valor={r.quantidade} onChange={(n) => onAlterar({ quantidade: n ?? 0 })} ariaLabel="Quantidade" className={`text-sm tabular-nums ${foco}`} />
             </div>
             {criandoTipo && (
               <NovoTipo
@@ -230,7 +232,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
             <div className="flex items-end gap-3">
               <div className="w-28 shrink-0">
                 <span className={rotulo}>Horas previstas</span>
-                <CampoNumero valor={r.horasPrevistas} permiteVazio placeholder="—" onChange={(n) => onAlterar({ horasPrevistas: n })} ariaLabel="Horas previstas por unidade (h/mês)" className={`text-sm tabular-nums ${foco}`} />
+                <CampoNumero maximo={MAXIMO.horasPorMes} valor={r.horasPrevistas} permiteVazio placeholder="—" onChange={(n) => onAlterar({ horasPrevistas: n })} ariaLabel="Horas previstas por unidade (h/mês)" className={`text-sm tabular-nums ${foco}`} />
               </div>
               <p className="pb-1.5 text-xs text-gray-500">h/mês por unidade, neste período de análise</p>
             </div>
@@ -251,7 +253,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
               <div className="flex items-end gap-3">
                 <div className="w-28 shrink-0">
                   <span className={rotulo}>R$/hora</span>
-                  <CampoNumero valor={r.custoHora} permiteVazio placeholder="—" onChange={(n) => onAlterar({ custoHora: n })} ariaLabel="Custo por hora (R$)" className={`text-sm tabular-nums ${foco}`} />
+                  <CampoNumero maximo={MAXIMO.custoHora} valor={r.custoHora} permiteVazio placeholder="—" onChange={(n) => onAlterar({ custoHora: n })} ariaLabel="Custo por hora (R$)" className={`text-sm tabular-nums ${foco}`} />
                 </div>
                 <p className="pb-1.5 text-xs text-gray-500">por unidade (locação, energia, manutenção)</p>
               </div>
@@ -260,12 +262,12 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
                 <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
                   <div className="min-w-0">
                     <span className={rotulo}>R$/mês · un.</span>
-                    <CampoNumero valor={r.custoMensal} permiteVazio placeholder="—" onChange={(n) => onAlterar({ custoMensal: n })} ariaLabel="Custo mensal por unidade (R$)" className={`text-sm tabular-nums ${foco}`} />
+                    <CampoNumero maximo={MAXIMO.reaisPorMes} valor={r.custoMensal} permiteVazio placeholder="—" onChange={(n) => onAlterar({ custoMensal: n })} ariaLabel="Custo mensal por unidade (R$)" className={`text-sm tabular-nums ${foco}`} />
                   </div>
                   <span className="pb-1.5 text-sm text-gray-500" aria-hidden="true">÷</span>
                   <div className="min-w-0">
                     <span className={rotulo} title="Horas por mês que o custo mensal remunera (ex.: 1 turno = 176 h). Não é o uso previsto.">Horas de referência</span>
-                    <CampoNumero valor={r.horasReferencia} permiteVazio placeholder="176" onChange={(n) => onAlterar({ horasReferencia: n })} ariaLabel="Horas de referência (h/mês)" className={`text-sm tabular-nums ${foco}`} />
+                    <CampoNumero maximo={MAXIMO.horasPorMes} valor={r.horasReferencia} permiteVazio placeholder="176" onChange={(n) => onAlterar({ horasReferencia: n })} ariaLabel="Horas de referência (h/mês)" className={`text-sm tabular-nums ${foco}`} />
                   </div>
                 </div>
                 <p className="mt-1.5 text-xs text-gray-500">
@@ -294,7 +296,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
           <div data-testid="formula-recurso" className="rounded-md bg-gray-50 px-2.5 py-2 text-xs tabular-nums text-gray-600">
             {c.estado === "completo" ? (
               <>
-                {conta(r, c)} = <strong className="text-gray-900">{formatarBRL(c.mensal, "mês")}</strong>
+                {conta(c)} = <strong className="text-gray-900">{formatarBRL(c.mensal, "mês")}</strong>
                 <span className="text-gray-500"> · {formatarBRL(c.anual, "ano")}</span>
               </>
             ) : (

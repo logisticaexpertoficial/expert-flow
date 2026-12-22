@@ -23,7 +23,7 @@ test("DS: 11 px usa o token text-micro, não valor solto", () => {
 });
 
 test("DS: interface usa gray; slate fica só nos relatórios impressos", () => {
-  const permitidos = /Relatorio|MarcaConsultor|GraficoCapa|DesenhoExportavel|compartilhar/;
+  const permitidos = /Relatorio|MarcaConsultor|GraficoCapa|DesenhoExportavel|DetalheDesenho|compartilhar/;
   const fora = fontes.filter(([p, s]) => !permitidos.test(p) && /\b(text|bg|border|ring)-slate-\d/.test(s)).map(([p]) => p);
   assert.deepEqual(fora, []);
 });

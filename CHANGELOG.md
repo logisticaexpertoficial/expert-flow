@@ -1,5 +1,33 @@
 # Histórico de versões
 
+## 0.9.0 — números confiáveis e entrega sem surpresa
+
+### Corrigido
+- **Números no padrão brasileiro em todos os campos.** "1.000" em Vezes/mês era lido como 1, e "1.200" em custo/hora como R$ 1,20, sem aviso. Agora há um único leitor (`lerNumero`), usado também pelo rascunho por texto.
+- Valores negativos, texto e números absurdos (ex.: 999999999999) mostram o motivo ao lado do campo. Ao sair, o campo volta ao último valor válido: o que aparece é o que entra na conta.
+- Rascunho: "Se der errado, volta ao passo 2" vira só a ligação de retorno. Antes criava uma caixa falsa que voltava e também seguia adiante. O passo citado é o número escrito na lista; se não existir, há aviso.
+- Atividade criada no Atual depois do Proposto deixava a economia maior sem aviso. Agora o app aponta e pergunta: incluir no Proposto ou manter fora.
+- Excluir decisão, fase ou subprocesso usa o nome certo na confirmação e mostra "Desfazer". A tecla Delete também.
+- "Enquadrar fluxo" mostra o desenho inteiro fora da paleta e do card de custo, também com a navegação aberta.
+- Celular: aviso de backup mais curto, "Preencher em lote" e botões do rodapé sem corte, e nome do fluxo visível também com Proposto.
+- Nomes longos não estouram mais o diálogo de confirmação; nomes novos têm limite de 120 caracteres (os já salvos continuam inteiros).
+
+### Novo
+- Botões Desfazer e Refazer no desenho (Desfazer também no celular, que não tem teclado).
+- Relatório: quadro "Antes de entregar ao cliente" com o que falta, e confirmação antes de imprimir com pendências. A capa marca o valor como "(parcial)" quando há custo incompleto e diz "Sem dados de custo" em vez de R$ 0,00.
+- Relatório: fluxos largos ganham faixas ampliadas depois da visão geral, para o texto ser legível no papel. A tabela de custos cabe na página.
+- "Exportar agora" direto no aviso de backup.
+
+### Acessibilidade
+- A legenda completa saiu do tooltip de cada card (o leitor de tela a repetia em todos). Continua no botão Legenda.
+- Campos numéricos com erro usam `aria-invalid` e mensagem anunciada.
+
+### Projeto
+- Dependabot, `.editorconfig` e `.gitattributes`; CI valida também o build estático e instala o poppler usado nos testes de PDF.
+- TypeScript recusa variáveis e parâmetros sem uso; lint sem avisos; código sem uso removido.
+
+Fórmulas financeiras (`src/lib/custos.ts`) inalteradas.
+
 ## 0.8.0 — correções e auditoria independente
 
 - Modelos e textos deixam de citar entidades externas de mercado.
@@ -142,7 +170,7 @@
 
 Regras de cálculo preservadas (`resumoCenario` inalterado; regressão coberta em `tests/p2-sem-custos.test.ts`).
 
-## 0.8.0
+### Base da versão 0.8.0
 
 - Visão do cliente com consolidação mensal, completude e fluxos compartilhando sistemas e equipamentos.
 - Proposto com estados Rascunho, Em validação e Aprovado.

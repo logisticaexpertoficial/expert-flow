@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_NOME } from "@/lib/limitesEntrada";
 import { focoComRecuo as foco } from "@/lib/foco";
 import { useDialogo } from "./Dialogo";
 
@@ -12,6 +13,7 @@ import { removerSistema } from "@/lib/operacoes";
 import { usoDosSistemas } from "@/lib/sistemas";
 import { useBlueprint, useClienteAtual } from "@/lib/store";
 import type { Sistema } from "@/lib/tipos";
+import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 import LogoSistema from "./LogoSistema";
 import { REGRA_SISTEMAS, REGRA_SISTEMAS_CURTA } from "./textos";
@@ -72,7 +74,7 @@ export default function Sistemas() {
                   <CampoLogo sistema={s} onChange={(logo) => alterar(s.id, { logo })} />
                   <div className="min-w-0">
                     <label htmlFor={`nome-${s.id}`} className="mb-1 block text-xs text-gray-500">Nome</label>
-                    <input maxLength={10_000} id={`nome-${s.id}`} aria-label="Nome do sistema" value={s.nome}
+                    <input maxLength={MAX_NOME} id={`nome-${s.id}`} aria-label="Nome do sistema" value={s.nome}
                       onChange={(e) => alterar(s.id, { nome: e.target.value })}
                       className={`w-full rounded-md border border-gray-200 px-2 py-1 text-sm font-semibold text-gray-900 ${foco}`} />
                     <p className="mt-2 text-xs text-gray-500" title={`Atual: ${formatarNumero(uso.atual)} · Proposto: ${formatarNumero(uso.proposto)} · ${plural(uso.fluxos, "fluxo", "fluxos")}. Cada versão conta separadamente.`}>
@@ -83,17 +85,17 @@ export default function Sistemas() {
                       <div>
                         <span className="mb-1 block text-xs text-gray-600">Mensalidade</span>
                         <div className="relative">
-                          <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">R$</span>
-                          <CampoNumero valor={s.custoMensal} onChange={(n) => alterar(s.id, { custoMensal: n ?? 0 })} ariaLabel="Custo mensal" className={`pl-7 pr-11 text-sm tabular-nums ${foco}`} />
-                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">/mês</span>
+                          <span className="pointer-events-none absolute left-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">R$</span>
+                          <CampoNumero maximo={MAXIMO.reaisPorMes} valor={s.custoMensal} onChange={(n) => alterar(s.id, { custoMensal: n ?? 0 })} ariaLabel="Custo mensal" className={`pl-7 pr-11 text-sm tabular-nums ${foco}`} />
+                          <span className="pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">/mês</span>
                         </div>
                       </div>
                       <div>
                         <span className="mb-1 block text-xs text-gray-600">Custo por uso · opcional</span>
                         <div className="relative">
-                          <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">R$</span>
-                          <CampoNumero valor={s.custoPorUso} permiteVazio placeholder="não informado" onChange={(n) => alterar(s.id, { custoPorUso: n })} ariaLabel="Custo por uso" className={`pl-7 pr-9 text-sm tabular-nums ${foco}`} />
-                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">/uso</span>
+                          <span className="pointer-events-none absolute left-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">R$</span>
+                          <CampoNumero maximo={MAXIMO.custoPorUso} valor={s.custoPorUso} permiteVazio placeholder="não informado" onChange={(n) => alterar(s.id, { custoPorUso: n })} ariaLabel="Custo por uso" className={`pl-7 pr-9 text-sm tabular-nums ${foco}`} />
+                          <span className="pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">/uso</span>
                         </div>
                       </div>
                     </div>

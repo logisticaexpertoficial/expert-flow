@@ -1,4 +1,5 @@
 import { agoraISO, novoId } from "./id.ts";
+import { limparMarcas } from "./novasNoAtual.ts";
 import type { Cenario, Cliente, EtapaNode, Fluxo } from "./tipos.ts";
 
 // Operações puras sobre o modelo: recebem dados e devolvem cópias novas.
@@ -33,7 +34,8 @@ export function duplicarFluxo(fluxo: Fluxo, nome = `Cópia de ${fluxo.nome}`): F
 
 /** Cria o cenário Proposto como cópia do Atual (mesmos ids de etapa, para o comparativo). */
 export function criarProposto(fluxo: Fluxo): Fluxo {
-  return { ...fluxo, proposto: clonar(fluxo.atual), estadoProposto: "rascunho" };
+  const atual = limparMarcas(fluxo.atual);
+  return { ...fluxo, atual, proposto: clonar(atual), estadoProposto: "rascunho" };
 }
 
 /** Remove o cenário e seu estado juntos. */

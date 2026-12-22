@@ -71,20 +71,6 @@ export const COR_MARCA = {
 export const ROTULO_CUSTO_CARD = "Custo direto";
 export const REGRA_CUSTO_CARD = "Custo direto = pessoas (tempo × frequência × R$/h) + uso de sistemas. Recursos e mensalidade dos sistemas contam 1× no fluxo, fora do card.";
 
-/** Legenda completa do card, para o tooltip: borda = modo; pontos e ícones conforme INFO_MARCA. */
-export function legendaCard(modoRotulo?: string): string {
-  return [
-    "Legenda do card",
-    `Cor da borda e do fundo: modo de execução${modoRotulo ? ` (este: ${modoRotulo})` : ""}.`,
-    "Selo com iniciais: cargo responsável (cor conforme cadastro Gente).",
-    `Ponto ${COR_MARCA.pendente} no lugar do valor: custo incompleto (rascunho).`,
-    `Ponto ${COR_MARCA["so-atual"]}: ${INFO_MARCA["so-atual"].rotulo.toLowerCase()} · ${COR_MARCA["so-proposto"]}: ${INFO_MARCA["so-proposto"].rotulo.toLowerCase()} · ${COR_MARCA.alterada}: ${INFO_MARCA.alterada.rotulo.toLowerCase()}.`,
-    `Raio: ${INFO_MARCA.oportunidade.rotulo.toLowerCase()} (${INFO_MARCA.oportunidade.descricao.replace(/\.$/, "").toLowerCase()}).`,
-    "Brilho roxo: sugestão de automação aplicada.",
-  ].join("\n");
-}
-
-
 // Bloco 2 — Legenda dos pontos coloridos, visível no desenho (só as marcas que aparecem nos cards abertos).
 export type MarcaVisivel = "pendente" | "so-atual" | "so-proposto" | "alterada" | "oportunidade" | "sugestao";
 

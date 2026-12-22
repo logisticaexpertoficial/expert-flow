@@ -1,12 +1,15 @@
 # Expert Flow
 
+[![CI](https://github.com/logisticaexpertoficial/expert-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/logisticaexpertoficial/expert-flow/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+
 Ferramenta de consultoria para desenhar processos, calcular custos e comparar o cenário **Atual** com o **Proposto**. Interface em português do Brasil e valores em reais (BRL). Tudo fica no navegador, em IndexedDB, sem backend e sem login.
 
 Nasceu na logística, mas funciona para qualquer processo com pessoas, sistemas e custos.
 
 > **English summary.** Expert Flow is a local-first consulting tool for mapping business processes (born in logistics, useful for any process), estimating monthly costs of people, systems and equipment, and comparing the current process with a proposed one. It highlights automation opportunities and produces a PDF report for the client. All data stays in the browser (IndexedDB); there is no server and no login. Released under the MIT license.
 
-**Demo:** https://flow.logisticaexpert.com.br (em publicação)
+**Demo:** https://flow.logisticaexpert.com.br
 
 ## O problema
 
@@ -27,6 +30,7 @@ O Expert Flow junta o desenho do processo e o cálculo de custos no mesmo lugar,
 - **Visão do cliente**: consolidação dos fluxos e do total mensal.
 - **Relatório PDF** para o cliente (imprimir / salvar em PDF), com modelos estratégico, tático, operacional e personalizado, e marca configurável.
 - **Compartilhamento sem R$**: link ou arquivo `.obp` somente leitura; por padrão, R$/h, mensalidades e custos são removidos dos dados exportados.
+- **Rascunho a partir de texto**: cole o processo em lista ou texto corrido; decisões, tempos, frequências, cargos e retrabalho ("volta ao passo 2") viram desenho. Funciona offline, sem IA.
 - **Modelos de fluxo** do ciclo de armazém (recebimento, armazenagem, reabastecimento, separação, embalagem, expedição, inventário cíclico e devoluções), alinhados a boas práticas de armazenagem.
 
 ## Privacidade: local-first
@@ -61,7 +65,7 @@ Na Vercel, o `vercel.json` da raiz define o build estático (`NEXT_OUTPUT=export
 
 1. Importe o repositório na Vercel.
 2. Build Command: `NEXT_OUTPUT=export npm run build`; Output Directory: `out` (já definidos no `vercel.json`).
-3. Aponte o domínio desejado (previsto: https://flow.logisticaexpert.com.br) para o projeto.
+3. Aponte o domínio desejado (produção: https://flow.logisticaexpert.com.br) para o projeto.
 
 O mesmo conteúdo de `out/` também funciona em qualquer outro servidor de arquivos estáticos, desde que `/relatorio` e `/compartilhar` sejam servidos a partir de `relatorio.html` e `compartilhar.html` e os cabeçalhos de segurança sejam configurados no host.
 
@@ -81,13 +85,18 @@ Mais detalhes em [docs/arquitetura.md](docs/arquitetura.md), [docs/formulas-fina
 ```bash
 npm run typecheck
 npm test
-npm run test:e2e   # build + Playwright com Google Chrome instalado
+npm run test:e2e   # build + Playwright com Google Chrome (e pdfinfo/pdftotext, do poppler-utils)
 npm run verificar  # lint + typecheck + testes unitários
 ```
 
 ## Roadmap
 
-- v2 (opcional): descrever o processo em texto e gerar um primeiro rascunho do fluxo usando a própria chave de IA do usuário (BYOK). O uso continuará opcional e a chave ficará apenas no navegador.
+Itens que mudam regra de cálculo ou exigem servidor dependem de decisão do mantenedor (veja [CONTRIBUTING.md](CONTRIBUTING.md)):
+
+- Percentual por ramo de decisão, para o custo refletir quantas vezes cada caminho acontece.
+- Backup automático em arquivo e, opcionalmente, sincronização entre computadores.
+- Histórico de versões e comentários por fluxo.
+- Gerar o rascunho com a chave de IA do próprio usuário (opcional; a chave ficaria só no navegador).
 
 ## Contribuir e segurança
 

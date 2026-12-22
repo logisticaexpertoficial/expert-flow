@@ -18,6 +18,7 @@ import { agoraISO } from "./id.ts";
 import type { OrigemDados } from "./migracao.ts";
 import { carregarDados, guardarPendente, lerPendente, limparPendente, pedirArmazenamentoPersistente, salvarDados } from "./storage.ts";
 import { ehEstadoProposto } from "./estadoProposto.ts";
+import { marcarNovas } from "./novasNoAtual.ts";
 import { armazemLocal, gravarSessao, gravarVisaoFluxo, lerSessao, lerVisaoFluxo, resolverSessao } from "./sessao.ts";
 import type { EstadoProposto, Cenario, Cliente, DadosApp, Fluxo, NomeCenario, TipoAtividade } from "./tipos.ts";
 
@@ -427,7 +428,8 @@ export const useBlueprint = create<Estado>((set, get) => {
       const proposto = cenario === "proposto" ? fluxo.proposto : null;
       const campo = proposto ? "proposto" : "atual";
       const atual = proposto ?? fluxo.atual;
-      const proximo = fn(atual);
+      const editado = fn(atual);
+      const proximo = !proposto && fluxo.proposto && editado !== atual ? marcarNovas(atual, editado) : editado;
       if (proximo !== atual) atualizarFluxo(clienteId, fluxoId, (f) => ({ ...f, [campo]: proximo }), op);
     },
   };

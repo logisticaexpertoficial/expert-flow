@@ -116,6 +116,11 @@ export type EtapaData = {
   raiaRefId?: string | null;
   /** Sugestão de automação aceita neste nó (Proposto): guarda o "antes" para desfazer, inclusive após recarregar. */
   sugestaoAplicada?: SugestaoAplicada | null;
+  /**
+   * Criada no Atual quando o Proposto já existia e ainda sem decisão do consultor (incluir ou não no Proposto).
+   * Só avisa: enquanto existir, o app pergunta antes de tratar a ausência no Proposto como economia.
+   */
+  aposProposto?: true;
 };
 
 export type SugestaoAplicada = {

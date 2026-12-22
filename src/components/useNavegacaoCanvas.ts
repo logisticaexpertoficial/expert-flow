@@ -5,7 +5,7 @@ import { getRectOfNodes, getViewportForBounds, useNodesInitialized, useStoreApi,
 
 import { useBlueprint } from "@/lib/store";
 import { tamanhoNo } from "@/lib/elementos";
-import { enquadramentoAbertura, MARGEM_CONSOLIDADO, ALTURA_PALETA, MARGEM_PALETA, ZOOM_ABERTURA_MINIMO_CELULAR, ZOOM_MINIMO } from "@/lib/lod";
+import { enquadramentoAbertura, enquadramentoLivre, MARGEM_CONSOLIDADO, ALTURA_PALETA, MARGEM_PALETA, ZOOM_ABERTURA_MINIMO_CELULAR, ZOOM_MINIMO } from "@/lib/lod";
 import { ehCelular, ehRolagemDeTrackpad, usePreferencias } from "@/lib/preferencias";
 import { areaAcimaDaFolha, deslocamentoParaVisivel, projetarNo } from "@/lib/visibilidade";
 import type { EtapaNode } from "@/lib/tipos";
@@ -17,6 +17,27 @@ const ENQUADRAR_ABERTURA = { minZoom: ZOOM_MINIMO, maxZoom: ENQUADRAR.maxZoom, p
 /** UX-26: no celular o fluxo abre cabendo na largura (piso de zoom menor que o do desktop). */
 const aberturaDoDispositivo = () => (ehCelular() ? { ...ENQUADRAR_ABERTURA, piso: ZOOM_ABERTURA_MINIMO_CELULAR } : { ...ENQUADRAR_ABERTURA, paleta: { largura: MARGEM_PALETA, altura: ALTURA_PALETA } });
 const DURACAO_ENQUADRAR = 200;
+/** Folga (px na tela) entre o fluxo enquadrado e os painéis flutuantes. */
+const FOLGA_PAINEIS = 20;
+
+/** Áreas do desenho sem painéis por cima: entre a paleta e o card de custo, e a faixa abaixo dos dois. */
+function areasLivres(desenho: HTMLElement | null) {
+  const tela = desenho?.querySelector(".react-flow")?.getBoundingClientRect();
+  if (!desenho || !tela) return [];
+  const medir = (seletor: string) => {
+    const r = desenho.querySelector(seletor)?.getBoundingClientRect();
+    return r && r.width > 0 ? { left: r.left - tela.left, right: r.right - tela.left, top: r.top - tela.top, bottom: r.bottom - tela.top } : null;
+  };
+  const paleta = medir(".react-flow__panel.top.left");
+  const card = medir('[data-testid="consolidado-fluxo"]');
+  const legenda = medir(".react-flow__panel.bottom.left:not(.react-flow__controls)");
+  const base = (legenda?.top ?? tela.height) - FOLGA_PAINEIS;
+  const sobPaineis = Math.max(paleta?.bottom ?? 0, card?.bottom ?? 0) + FOLGA_PAINEIS;
+  return [
+    { esquerda: (paleta?.right ?? 0) + FOLGA_PAINEIS, topo: FOLGA_PAINEIS, direita: (card?.left ?? tela.width) - FOLGA_PAINEIS, base },
+    { esquerda: FOLGA_PAINEIS, topo: sobPaineis, direita: tela.width - FOLGA_PAINEIS, base },
+  ];
+}
 /** Largura do painel lateral (w-80). */
 const LARGURA_PAINEL = 320;
 /** Folga (px na tela) entre o nó selecionado e a borda do canvas. */
@@ -83,13 +104,14 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     });
     return () => cancelAnimationFrame(quadro);
   }, [montagem, nosProntos, etapaSelecionadaId, getNodes, setViewport, lojaFluxo]);
-  // Botão Enquadrar: mesmo resultado da abertura ("mostrar tudo" + abertura legível), calculado de uma vez para animar sem dois saltos.
+  // Botão Enquadrar: mostra o fluxo inteiro fora dos painéis; se ficaria pequeno demais, usa a abertura legível.
   const enquadrar = () => {
     const nos = getNodes();
     if (!nos.length) return;
     const { width, height } = lojaFluxo.getState();
     const limites = getRectOfNodes(nos);
-    const vp = enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo())
+    const vp = (ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current)))
+      ?? enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo())
       ?? getViewportForBounds(limites, width, height, ZOOM_MINIMO, ENQUADRAR.maxZoom, ENQUADRAR.padding);
     const ferramentas = areaDesenho.current?.querySelector<HTMLElement>(".react-flow__panel.top.right");
     if (ehCelular() && ferramentas) vp.y = Math.max(vp.y, ferramentas.offsetTop + ferramentas.offsetHeight + 16 - limites.y * vp.zoom);

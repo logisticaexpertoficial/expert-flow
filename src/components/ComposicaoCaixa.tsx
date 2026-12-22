@@ -14,6 +14,7 @@ import { formatarBRL } from "@/lib/formato";
 import { useBlueprint, type Cadastro } from "@/lib/store";
 import type { Cliente, EtapaData } from "@/lib/tipos";
 import { ICONE_CADASTRO } from "./AtalhosCadastro";
+import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 import Dica from "./Dica";
 import { INFO_MODO, ORDEM_MODOS } from "@/lib/modos";
@@ -233,7 +234,7 @@ export default function ComposicaoCaixa({ d, cliente, custo, alterar, meio, outr
             )}
           </fieldset>
           {!cargo && <label className="block">Custo/hora próprio (sem cargo)
-            <CampoNumero ariaLabel="Custo/hora desta atividade (R$)" valor={d.custoHoraManual} onChange={(n) => alterar({ custoHoraManual: n ?? 0 })} />
+            <CampoNumero maximo={MAXIMO.custoHora} ariaLabel="Custo/hora desta atividade (R$)" valor={d.custoHoraManual} onChange={(n) => alterar({ custoHoraManual: n ?? 0 })} />
           </label>}
           {cargo && (
             <div>
@@ -248,7 +249,7 @@ export default function ComposicaoCaixa({ d, cliente, custo, alterar, meio, outr
               {sobrescrito ? (
                 <label className="mt-1.5 block">
                   <span className="mb-1 block text-gray-600">Custo/hora desta atividade (R$)</span>
-                  <CampoNumero valor={d.custoHoraManual} onChange={(n) => alterar({ custoHoraManual: n ?? 0 })} />
+                  <CampoNumero maximo={MAXIMO.custoHora} valor={d.custoHoraManual} onChange={(n) => alterar({ custoHoraManual: n ?? 0 })} />
                 </label>
               ) : (
                 <div className="mt-1 text-gray-600">

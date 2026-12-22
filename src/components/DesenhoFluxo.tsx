@@ -14,11 +14,14 @@ export default function DesenhoFluxo({
   cenario,
   cliente,
   semCustos = false,
+  recorte,
 }: {
   cenario: Cenario;
   cliente: Cliente;
   /** Modo "Compartilhável": não desenha R$ nem avisos de custo incompleto (só horas e tempos). */
   semCustos?: boolean;
+  /** Mostra só uma faixa vertical do desenho, ampliada (relatório de fluxos largos). */
+  recorte?: { x: number; largura: number; rotulo: string };
 }) {
   const seta = useId().replace(/:/g, "");
   const { largura, altura, formas, ligacoes } = layoutDesenho(cenario, cliente.cargos);
@@ -141,10 +144,10 @@ export default function DesenhoFluxo({
   };
   return (
     <svg
-      viewBox={`0 0 ${largura} ${altura}`}
+      viewBox={recorte ? `${recorte.x} 0 ${recorte.largura} ${altura}` : `0 0 ${largura} ${altura}`}
       className="w-full h-auto max-h-[650px] border rounded-md bg-white"
       role="img"
-      aria-label="Desenho do processo"
+      aria-label={recorte?.rotulo ?? "Desenho do processo"}
     >
       <defs>
         {[[seta, "#64748b"], [`${seta}-passagem`, COR_HANDOFF]].map(([id, cor]) => (

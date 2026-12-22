@@ -2,6 +2,7 @@
 
 import { useBlueprint } from "@/lib/store";
 import type { Cliente, Fluxo } from "@/lib/tipos";
+import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 
 /** Campo opcional (só na tela) para informar o investimento de implantação; alimenta o retorno do Comparativo. */
@@ -12,8 +13,9 @@ export default function InvestimentoUnico({ cliente, fluxo }: { cliente: Cliente
     <label data-testid="investimento-campo" className="mb-4 flex flex-wrap items-center gap-2 text-sm text-gray-700">
       <span>Investimento para implantar o Proposto (opcional)</span>
       <span className="relative inline-block w-40">
-        <span aria-hidden="true" className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-gray-500">R$</span>
+        <span aria-hidden="true" className="pointer-events-none absolute left-2 top-1/2 z-10 -translate-y-1/2 text-gray-500">R$</span>
         <CampoNumero
+          maximo={MAXIMO.investimento}
           valor={fluxo.investimentoUnico ?? null}
           permiteVazio
           placeholder="não informado"

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatarBRL, formatarBRLCanvas, formatarBRLCompacto, formatarHoras, lerNumero, plural } from "../src/lib/formato.ts";
+import { formatarBRL, formatarBRLCanvas, formatarBRLCompacto, formatarHoras, formatarParaCampo, lerNumero, plural } from "../src/lib/formato.ts";
 
 // Intl usa espaço não separável entre "R$" e o valor.
 const limpar = (s: string) => s.replace(/\s/g, " ");
@@ -51,4 +51,26 @@ test("Bloco 1: canvas compacto (≥ R$ 10 mil) com 1 casa decimal; abaixo, intei
   assert.equal(formatarBRLCompacto(-0.4), "R$\u00a00");
   // Painéis/tooltips/relatório seguem com o valor completo.
   assert.equal(limpar(formatarBRL(15200)), "R$ 15.200,00");
+});
+
+test("lerNumero segue o padrão brasileiro: ponto com 3 dígitos é milhar", () => {
+  // Regressão: "1.000" virava 1 e "1.200" virava 1,2, sem aviso, e o custo saía mil vezes menor.
+  assert.equal(lerNumero("1.000"), 1000);
+  assert.equal(lerNumero("1.200"), 1200);
+  assert.equal(lerNumero("12.345,67"), 12345.67);
+  assert.equal(lerNumero("1.234.567"), 1234567);
+  assert.equal(lerNumero("R$ 1.200,50"), 1200.5);
+  assert.equal(lerNumero("0.125"), 0.125);
+  assert.equal(lerNumero("1.00"), 1);
+  assert.equal(lerNumero("-50"), -50);
+});
+
+test("lerNumero recusa formatos ambíguos ou que não são número", () => {
+  for (const t of ["1.2.3", "12.34,5", "1,2,3", "1e5", "0x10", "Infinity", "10 abc", "-"]) assert.equal(lerNumero(t), null, t);
+});
+
+test("formatarParaCampo e lerNumero são inversos", () => {
+  for (const n of [0, 0.5, 2.125, 1000, 1234.56, 99999999]) assert.equal(lerNumero(formatarParaCampo(n)), n);
+  assert.equal(formatarParaCampo(1000), "1.000");
+  assert.equal(formatarParaCampo(null), "");
 });

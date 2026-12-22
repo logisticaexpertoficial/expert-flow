@@ -523,8 +523,8 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
   await expect(
     page.getByRole("heading", { name: "Oportunidades de automação" }).first(),
   ).toBeVisible();
-  await expect(page.locator('svg [data-forma="raia"]')).toHaveCount(4);
-  await expect(page.locator('svg [data-forma="decisao"]')).toHaveCount(2);
+  await expect(page.locator('svg[aria-label="Desenho do processo"] [data-forma="raia"]')).toHaveCount(4);
+  await expect(page.locator('svg[aria-label="Desenho do processo"] [data-forma="decisao"]')).toHaveCount(2);
   await expect(page.locator("svg image").first()).toBeVisible();
   await foto(page, "6-relatorio-completo");
   await fotoUX(page, "6-relatorio");

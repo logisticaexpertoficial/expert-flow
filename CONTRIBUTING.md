@@ -26,6 +26,7 @@ Obrigado pelo interesse no Expert Flow. Este guia é curto de propósito.
 ## Estilo
 
 - TypeScript estrito, sem `any` novo. Lint sem avisos.
+- Número digitado: use `CampoNumero` com um teto de `MAXIMO`. Nunca `parseFloat` ou `Number()` direto no texto.
 - Componentes pequenos; lógica de negócio em `src/lib/` (pura, testável sem React).
 - Acessibilidade: rótulos ARIA válidos, contraste AA, uso por teclado.
 

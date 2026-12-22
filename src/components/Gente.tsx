@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_NOME } from "@/lib/limitesEntrada";
 import { focoComRecuo as foco } from "@/lib/foco";
 import { cargoPendenteAtivo } from "@/lib/rascunho";
 import { useDialogo } from "./Dialogo";
@@ -12,6 +13,7 @@ import { useBlueprint, useClienteAtual } from "@/lib/store";
 import { usoDosCargos } from "@/lib/gente";
 import type { Cargo } from "@/lib/tipos";
 import CalculadoraCustoHora from "./CalculadoraCustoHora";
+import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 
 const primario = `inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow hover:bg-blue-700 ${foco}`;
@@ -79,7 +81,7 @@ export default function Gente() {
                 <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_8.5rem] gap-x-3 gap-y-2">
                   <div className="min-w-0">
                     <label className="mb-1 block text-xs text-gray-500" htmlFor={`nome-${cargo.id}`}>Nome</label>
-                    <input maxLength={10_000}
+                    <input maxLength={MAX_NOME}
                       id={`nome-${cargo.id}`}
                       value={cargo.nome}
                       onChange={(e) => alterar(cargo.id, { nome: e.target.value })}
@@ -99,15 +101,15 @@ export default function Gente() {
                     <span className="mb-1 block text-xs text-gray-500" aria-hidden="true">Custo/hora</span>
                     {/* UX-21: um único campo, com R$ e /h dentro dele (antes: o valor aparecia duas vezes). */}
                     <div className="relative">
-                      <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs text-gray-500" aria-hidden="true">R$</span>
-                      <CampoNumero valor={cargo.custoHora} onChange={(n) => alterar(cargo.id, { custoHora: n ?? 0 })} ariaLabel="Custo/hora (R$)" className={`pl-7 pr-7 text-sm tabular-nums ${foco}`} />
-                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-500" aria-hidden="true">/h</span>
+                      <span className="pointer-events-none absolute left-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-500" aria-hidden="true">R$</span>
+                      <CampoNumero maximo={MAXIMO.custoHora} valor={cargo.custoHora} onChange={(n) => alterar(cargo.id, { custoHora: n ?? 0 })} ariaLabel="Custo/hora (R$)" className={`pl-7 pr-7 text-sm tabular-nums ${foco}`} />
+                      <span className="pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-500" aria-hidden="true">/h</span>
                     </div>
                   </div>
                   <CalculadoraCustoHora aplicar={(custoHora) => alterar(cargo.id, { custoHora })} />
                   <label className="flex items-center gap-2 whitespace-nowrap text-xs text-gray-500" title="Headcount do cargo (opcional): só informativo, não altera o custo/hora">
                     Pessoas
-                    <CampoNumero valor={cargo.pessoas ?? null} permiteVazio placeholder="opcional" onChange={(n) => alterar(cargo.id, { pessoas: n })} ariaLabel={`Pessoas no cargo ${cargo.nome}`} className={`w-24 text-sm tabular-nums ${foco}`} />
+                    <CampoNumero maximo={MAXIMO.quantidade} valor={cargo.pessoas ?? null} permiteVazio placeholder="opcional" onChange={(n) => alterar(cargo.id, { pessoas: n })} ariaLabel={`Pessoas no cargo ${cargo.nome}`} className={`w-24 text-sm tabular-nums ${foco}`} />
                   </label>
                 </div>
                 <button onClick={() => remover(cargo)} aria-label={`Excluir cargo ${cargo.nome}`} title="Excluir cargo" className={`rounded-md p-2 text-gray-600 hover:bg-red-50 hover:text-red-600 ${foco}`}><Trash2 size={16} aria-hidden="true" /></button>

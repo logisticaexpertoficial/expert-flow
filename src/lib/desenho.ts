@@ -57,14 +57,6 @@ function quebrarTitulo(titulo: string, larguraEm: number): string[] {
   return linhas;
 }
 
-/** Usa a maior fonte que cabe em três linhas no cartão do canvas. */
-export function fonteTituloCard(titulo: string, largura: number, maximo: number): number {
-  if (quebrarTitulo(titulo, largura / maximo).length <= 3) return maximo;
-  let fonte = Math.min(maximo, 28);
-  while (fonte > 13 && quebrarTitulo(titulo, largura / fonte).length > 3) fonte--;
-  return fonte;
-}
-
 /** O desenho exportável cresce até acomodar o título inteiro. */
 export function layoutTituloAtividade(titulo: string, largura: number, alturaBase = ALTURA_CAIXA) {
   const larguraUtil = largura - 2 * RECUO_TITULO;

@@ -235,6 +235,7 @@ function RamoPasso({ p }: { p: PassoLido }) {
 }
 
 function Passo({ p }: { p: PassoLido }) {
+  if (p.soVolta) return <span className="text-gray-800">↩ volta ao passo {p.voltaPara} <span className="text-gray-500">(retrabalho, sem caixa nova)</span></span>;
   const extras = [
     p.tempoMinutos !== null ? formatarDuracao(p.tempoMinutos) : null,
     p.frequenciaMensal !== null ? `${formatarNumero(p.frequenciaMensal)}x/mês${p.frequenciaHerdada ? "*" : ""}` : null,

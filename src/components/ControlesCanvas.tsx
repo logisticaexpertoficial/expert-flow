@@ -1,8 +1,9 @@
 "use client";
 
-import { Maximize, ZoomIn, ZoomOut } from "lucide-react";
+import { Maximize, Redo2, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import { useReactFlow, Controls, MiniMap, type Node } from "reactflow";
 
+import { useBlueprint } from "@/lib/store";
 import { tipoDoNo } from "@/lib/elementos";
 import { INFO_MODO } from "@/lib/modos";
 import type { TipoNo } from "@/lib/tipos";
@@ -29,6 +30,10 @@ const contornoMinimapa = (node: Node) => (tipoDoNo(node as Pick<EtapaNode, "type
 
 export function ControlesCanvas({ enquadrar, nosNoMapa }: { enquadrar: () => void; nosNoMapa: number }) {
   const { zoomIn, zoomOut } = useReactFlow();
+  const podeDesfazer = useBlueprint((s) => s.podeDesfazer);
+  const podeRefazer = useBlueprint((s) => s.podeRefazer);
+  const desfazer = useBlueprint((s) => s.desfazer);
+  const refazer = useBlueprint((s) => s.refazer);
   return (
     <>
       <Controls
@@ -37,6 +42,24 @@ export function ControlesCanvas({ enquadrar, nosNoMapa }: { enquadrar: () => voi
         showInteractive={false}
         aria-label="Controles do desenho"
       >
+        <button
+          className="react-flow__controls-button disabled:cursor-not-allowed disabled:opacity-40"
+          title="Desfazer (Ctrl+Z)"
+          aria-label="Desfazer"
+          disabled={!podeDesfazer}
+          onClick={desfazer}
+        >
+          <Undo2 size={14} aria-hidden="true" />
+        </button>
+        <button
+          className="react-flow__controls-button disabled:cursor-not-allowed disabled:opacity-40 max-sm:!hidden"
+          title="Refazer (Ctrl+Shift+Z)"
+          aria-label="Refazer"
+          disabled={!podeRefazer}
+          onClick={refazer}
+        >
+          <Redo2 size={14} aria-hidden="true" />
+        </button>
         <button
           className="react-flow__controls-button max-sm:!hidden"
           title="Ampliar (ou role a roda do mouse para cima)"

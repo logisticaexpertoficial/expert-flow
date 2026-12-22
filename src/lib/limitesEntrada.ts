@@ -1,6 +1,8 @@
 // Limites somente para entradas novas; nunca normalizar o IndexedDB com esta função.
 export const LIMITE_ARQUIVO = 20 * 1024 * 1024;
 export const MAX_TEXTO_LIVRE = 10_000;
+/** Nome digitado (cliente, fluxo, atividade, cadastro). Nomes maiores já salvos continuam inteiros. */
+export const MAX_NOME = 120;
 export const ERRO_TAMANHO = "Arquivo acima do limite de 20 MB. Divida o conteúdo e tente novamente.";
 export const AVISO_TEXTOS = "Textos importados são limitados a 10.000 caracteres por campo.";
 

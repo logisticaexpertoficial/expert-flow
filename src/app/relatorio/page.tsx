@@ -8,6 +8,8 @@ import RelatorioConsultoria from "@/components/RelatorioConsultoria";
 import RelatorioHoras from "@/components/RelatorioHoras";
 import { removerCustos } from "@/lib/compartilhar";
 import { DESCRICAO_MODELO, ESCOLHA_PADRAO, lerEscolha, mostraTaxasPorCargo, ROTULO_MODELO, SECOES, secoesDoModelo, type EscolhaRelatorio, type ModeloRelatorio, type SecaoRelatorio } from "@/lib/modelosRelatorio";
+import { nomeSemRascunho, pendenciasDeEntrega } from "@/lib/prontidaoEntrega";
+import { useDialogo } from "@/components/Dialogo";
 import { useRegistros } from "@/lib/registros";
 import { useBlueprint } from "@/lib/store";
 import type { Cliente, Fluxo } from "@/lib/tipos";
@@ -66,6 +68,16 @@ function ConteudoRelatorio({ cliente, fluxo }: { cliente: Cliente; fluxo: Fluxo 
     const c = removerCustos(cliente);
     return { cliente: c, fluxo: c.fluxos.find((f) => f.id === fluxo.id) ?? fluxo };
   }, [escolha.modelo, cliente, fluxo]);
+  const { confirmar } = useDialogo();
+  const pendencias = useMemo(() => pendenciasDeEntrega(fluxo, cliente), [fluxo, cliente]);
+  const imprimir = async () => {
+    if (pendencias.length) {
+      const lista = pendencias.map((p) => `• ${p.texto}`).join("\n");
+      if (!(await confirmar(`O relatório ainda tem pendências:\n\n${lista}\n\nImprimir mesmo assim?`, false))) return;
+    }
+    // Espera o diálogo sair da página: ele não pode aparecer no PDF.
+    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+  };
   return (
     <div className="min-h-screen bg-gray-100 pb-10 print:bg-white print:pb-0">
       <div className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-4 print:hidden">
@@ -76,7 +88,7 @@ function ConteudoRelatorio({ cliente, fluxo }: { cliente: Cliente; fluxo: Fluxo 
           <span className="max-sm:hidden">Na janela de impressão escolha &quot;Salvar como PDF&quot; (A4, com gráficos de fundo).</span>
           {salvamento === "outra-aba" && <span className="font-semibold text-red-600"> Atenção: dados alterados em outra aba — recarregue.</span>}
         </span>
-        <button onClick={() => window.print()} className="whitespace-nowrap rounded-md bg-blue-600 px-4 py-2 text-sm text-white shadow">
+        <button onClick={() => void imprimir()} className="whitespace-nowrap rounded-md bg-blue-600 px-4 py-2 text-sm text-white shadow">
           Imprimir / Salvar PDF
         </button>
       </div>
@@ -104,6 +116,23 @@ function ConteudoRelatorio({ cliente, fluxo }: { cliente: Cliente; fluxo: Fluxo 
           </fieldset>
         )}
       </div>
+      {pendencias.length > 0 && (
+        <section data-testid="pendencias-entrega" aria-label="Antes de entregar ao cliente" className="mx-auto mb-4 max-w-4xl rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 print:hidden">
+          <h2 className="font-semibold">Antes de entregar ao cliente</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {pendencias.map((p) => (
+              <li key={p.id}>
+                {p.texto}
+                {p.id === "rascunho" && (
+                  <button type="button" className="ml-2 underline" onClick={() => atualizarFluxo(cliente.id, fluxo.id, (f) => ({ ...f, nome: nomeSemRascunho(f.nome) }))}>
+                    Tirar do nome
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <EditorMarca />
       {semCustos ? (
         <RelatorioHoras cliente={semCustos.cliente} fluxo={semCustos.fluxo} marca={marca} />

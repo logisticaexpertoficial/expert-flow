@@ -68,7 +68,12 @@ export function rascunhoParaCenario(r: RascunhoLido, cadastro: Cadastro, opcoes:
   const nodes: EtapaNode[] = [];
   const edges: Aresta[] = [];
   const numeroParaId = new Map<number, string>();
-  const voltas: { de: string; para: number }[] = [];
+  // "Pontas soltas": nós cuja saída ainda precisa de destino (com rótulo/handle, no caso das decisões).
+  type Ponta = { id: string; rotulo: string; handle: string | null };
+  const voltas: { de: Ponta; para: number }[] = [];
+  const numeros = new Set(r.itens.map((i) => i.numero));
+  /** O texto manda voltar a um passo que existe na linha principal. */
+  const voltaValida = (p: PassoLido): boolean => p.voltaPara !== null && numeros.has(p.voltaPara);
 
   const posicao = (tipo: TipoNo, col: number, yCentro: number) => {
     const info = INFO_ELEMENTO[tipo];
@@ -93,7 +98,7 @@ export function rascunhoParaCenario(r: RascunhoLido, cadastro: Cadastro, opcoes:
       sistemaIds: p.sistemaIds,
       modo: p.modo,
     });
-    if (p.voltaPara) voltas.push({ de: id, para: p.voltaPara });
+    if (voltaValida(p)) voltas.push({ de: { id, rotulo: "", handle: null }, para: p.voltaPara! });
     return id;
   };
   const ligar = (source: string, target: string, rotulo = "", sourceHandle: string | null = null, retorno = false) =>
@@ -101,13 +106,17 @@ export function rascunhoParaCenario(r: RascunhoLido, cadastro: Cadastro, opcoes:
 
   let col = 0;
   const ini = criar("inicio", r.inicio ?? "Início", col, Y_PRINCIPAL);
-  // "Pontas soltas": nós cuja saída liga no próximo item (com rótulo/handle, no caso das decisões).
-  let pontas: { id: string; rotulo: string; handle: string | null }[] = [{ id: ini, rotulo: "", handle: null }];
+  let pontas: Ponta[] = [{ id: ini, rotulo: "", handle: null }];
   const ligarPontas = (alvo: string) => {
     for (const p of pontas) ligar(p.id, alvo, p.rotulo, p.handle);
   };
 
   for (const it of r.itens) {
+    if (it.tipo === "passo" && it.passo.soVolta && voltaValida(it.passo)) {
+      // Retorno solto na linha principal: liga de volta e o processo também segue para o próximo item.
+      for (const p of pontas) voltas.push({ de: p, para: it.passo.voltaPara! });
+      continue;
+    }
     col += 1;
     if (it.tipo === "passo") {
       const id = atividade(it.passo, col, Y_PRINCIPAL);
@@ -121,13 +130,18 @@ export function rascunhoParaCenario(r: RascunhoLido, cadastro: Cadastro, opcoes:
     ligarPontas(d);
     const novas: typeof pontas = [];
     // SIM: abaixo (saída "baixo"); NÃO: segue na linha principal — como nos modelos.
-    type Ponta = { id: string; rotulo: string; handle: string | null };
     const salto = Y_RAMO - Y_PRINCIPAL;
     const ramoDe = (origem: string, passos: PassoLido[], c0: number, y: number, rotulo: string, handle: string | null): { pontas: Ponta[]; largura: number } => {
       if (!passos.length) return { pontas: [{ id: origem, rotulo, handle }], largura: 0 };
       let pts: Ponta[] = [{ id: origem, rotulo, handle }];
       let c = c0;
       for (const p of passos) {
+        if (p.soVolta && voltaValida(p)) {
+          // "Se der errado, volta ao passo 2": a própria saída retorna e o ramo termina aqui.
+          for (const pt of pts) voltas.push({ de: pt, para: p.voltaPara! });
+          pts = [];
+          break;
+        }
         const id = p.sub ? criar("decisao", p.sub.pergunta, c, y) : atividade(p, c, y);
         for (const pt of pts) ligar(pt.id, id, pt.rotulo, pt.handle);
         c += 1;
@@ -137,6 +151,10 @@ export function rascunhoParaCenario(r: RascunhoLido, cadastro: Cadastro, opcoes:
           const nao = ramoDe(id, p.sub.nao, c, y, "Não", null);
           pts = [...sim.pontas, ...nao.pontas];
           c += Math.max(sim.largura, nao.largura);
+        } else if (voltaValida(p)) {
+          // "Corrige e volta ao passo 2": a atividade só retorna; não segue também para a frente.
+          pts = [];
+          break;
         } else pts = [{ id, rotulo: "", handle: null }];
       }
       return { pontas: pts, largura: c - c0 };
@@ -147,14 +165,15 @@ export function rascunhoParaCenario(r: RascunhoLido, cadastro: Cadastro, opcoes:
     const larguraSim = simR.largura;
     const larguraNao = naoR.largura;
     col += Math.max(larguraSim, larguraNao);
-    pontas = novas;
+    // Os dois ramos voltam: sem saída para a frente, o próximo item ficaria solto. Liga a decisão a ele.
+    pontas = novas.length ? novas : [{ id: d, rotulo: "", handle: null }];
   }
   col += 1;
   const fimId = criar("fim", r.fim ?? "Fim", col, Y_PRINCIPAL);
   ligarPontas(fimId);
   for (const v of voltas) {
     const alvo = numeroParaId.get(v.para);
-    if (alvo && alvo !== v.de) ligar(v.de, alvo, "", null, true);
+    if (alvo && alvo !== v.de.id) ligar(v.de.id, alvo, v.de.rotulo, v.de.handle, true);
   }
   // Ligações repetidas (ex.: decisão sem ações ligando 2× ao mesmo destino) viram uma só por rótulo.
   const vistos = new Set<string>();

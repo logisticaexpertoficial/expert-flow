@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_NOME } from "@/lib/limitesEntrada";
 import { useLayoutEffect, useRef } from "react";
 import { useBlueprint } from "@/lib/store";
 
@@ -30,7 +31,7 @@ export function NomeInline({ id, nome, fechar, rotulo }: { id: string; nome: str
       ref={campo}
       aria-label={rotulo}
       defaultValue={nome}
-      maxLength={10_000}
+      maxLength={MAX_NOME}
       className="nodrag nopan w-full min-w-0 rounded-md border border-blue-500 bg-white px-1 [font-size:inherit] text-gray-900 outline-blue-500"
       onClick={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}

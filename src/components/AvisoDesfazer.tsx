@@ -40,7 +40,7 @@ export default function AvisoDesfazer() {
       data-testid="aviso-desfazer"
       className="fixed bottom-14 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-gray-900/95 py-1.5 pl-4 pr-1.5 text-xs text-white shadow-lg"
     >
-      <span>{aviso.texto}</span>
+      <span className="max-w-[60vw] truncate" title={aviso.texto}>{aviso.texto}</span>
       <button
         onClick={() => {
           definir(null);

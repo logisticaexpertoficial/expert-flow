@@ -9,7 +9,7 @@ export default function PainelProblemas({ problemas, irPara }: { problemas: Prob
   const graves = problemas.filter((p) => p.gravidade === "erro").length;
   return (
     <details data-testid="checar-fluxo" className="nowheel relative text-xs text-gray-600">
-      <summary className={`cursor-pointer select-none rounded-full px-2.5 py-0.5 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 ${graves > 0 ? "bg-amber-100 text-amber-900" : "bg-gray-100 text-gray-800"}`}>
+      <summary className={`flex cursor-pointer items-center select-none rounded-full px-2.5 py-0.5 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 ${graves > 0 ? "bg-amber-100 text-amber-900" : "bg-gray-100 text-gray-800"}`}>
         {/* Auditoria N18: pendência comum de fluxo novo (tempo, cargo) é um convite a revisar, não um alarme; só erro grave usa o aviso. */}
         {graves > 0 ? "⚠ " : ""}
         {graves > 0 ? plural(problemas.length, "problema no fluxo", "problemas no fluxo") : plural(problemas.length, "ponto a revisar", "pontos a revisar")}

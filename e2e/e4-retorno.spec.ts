@@ -22,7 +22,7 @@ test("informar o investimento mostra o retorno em meses, não muda os totais e p
   await page.reload();
   await expect(page.locator(".react-flow, [data-testid=investimento-valor]").first()).toBeVisible();
   if (!(await page.getByTestId("investimento-valor").isVisible().catch(() => false))) await page.getByRole("button", { name: "Atual × Proposto" }).click();
-  await expect(page.getByTestId("investimento-valor")).toHaveValue("50000");
+  await expect(page.getByTestId("investimento-valor")).toHaveValue("50.000");
   await expect(page.getByTestId("retorno-meses")).toHaveText("5,6 meses");
   // apagar o campo remove o bloco
   await page.getByTestId("investimento-valor").fill("");

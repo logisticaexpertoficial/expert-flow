@@ -1,3 +1,4 @@
+import { lerNumero } from "./formato.ts";
 import type { Cliente, ModoExecucao } from "./tipos.ts";
 
 // F3 — Rascunho de fluxo a partir de texto. 100% local e determinístico (sem rede, sem chave de API):
@@ -7,7 +8,7 @@ import type { Cliente, ModoExecucao } from "./tipos.ts";
 // "Se …, …" / "Senão …" viram Decisão com saídas SIM/NÃO, "Pergunta?" seguida de "Sim: …"/"Não: …" também.
 // Em cada passo reconhece tempo ("15 min", "2 h"), frequência ("200x/mês", "10 por dia", "5/semana"),
 // cargo e sistemas do cadastro do cliente (pelo nome) e o modo (automático/sistema/manual).
-// Retrabalho: "volta(r) ao passo 3" liga de volta como retorno.
+// Retrabalho: "volta(r) ao passo 3" vira só uma ligação de retorno (o ramo termina ali, sem criar caixa).
 
 export const PREFIXO_RASCUNHO = "[RASCUNHO]";
 /** Dias úteis por mês e semanas por mês usados para converter "por dia"/"por semana". */
@@ -35,6 +36,8 @@ export type PassoLido = {
   modo: ModoExecucao;
   /** Número do passo (1-based) para onde volta, se o texto pedir retrabalho. */
   voltaPara: number | null;
+  /** O texto só pede retrabalho ("volta ao passo 2"), sem outra ação: vira ligação de retorno, não atividade. */
+  soVolta?: boolean;
   /** Decisão aninhada dentro de um ramo (o `texto` é a pergunta). Só 1 nível dentro da decisão principal. */
   sub?: { pergunta: string; sim: PassoLido[]; nao: PassoLido[] };
   /** Frequência veio do passo anterior (não estava no texto). */
@@ -46,6 +49,7 @@ export type PassoLido = {
 export type ItemRascunho =
   | { tipo: "passo"; passo: PassoLido; numero: number }
   | { tipo: "decisao"; pergunta: string; sim: PassoLido[]; nao: PassoLido[]; numero: number };
+// `numero`: o que a pessoa escreveu na lista ("5. Carregar"); sem numeração no texto, a ordem do item.
 
 export type RascunhoLido = {
   titulo: string | null;
@@ -55,9 +59,9 @@ export type RascunhoLido = {
   avisos: string[];
 };
 
-/** Todos os passos (inclusive os de decisões aninhadas) de uma lista de ramo. */
+/** Todas as atividades (inclusive as de decisões aninhadas) de uma lista de ramo. "Só volta" não é atividade. */
 export function passosDoRamo(lista: PassoLido[]): PassoLido[] {
-  return lista.flatMap((p) => (p.sub ? [...passosDoRamo(p.sub.sim), ...passosDoRamo(p.sub.nao)] : [p]));
+  return lista.flatMap((p) => (p.sub ? [...passosDoRamo(p.sub.sim), ...passosDoRamo(p.sub.nao)] : p.soVolta ? [] : [p]));
 }
 export function passosNosRamos(itens: ItemRascunho[]): PassoLido[] {
   const todos: PassoLido[] = [];
@@ -66,7 +70,11 @@ export function passosNosRamos(itens: ItemRascunho[]): PassoLido[] {
   return todos;
 }
 export function passosDe(itens: ItemRascunho[]): PassoLido[] {
-  return itens.flatMap((i) => (i.tipo === "passo" ? [i.passo] : [...passosDoRamo(i.sim), ...passosDoRamo(i.nao)]));
+  return itens.flatMap((i) => (i.tipo === "passo" ? (i.passo.soVolta ? [] : [i.passo]) : [...passosDoRamo(i.sim), ...passosDoRamo(i.nao)]));
+}
+/** Todos os pedidos de retrabalho do texto, com ou sem ação própria. */
+function voltasDe(itens: ItemRascunho[]): PassoLido[] {
+  return [...itens.flatMap((i) => (i.tipo === "passo" ? [i.passo] : [])), ...passosNosRamos(itens)].filter((p) => p.voltaPara !== null);
 }
 
 export type Cadastro = Pick<Cliente, "cargos" | "sistemas">;
@@ -82,7 +90,13 @@ function capitalizar(s: string): string {
 
 const MARCADOR = /^\s*(?:[-*•–—·>]+|\(?\d{1,3}[.)\-–:]|\(?[a-zA-Z][.)](?=\s)|passo\s+\d+\s*[:.\-–]|etapa\s+\d+\s*[:.\-–])\s*/i;
 
-type Linha = { texto: string; recuo: number; marcada: boolean; titulo?: boolean };
+type Linha = { texto: string; recuo: number; marcada: boolean; titulo?: boolean; numero?: number };
+
+/** Número escrito no marcador ("3. ", "(4) ", "passo 5:"); marcadores sem número → undefined. */
+function numeroDoMarcador(linha: string): number | undefined {
+  const m = linha.match(/^\s*(?:\(?(\d{1,3})[.)\-–:]|(?:passo|etapa)\s+(\d+)\s*[:.\-–])/i);
+  return m ? Number(m[1] ?? m[2]) : undefined;
+}
 
 // Abreviações que não encerram frase ("aprox. 10 min", "ex. nota").
 const ABREVIACOES = new Set(["aprox", "ex", "obs", "sr", "sra", "dr", "dra", "etc", "nº", "n", "p", "vs", "pág", "pag", "qtd", "qtde"]);
@@ -119,7 +133,7 @@ function linhasDoTexto(texto: string): Linha[] {
     return brutas.map((l) => {
       const recuo = (l.match(/^\s*/)?.[0] ?? "").replace(/\t/g, "  ").length;
       const marcada = MARCADOR.test(l);
-      return { texto: l.replace(MARCADOR, "").trim(), recuo, marcada };
+      return { texto: l.replace(MARCADOR, "").trim(), recuo, marcada, numero: numeroDoMarcador(l) };
     });
   }
   // Texto livre (parágrafos, mensagem de WhatsApp): junta linhas quebradas no meio da frase e separa em frases.
@@ -186,9 +200,9 @@ const RE_FREQ = new RegExp(
 );
 const RE_FREQ_PALAVRA = /\b(diariamente|todo dia|todos os dias|semanalmente|toda semana|mensalmente|todo m[eê]s)\b/i;
 
+/** NUM só captura números bem formados, então o leitor único sempre os reconhece. */
 function numero(s: string): number {
-  if (/^\d{1,3}(?:\.\d{3})+$/.test(s)) return Number(s.replace(/\./g, ""));
-  return Number(s.replace(",", "."));
+  return lerNumero(s) ?? 0;
 }
 
 function lerFrequencia(t: string): { valor: number; trecho: string } | null {
@@ -305,6 +319,7 @@ export function lerPasso(texto: string, cadastro: Cadastro): PassoLido {
   t = t.replace(/\(\s*(?:(?:por|ao|a cada|no|na|de|em)\s*)?(?:dia|semana|m[eê]s)?\s*\)/gi, " ").replace(/\(\s*[,;/·\s]*\)/g, " ").replace(/\s+[,;]\s*(?=[,;)]|$)/g, " ").replace(/\s{2,}/g, " ");
   t = limparFala(t.replace(/[.!;,\s]+$/, ""));
   const contexto = !!(tempo || freq) && soContexto(t);
+  const soVolta = !!voltaM && !capitalizar(t);
   const modo: ModoExecucao = RE_AUTOMATICO.test(texto)
     ? "automatica"
     : RE_MANUAL.test(texto)
@@ -323,6 +338,7 @@ export function lerPasso(texto: string, cadastro: Cadastro): PassoLido {
     sistemaIds,
     modo,
     voltaPara: voltaM ? Number(voltaM[1]) : null,
+    ...(soVolta ? { soVolta: true } : {}),
     ...(contexto ? { contexto: true } : {}),
   };
 }
@@ -541,7 +557,7 @@ export function lerRascunho(texto: string, cadastro: Cadastro): RascunhoLido {
       // "Se X, faz A senão faz B" na mesma linha.
       const [simTxt, naoTxt] = m[2].split(/\s*[,;]?\s+(?:sen[aã]o|caso contr[aá]rio|do contr[aá]rio)\s*,?\s*/i);
       const naoLimpo = naoTxt?.replace(RE_RESTO_CONDICAO, "").trim();
-      decisaoAberta = { tipo: "decisao", pergunta: pergunta(m[1]), sim: [lerPasso(simTxt, cadastro)], nao: naoLimpo ? [lerPasso(naoLimpo, cadastro)] : [], numero };
+      decisaoAberta = { tipo: "decisao", pergunta: pergunta(m[1]), sim: [lerPasso(simTxt, cadastro)], nao: naoLimpo ? [lerPasso(naoLimpo, cadastro)] : [], numero: l.numero ?? numero };
       ramo = naoLimpo ? "nao" : "sim";
       subAberta = null;
       recuoDecisao = l.recuo;
@@ -551,7 +567,7 @@ export function lerRascunho(texto: string, cadastro: Cadastro): RascunhoLido {
     if (/\?\s*$/.test(t) || (m = t.match(RE_SE_SO))) {
       numero += 1;
       const q = m ? m[1] : t;
-      decisaoAberta = { tipo: "decisao", pergunta: pergunta(limparFala(q)), sim: [], nao: [], numero };
+      decisaoAberta = { tipo: "decisao", pergunta: pergunta(limparFala(q)), sim: [], nao: [], numero: l.numero ?? numero };
       ramo = "sim";
       subAberta = null;
       recuoDecisao = l.recuo;
@@ -570,7 +586,7 @@ export function lerRascunho(texto: string, cadastro: Cadastro): RascunhoLido {
     ramo = null;
     recuoDecisao = -1;
     numero += 1;
-    itens.push({ tipo: "passo", passo, numero });
+    itens.push({ tipo: "passo", passo, numero: l.numero ?? numero });
   }
   for (const it of itens) {
     if (it.tipo === "passo") delete it.passo.contexto;
@@ -598,6 +614,9 @@ export function lerRascunho(texto: string, cadastro: Cadastro): RascunhoLido {
   for (const it of itens)
     if (it.tipo === "decisao" && it.sim.length === 0 && it.nao.length === 0)
       avisos.push(`A decisão "${it.pergunta}" não tem ações nos ramos SIM/NÃO; ligamos as duas saídas ao próximo passo.`);
+  const numeros = new Set(itens.map((i) => i.numero));
+  for (const alvo of new Set(voltasDe(itens).map((p) => p.voltaPara!)))
+    if (!numeros.has(alvo)) avisos.push(`O texto pede para voltar ao passo ${alvo}, mas ele não existe na linha principal: ligue o retrabalho no desenho depois de gerar.`);
   const passos = passosDe(itens);
   const parecidos = new Map<string, string>();
   for (const p of passos) if (p.cargoNovo && p.parecidoCom) parecidos.set(p.cargoNovo, p.parecidoCom);

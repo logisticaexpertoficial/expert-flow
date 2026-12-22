@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_NOME } from "@/lib/limitesEntrada";
 import { criarFluxoDoSubprocesso } from "@/lib/criarSubprocesso";
 import { loteDemaisDaFase } from "@/lib/tabela";
 import { useDialogo } from "./Dialogo";
@@ -8,7 +9,7 @@ import { erroReferencia } from "@/lib/subprocessos";
 import { useFluxoAtual } from "@/lib/store";
 import { usePreferencias } from "@/lib/preferencias";
 import { atribuirRaias } from "@/lib/raias";
-import { tamanhoNo } from "@/lib/elementos";
+import { tamanhoNo, tipoDoNo } from "@/lib/elementos";
 import { fasesOrdenadas, posicaoLivre, tamanhoNovo, TOPO_FASE, FOLGA_CARD } from "@/lib/posicaoNova";
 import { useEffect, useRef, useState } from "react";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
@@ -16,9 +17,10 @@ import { custoEtapa, situacaoCusto } from "@/lib/custos";
 import { formatarBRL, formatarDuracao, formatarHoras, plural } from "@/lib/formato";
 import { resumirRaia } from "@/lib/resumoRaia";
 import { useBlueprint } from "@/lib/store";
-import type { Cenario, Cliente, EtapaData, EtapaNode, ModoExecucao } from "@/lib/tipos";
+import type { Cenario, Cliente, EtapaData, EtapaNode, ModoExecucao, TipoNo } from "@/lib/tipos";
 import { INFO_MODO, ORDEM_MODOS } from "@/lib/modos";
 import { ehTipoAtividade, INFO_TIPO_ATIVIDADE, ORDEM_TIPOS_ATIVIDADE, tipoAtividadeEfetivo } from "@/lib/tipoAtividade";
+import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 import IconeTipoAtividade from "./IconeTipoAtividade";
 import ComposicaoCaixa from "./ComposicaoCaixa";
@@ -28,6 +30,16 @@ import { composicaoAtividade } from "@/lib/composicao";
 import { REGRA_CUSTO_CARD, ROTULO_CUSTO_CARD } from "@/lib/coloracao";
 import { formulaPremissa, outrosFluxosPorSistema } from "@/lib/bloco5-painel";
 import { REGRA_PESSOAS } from "./textos";
+
+/** Como cada elemento é chamado na confirmação e no aviso de exclusão. */
+const NOME_EXCLUSAO: Record<TipoNo, { artigo: "a" | "o"; nome: string }> = {
+  etapa: { artigo: "a", nome: "atividade" },
+  subprocesso: { artigo: "o", nome: "subprocesso" },
+  decisao: { artigo: "a", nome: "decisão" },
+  inicio: { artigo: "o", nome: "início" },
+  fim: { artigo: "o", nome: "fim" },
+  raia: { artigo: "a", nome: "fase" },
+};
 
 export default function PainelEtapa({
   etapa,
@@ -88,7 +100,8 @@ export default function PainelEtapa({
     );
 
   const excluir = async () => {
-    if (!(await confirmar(`Excluir a atividade "${d.label}"?`))) return;
+    const { nome, artigo } = NOME_EXCLUSAO[tipoDoNo(etapa)];
+    if (!(await confirmar(`Excluir ${artigo} ${nome} "${d.label}"?`))) return;
     atualizarCenario((c) =>
       atribuirRaias({
         nodes: c.nodes.filter((n) => n.id !== etapa.id),
@@ -98,7 +111,7 @@ export default function PainelEtapa({
       }),
     );
     selecionar({ etapaSelecionadaId: null });
-    if (!etapa.type || etapa.type === "etapa") avisarExclusao(`Atividade "${d.label}" excluída.`);
+    avisarExclusao(`${nome[0].toUpperCase()}${nome.slice(1)} "${d.label}" ${artigo === "a" ? "excluída" : "excluído"}.`);
   };
 
   // Painel dos elementos sem custo próprio (raia, subprocesso, início, fim, decisão): layout enxuto —
@@ -125,7 +138,7 @@ export default function PainelEtapa({
               </>
             ) : etapa.type === "subprocesso" ? "Subprocesso" : "Elemento"}
           </span>
-          <input maxLength={10_000}
+          <input maxLength={MAX_NOME}
             aria-label="Nome do elemento"
             className="-mx-1 w-full rounded-md px-1 py-0.5 text-base font-semibold break-words [hyphens:none] text-gray-900 hover:bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={d.label}
@@ -281,7 +294,7 @@ export default function PainelEtapa({
           </button>
           <MenuAtividade className="ml-1" excluir={excluir} />
         </div>
-        <input maxLength={10_000}
+        <input maxLength={MAX_NOME}
           type="text"
           aria-label="Nome do elemento"
           value={d.label}
@@ -339,11 +352,11 @@ export default function PainelEtapa({
                 <span className="mb-1 block text-xs text-gray-700">
                   {d.modo === "automatica" ? "Tempo de pessoa (min)" : "Tempo (min)"}
                 </span>
-                <CampoNumero permiteVazio valor={d.modo === "automatica" ? d.tempoMinutos : d.tempoMinutos || null} onChange={(n) => alterar({ tempoMinutos: n ?? 0 })} />
+                <CampoNumero maximo={MAXIMO.tempoMinutos} permiteVazio valor={d.modo === "automatica" ? d.tempoMinutos : d.tempoMinutos || null} onChange={(n) => alterar({ tempoMinutos: n ?? 0 })} />
               </label>
               <label className="block">
                 <span className="mb-1 flex items-center gap-1 text-xs text-gray-700">Vezes / mês <Dica assunto="a premissa de custo" texto={formulaPremissa(custo)} testid="formula-premissa" lado="direita" /></span>
-                <CampoNumero ariaLabel="Vezes / mês" permiteVazio valor={d.frequenciaMensal || null} onChange={(n) => alterar({ frequenciaMensal: n ?? 0 })} />
+                <CampoNumero maximo={MAXIMO.vezesPorMes} ariaLabel="Vezes / mês" permiteVazio valor={d.frequenciaMensal || null} onChange={(n) => alterar({ frequenciaMensal: n ?? 0 })} />
               </label>
             </div>
             {loteFase.ids.length > 0 && Object.keys(loteFase.patch).length > 0 && (

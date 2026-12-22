@@ -43,13 +43,27 @@ export function formatarData(data: Date | string): string {
   return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-/** Converte texto digitado ("1.234,5", "85,50", "60") em número; vazio/inválido → null. */
+// Milhar pt-BR: grupos de 3 dígitos separados por ponto ("1.000", "12.345,6"). "0.125" não é milhar.
+const MILHAR_PT_BR = /^-?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d*)?$/;
+// Decimal simples com vírgula ou ponto ("85,50", "2.5", ",5", "60").
+const DECIMAL = /^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/;
+
+/**
+ * Leitor único de números digitados. Segue o padrão brasileiro: ponto com 3 dígitos é milhar
+ * ("1.000" = mil), vírgula é decimal. "2.5" continua valendo 2,5. Vazio ou inválido → null.
+ */
 export function lerNumero(texto: string): number | null {
-  const limpo = texto.trim().replace(/\s/g, "");
-  if (!limpo) return null;
-  const normalizado = limpo.includes(",") ? limpo.replace(/\./g, "").replace(",", ".") : limpo;
-  const n = Number(normalizado);
-  return Number.isFinite(n) ? n : null;
+  const limpo = texto.replace(/\s/g, "").replace(/^R\$/i, "");
+  if (MILHAR_PT_BR.test(limpo)) return Number(limpo.replace(/\./g, "").replace(",", "."));
+  if (DECIMAL.test(limpo)) return Number(limpo.replace(",", "."));
+  return null;
+}
+
+const editavel = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 10 });
+
+/** Número como aparece dentro de um campo editável: milhar com ponto, sem perder casas decimais. */
+export function formatarParaCampo(valor: number | null): string {
+  return valor === null || !Number.isFinite(valor) ? "" : editavel.format(valor);
 }
 
 /** Contagem em PT-BR; zero usa o plural. */

@@ -7,6 +7,7 @@ import AnaliseFluxo from "@/components/AnaliseFluxo";
 import Comparativo from "@/components/Comparativo";
 import DesenhoExportavel from "@/components/DesenhoExportavel";
 import DesenhoFluxo from "@/components/DesenhoFluxo";
+import DetalheDesenho from "@/components/DetalheDesenho";
 import GraficoCapa from "@/components/GraficoCapa";
 import LogoSistema from "@/components/LogoSistema";
 import IdentidadeConsultor from "@/components/MarcaConsultor";
@@ -81,6 +82,8 @@ export default function RelatorioConsultoria({
   const avisosSub = [...new Set([...r.atual.avisosSubprocessos, ...(comp?.proposto.avisosSubprocessos ?? [])])];
   let n = 0;
   const num = () => ++n;
+  /** Tudo pendente: "R$ 0,00" na capa seria lido como custo real. */
+  const semDadosDeCusto = r.pendencias.length > 0 && r.manchete.valorAnual < 0.005;
   const visiveis = secoesVisiveis(secoes ?? TODAS_SECOES, { temProposto: !!fluxo.proposto, temPendencias: r.pendencias.length > 0 });
   const ver = (id: SecaoRelatorio) => visiveis.has(id);
 
@@ -103,13 +106,17 @@ export default function RelatorioConsultoria({
             Cliente: <strong className="font-semibold text-slate-800">{cliente.nome}</strong>
           </div>
           <div data-testid="capa-manchete" className={`mt-12 border-l-4 pl-6 print:mt-6 ${r.manchete.positivo ? "border-emerald-600" : "border-rose-600"}`}>
-            <div className="text-sm uppercase tracking-wider text-slate-500">{r.manchete.rotulo}</div>
+            <div className="text-sm uppercase tracking-wider text-slate-500">{r.manchete.rotulo}{r.pendencias.length > 0 && " (parcial)"}</div>
             <div className={`mt-1 overflow-x-auto whitespace-nowrap text-5xl font-semibold tabular-nums tracking-tight max-sm:text-3xl ${r.manchete.positivo ? "text-slate-900" : "text-rose-700"}`}>
-              {formatarBRL(r.manchete.valorAnual)}
-              <span className="ml-2 text-2xl font-normal text-slate-500 max-sm:text-lg">/ano</span>
+              {semDadosDeCusto ? "Sem dados de custo" : (
+                <>
+                  {formatarBRL(r.manchete.valorAnual)}
+                  <span className="ml-2 text-2xl font-normal text-slate-500 max-sm:text-lg">/ano</span>
+                </>
+              )}
             </div>
             <div className="mt-2 text-base text-slate-600 tabular-nums">
-              {formatarBRL(r.manchete.valorMensal, "mês")}
+              {!semDadosDeCusto && formatarBRL(r.manchete.valorMensal, "mês")}
               {r.horasLiberadasMes !== null && r.horasLiberadasMes > 0 && (
                 <>
                   {" "}· {formatarHoras(r.horasLiberadasMes)}/mês liberadas (≈ {plural(Math.round(r.ftes! * 10) / 10, "pessoa", "pessoas")} em tempo integral)
@@ -314,6 +321,7 @@ export default function RelatorioConsultoria({
         {ver("fluxoAtual") && (
         <Secao n={num()} titulo={fluxo.proposto ? "Fluxo atual" : "Fluxo"} quebraAntes paisagem>
           <DesenhoExportavel nome={fluxo.nome} cenario="atual"><DesenhoFluxo cenario={fluxo.atual} cliente={cliente} /></DesenhoExportavel>
+          <DetalheDesenho cenario={fluxo.atual} cliente={cliente} />
         </Secao>
         )}
         {ver("custosAtual") && (
@@ -331,6 +339,7 @@ export default function RelatorioConsultoria({
             {ver("fluxoProposto") && (
         <Secao n={num()} titulo="Fluxo proposto" quebraAntes paisagem>
               <DesenhoExportavel nome={fluxo.nome} cenario="proposto"><DesenhoFluxo cenario={fluxo.proposto} cliente={cliente} /></DesenhoExportavel>
+          <DetalheDesenho cenario={fluxo.proposto} cliente={cliente} />
             </Secao>
         )}
             {ver("custosProposto") && (

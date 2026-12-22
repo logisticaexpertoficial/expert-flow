@@ -6,6 +6,7 @@ import { erroReferencia } from "@/lib/subprocessos";
 import { passagensEntreCargos, passagensPorAresta } from "@/lib/handoffs";
 
 import { arestaVisual, COR_ARESTA_DESTAQUE } from "./ArestaVisual";
+import AvisoNovasNoAtual from "./AvisoNovasNoAtual";
 import EstadoVazio from "./EstadoVazio";
 
 import { memo, type ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -26,6 +27,7 @@ import { useBlueprint, useClienteAtual, useFluxoAtual } from "@/lib/store";
 import { criarElemento, INFO_ELEMENTO, tamanhoNo, tipoDoNo, validarLigacao } from "@/lib/elementos";
 import { cliqueParaConectar } from "@/lib/conectar";
 import { checarFluxo } from "@/lib/checarFluxo";
+import { novasSoNoAtual } from "@/lib/novasNoAtual";
 import { useAtalhosEdicao } from "./useAtalhosEdicao";
 import BarraStatus from "./BarraStatus";
 import PaletaComandos from "./PaletaComandos";
@@ -232,7 +234,14 @@ function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
       cenario, outro,
       dados: dadosConsolidado(cenario, cliente, outro, rollupRaias, passagens),
       handoffs: passagensPorAresta(cenario, cliente.cargos, passagens),
-      problemas: checarFluxo(cenario, cliente),
+      problemas: [
+        ...checarFluxo(cenario, cliente),
+        ...(proposto ? [] : novasSoNoAtual(fluxo).map((n) => ({
+          gravidade: "atencao" as const,
+          texto: `"${n.data.label}" foi criada depois do Proposto e só existe no Atual: decida em Atual × Proposto.`,
+          elementoId: n.id,
+        }))),
+      ],
       cards: { clienteCalculos: cliente, custos: custosDoCenario(cenario), classes, rollupRaias, deltaRaias, deltaEtapas },
     };
   }, [clienteCalculos, fluxoId, aberto, custosDoCenario]);
@@ -390,6 +399,7 @@ function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
   if (visao === "comparativo")
     return (
       <div className="h-full overflow-auto p-6 max-sm:p-3">
+        <AvisoNovasNoAtual cliente={cliente} fluxo={fluxo} />
         <InvestimentoUnico cliente={cliente} fluxo={fluxo} />
         <Comparativo fluxo={fluxo} cliente={cliente} />
         {paleta}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useBlueprint } from "@/lib/store";
+import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 import type { PatchAtividades } from "@/lib/tabela";
 import { custoEtapa, resumoCenario } from "@/lib/custos";
@@ -24,10 +25,10 @@ import type { Cliente, Fluxo, ModoExecucao, NomeCenario } from "@/lib/tipos";
 import { INFO_TIPO_ATIVIDADE } from "@/lib/tipoAtividade";
 import IconeModo from "./IconeModo";
 
-const COLUNAS: { id: ColunaTabela; rotulo: string; num?: boolean }[] = [
+const COLUNAS: { id: ColunaTabela; rotulo: string; num?: boolean; ajuda?: string }[] = [
   { id: "nome", rotulo: "Atividade" },
-  { id: "tipo", rotulo: "Tipo" },
-  { id: "modo", rotulo: "Modo" },
+  { id: "tipo", rotulo: "Tipo", ajuda: "O que a atividade é (envio, decisão, sistema…). Só classifica: não muda o custo." },
+  { id: "modo", rotulo: "Modo", ajuda: "Como a atividade é executada (manual, híbrida, automática…). Entra na análise de automação." },
   { id: "cargo", rotulo: "Responsável" },
   { id: "sistema", rotulo: "Sistema" },
   { id: "horas", rotulo: "h/mês", num: true },
@@ -145,8 +146,8 @@ export default function TabelaFluxo({
           <option value={SEM_CARGO}>Sem responsável</option>
           {cliente.cargos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
         </select>
-        <div className="w-36"><CampoNumero permiteVazio valor={typeof patch.tempoMinutos === "number" ? patch.tempoMinutos : null} ariaLabel="Tempo em lote (min por execução)" placeholder="Tempo (min)" onChange={(n) => setPatch({ ...patch, tempoMinutos: n })} /></div>
-        <div className="w-36"><CampoNumero permiteVazio valor={typeof patch.frequenciaMensal === "number" ? patch.frequenciaMensal : null} ariaLabel="Vezes/mês em lote" placeholder="Vezes/mês" onChange={(n) => setPatch({ ...patch, frequenciaMensal: n })} /></div>
+        <div className="w-36"><CampoNumero maximo={MAXIMO.tempoMinutos} permiteVazio valor={typeof patch.tempoMinutos === "number" ? patch.tempoMinutos : null} ariaLabel="Tempo em lote (min por execução)" placeholder="Tempo (min)" onChange={(n) => setPatch({ ...patch, tempoMinutos: n })} /></div>
+        <div className="w-36"><CampoNumero maximo={MAXIMO.vezesPorMes} permiteVazio valor={typeof patch.frequenciaMensal === "number" ? patch.frequenciaMensal : null} ariaLabel="Vezes/mês em lote" placeholder="Vezes/mês" onChange={(n) => setPatch({ ...patch, frequenciaMensal: n })} /></div>
         <button className="rounded-md border bg-white px-3 py-1 text-blue-700 disabled:opacity-40" disabled={!idsSelecionados.length} onClick={() => aplicarLote(idsSelecionados, patch)}>Aplicar</button>
         <span className="text-xs text-gray-600">Campo vazio mantém o valor atual.</span>
       </div>
@@ -163,7 +164,7 @@ export default function TabelaFluxo({
                 >
                   <button
                     onClick={() => ordenar(c.id)}
-                    title={`Ordenar por ${c.rotulo}`}
+                    title={`${c.ajuda ? `${c.ajuda} ` : ""}Ordenar por ${c.rotulo}`}
                     className={`inline-flex items-center gap-1 hover:text-gray-900 ${ordem.coluna === c.id ? "text-gray-900" : ""}`}
                   >
                     {c.rotulo}
@@ -230,8 +231,8 @@ export default function TabelaFluxo({
                       </span>
                     )}
                   </td>
-                  <td className="w-36 px-3 py-1.5" onClick={(e) => e.stopPropagation()}><CampoNumero ariaLabel={`Tempo de ${l.nome} (min por execução)`} permiteVazio valor={no.data.modo === "automatica" ? no.data.tempoMinutos : no.data.tempoMinutos || null} onChange={(n) => aplicarLote([l.id], { tempoMinutos: n ?? 0 })} /></td>
-                  <td className="w-32 px-3 py-1.5" onClick={(e) => e.stopPropagation()}><CampoNumero ariaLabel={`Vezes/mês de ${l.nome}`} permiteVazio valor={no.data.frequenciaMensal || null} onChange={(n) => aplicarLote([l.id], { frequenciaMensal: n ?? 0 })} /></td>
+                  <td className="w-36 px-3 py-1.5" onClick={(e) => e.stopPropagation()}><CampoNumero maximo={MAXIMO.tempoMinutos} ariaLabel={`Tempo de ${l.nome} (min por execução)`} permiteVazio valor={no.data.modo === "automatica" ? no.data.tempoMinutos : no.data.tempoMinutos || null} onChange={(n) => aplicarLote([l.id], { tempoMinutos: n ?? 0 })} /></td>
+                  <td className="w-32 px-3 py-1.5" onClick={(e) => e.stopPropagation()}><CampoNumero maximo={MAXIMO.vezesPorMes} ariaLabel={`Vezes/mês de ${l.nome}`} permiteVazio valor={no.data.frequenciaMensal || null} onChange={(n) => aplicarLote([l.id], { frequenciaMensal: n ?? 0 })} /></td>
                 </tr>
               );
             })}

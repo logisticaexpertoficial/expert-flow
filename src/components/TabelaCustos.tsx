@@ -27,7 +27,7 @@ export default function TabelaCustos({
 
   return (
     <div className="space-y-3 text-sm">
-      <table aria-label="Custo por atividade" className="w-full border print:text-xs print:[&_th]:px-1 print:[&_td]:px-1">
+      <table aria-label="Custo por atividade" className="w-full border text-xs [&_td]:px-1 [&_th]:px-1">
         <thead className="bg-gray-50 text-left text-gray-600">
           <tr>
             <th scope="col" className={th}>Atividade</th>
@@ -79,7 +79,7 @@ export default function TabelaCustos({
                 {ok ? (
                   formatarBRL(e.mensal)
                 ) : (
-                  <span className="whitespace-nowrap text-amber-800 print:whitespace-normal" title="Custo incompleto: não é R$ 0 de verdade">
+                  <span className="text-amber-800" title="Custo incompleto: não é R$ 0 de verdade">
                     ⚠ {sit.texto}
                   </span>
                 )}

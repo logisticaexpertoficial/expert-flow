@@ -16,6 +16,7 @@ import { ehCelular } from "@/lib/preferencias";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { consolidadoComecaAberto, type dadosConsolidado, type FatiaDiagnostico } from "@/lib/consolidado";
 import { useBlueprint } from "@/lib/store";
+import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
 import ResumoTiposAtividade from "./ResumoTiposAtividade";
 import { formatarBRL, formatarBRLCanvas, formatarDuracao, formatarHoras, formatarNumero, formatarPercentual, plural, variacaoDeCusto } from "@/lib/formato";
@@ -180,7 +181,7 @@ function ConsolidadoFluxo({
       {c.estadoDados !== "completo" && (
         <div
           data-testid="consolidado-completude"
-          className="flex items-center justify-between gap-2 border-t px-2 py-1 text-micro"
+          className="flex items-center justify-between gap-2 border-t px-2 py-1 text-micro max-sm:flex-wrap max-sm:gap-0"
         >
           <span className="tabular-nums text-amber-700" title={c.preenchidas === c.atividades ? "Há subprocessos com atividades sem dados de custo" : "Atividades com tempo, frequência e custo/hora preenchidos"}>
             {completude} atividades preenchidas
@@ -311,6 +312,7 @@ function ConsolidadoFluxo({
                             R$
                             <span className="w-16">
                               <CampoNumero
+                                maximo={MAXIMO.custoHora}
                                 valor={cargo.custoHora}
                                 onChange={(n) => onCustoHoraCargo(cargo.id, n ?? 0)}
                                 ariaLabel={`Custo/hora de ${cargo.nome} (R$)`}
@@ -352,7 +354,8 @@ function ConsolidadoFluxo({
                           <span className="min-w-0 break-words [hyphens:none]">{nome}</span>
                           <span className="w-16 shrink-0">
                             <CampoNumero
-                              valor={frequenciaMensal}
+                              maximo={MAXIMO.vezesPorMes}
+                                valor={frequenciaMensal}
                               permiteVazio
                               ariaLabel={`Vezes/mês de ${nome}`}
                               data-testid="premissa-freq-atividade"
@@ -365,7 +368,8 @@ function ConsolidadoFluxo({
                     </ul>
                     <div className="mt-2 space-y-1">
                       <CampoNumero
-                        valor={frequenciaLote}
+                        maximo={MAXIMO.vezesPorMes}
+                                valor={frequenciaLote}
                         permiteVazio
                         ariaLabel="Vezes/mês para atividades sem frequência"
                         className="px-1 py-0.5 text-right text-micro tabular-nums text-gray-900 max-sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"

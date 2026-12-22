@@ -107,14 +107,6 @@ export function criarElemento(
   }
 }
 
-/** Remove o elemento e as ligações que chegam ou saem dele. */
-export function removerElemento(cenario: Cenario, id: string): Cenario {
-  return {
-    nodes: cenario.nodes.filter((n) => n.id !== id),
-    edges: cenario.edges.filter((e) => e.source !== id && e.target !== id),
-  };
-}
-
 export type NovaConexao = {
   source: string | null;
   target: string | null;

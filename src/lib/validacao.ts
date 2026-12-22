@@ -230,6 +230,7 @@ function validarEtapa(v: unknown, caminho: string, erros: string[]): EtapaNode |
     label: texto(d, "label", c, erros, ""),
     ...(typeof d.observacao === "string" ? { observacao: d.observacao } : {}),
   };
+  if (d.aposProposto === true) data.aposProposto = true;
   if (ehTipoAtividade(d.tipoAtividade)) data.tipoAtividade = d.tipoAtividade;
   const sugestao = d.sugestaoAplicada;
   if (ehObjeto(sugestao) && typeof sugestao.id === "string" && typeof sugestao.titulo === "string" && ehObjeto(sugestao.antes)) {

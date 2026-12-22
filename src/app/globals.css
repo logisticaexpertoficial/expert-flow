@@ -313,6 +313,10 @@
 .react-flow .react-flow__minimap {
   margin-bottom: 32px;
 }
+/* No celular a barra cresce com o alvo de toque de 44 px. */
+@media (max-width: 639px) {
+  .react-flow .react-flow__panel.bottom { margin-bottom: 56px; }
+}
 
 /* Auditoria #10: a atribuição do React Flow (exigida pela licença) continua visível, com contraste AA e 11 px. */
 .react-flow__attribution {

@@ -27,7 +27,7 @@ function vigiarErros(page: Page) {
   return erros;
 }
 
-const dentroDaTela = async (page: Page, sel: ReturnType<Page["locator"]>) => {
+const dentroDaTela = async (sel: ReturnType<Page["locator"]>) => {
   const b = (await sel.boundingBox())!;
   expect(b.x).toBeGreaterThanOrEqual(-1);
   expect(b.x + b.width).toBeLessThanOrEqual(391);
@@ -52,13 +52,13 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
     // v0.7.0: atalhos no menu "Mais ações" (header em 1 linha) e alvos ≥ 44 px.
     await page.getByRole("button", { name: "Mais ações" }).tap();
     const atalho = page.getByRole("menuitem", { name: new RegExp(`^${eixo} \\(`) });
-    const b = await dentroDaTela(page, atalho);
+    const b = await dentroDaTela(atalho);
     expect(b.height).toBeGreaterThanOrEqual(44);
     await atalho.tap();
     const painel = page.locator(".painel-cadastro");
     await expect(painel).toBeVisible();
     await page.waitForTimeout(300); // animação de entrada (160ms)
-    await dentroDaTela(page, painel);
+    await dentroDaTela(painel);
     await foto(page, `m02-cadastro-${eixo.toLowerCase()}`);
     if (eixo === "Gente") {
       await page.keyboard.press("Escape");
@@ -90,11 +90,11 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
   const dlg = page.getByRole("dialog", { name: "Modelos por área" });
   await expect(dlg).toBeVisible();
   await expect(nav).toHaveCount(0);
-  await dentroDaTela(page, dlg);
+  await dentroDaTela(dlg);
   await foto(page, "m04-modelos");
   const picking = dlg.getByTestId("modelo-picking");
   await picking.scrollIntoViewIfNeeded();
-  await dentroDaTela(page, picking);
+  await dentroDaTela(picking);
   await foto(page, "m05-modelos-picking");
   await picking.getByRole("button", { name: /^Criar cópia:/ }).last().tap();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
@@ -111,7 +111,7 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
   await expect(card).toBeVisible();
   await expect(card).toHaveAttribute("data-aberto", "nao");
   await expect(card.getByTestId("consolidado-total")).toContainText("/mês");
-  const bc = await dentroDaTela(page, card);
+  const bc = await dentroDaTela(card);
   expect(bc.width).toBeLessThanOrEqual(180);
   expect(bc.height).toBeLessThanOrEqual(80);
   await card.getByRole("button", { name: /Processo consolidado/ }).tap();
@@ -127,7 +127,7 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
   await page.waitForTimeout(700); // fora da janela de duplo toque
   const aside = page.getByRole("complementary", { name: "Painel lateral" });
   await expect(aside).toBeVisible();
-  const ba = await dentroDaTela(page, aside);
+  const ba = await dentroDaTela(aside);
   expect(ba.width).toBeGreaterThan(370);
   expect(ba.y).toBeGreaterThan(844 * 0.3); // ao menos ~30% de tela para o desenho
   const comp = page.getByTestId("composicao-caixa");
@@ -154,10 +154,10 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
   const ed = page.getByTestId("edicao-rapida");
   await expect(ed).toBeVisible();
   await page.waitForTimeout(500); // o desenho se ajusta para o popover caber
-  await dentroDaTela(page, ed);
+  await dentroDaTela(ed);
   for (const eixo of ["gente", "recursos", "sistemas", "modo"]) {
     const q = ed.getByTestId(`quadrado-rapido-${eixo}`);
-    const bq = await dentroDaTela(page, q);
+    const bq = await dentroDaTela(q);
     expect(bq.width).toBeGreaterThanOrEqual(40);
   }
   await foto(page, "m09-edicao-rapida");

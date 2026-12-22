@@ -198,6 +198,29 @@ export function enquadramentoAbertura(
   return base;
 }
 
+type AreaTela = { esquerda: number; topo: number; direita: number; base: number };
+
+/**
+ * Enquadra o fluxo inteiro na área livre do desenho: entre a paleta e o card de custo ou, se couber maior,
+ * na faixa abaixo dos dois. `null` = nenhuma das áreas mostra o fluxo com zoom de leitura (≥ `piso`).
+ */
+export function enquadramentoLivre(limites: Caixa, areas: readonly AreaTela[], piso = ZOOM_ABERTURA_MINIMO): { x: number; y: number; zoom: number } | null {
+  if (!(limites.width > 0 && limites.height > 0)) return null;
+  let melhor: { x: number; y: number; zoom: number } | null = null;
+  for (const a of areas) {
+    const largura = a.direita - a.esquerda;
+    const altura = a.base - a.topo;
+    const zoom = Math.min(1, largura / limites.width, altura / limites.height);
+    if (!(zoom >= piso) || (melhor && zoom <= melhor.zoom)) continue;
+    melhor = {
+      x: a.esquerda + (largura - limites.width * zoom) / 2 - limites.x * zoom,
+      y: a.topo + (altura - limites.height * zoom) / 2 - limites.y * zoom,
+      zoom,
+    };
+  }
+  return melhor;
+}
+
 /** Largura média de um caractere (em "em") de texto semibold sem serifa — estimativa conservadora. */
 const LARGURA_CARACTERE_EM = 0.62;
 
