@@ -10,9 +10,9 @@ import { useFluxoAtual } from "@/lib/store";
 import { usePreferencias } from "@/lib/preferencias";
 import { atribuirRaias } from "@/lib/raias";
 import { excluirReligando } from "@/lib/religar";
-import { tamanhoNo, tipoDoNo } from "@/lib/elementos";
+import { ehNomePadrao, tamanhoNo, tipoDoNo } from "@/lib/elementos";
 import { fasesOrdenadas, posicaoLivre, tamanhoNovo, TOPO_FASE, FOLGA_CARD } from "@/lib/posicaoNova";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from "react";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { custoEtapa, situacaoCusto } from "@/lib/custos";
 import { formatarBRL, formatarDuracao, formatarHoras, plural } from "@/lib/formato";
@@ -32,6 +32,21 @@ import { composicaoAtividade } from "@/lib/composicao";
 import { REGRA_CUSTO_CARD, ROTULO_CUSTO_CARD } from "@/lib/coloracao";
 import { formulaPremissa } from "@/lib/bloco5-painel";
 import { REGRA_PESSOAS } from "./textos";
+
+/** Nome padrão ("Atividade 7") vem todo selecionado ao entrar no campo: digitar substitui em vez de grudar no fim. */
+const selecionarNomePadrao = {
+  onFocus: (e: FocusEvent<HTMLInputElement>) => {
+    if (!ehNomePadrao(e.currentTarget.value)) return;
+    e.currentTarget.select();
+    e.currentTarget.dataset.nomePadrao = "selecionado";
+  },
+  // O clique que deu o foco soltaria o cursor no meio do texto e desfaria a seleção.
+  onMouseUp: (e: MouseEvent<HTMLInputElement>) => {
+    if (e.currentTarget.dataset.nomePadrao !== "selecionado") return;
+    e.preventDefault();
+    delete e.currentTarget.dataset.nomePadrao;
+  },
+};
 
 /** Como cada elemento é chamado na confirmação e no aviso de exclusão. */
 const NOME_EXCLUSAO: Record<TipoNo, { artigo: "a" | "o"; nome: string }> = {
@@ -141,6 +156,7 @@ export default function PainelEtapa({
           </span>
           <input autoComplete="off" maxLength={MAX_NOME}
             aria-label="Nome do elemento"
+            {...selecionarNomePadrao}
             className="-mx-1 w-full rounded-md px-1 py-0.5 text-base font-semibold break-words [hyphens:none] text-gray-900 hover:bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={d.label}
             onChange={(e) => alterar({ label: e.target.value })}
@@ -298,6 +314,7 @@ export default function PainelEtapa({
         <input autoComplete="off" maxLength={MAX_NOME}
           type="text"
           aria-label="Nome do elemento"
+          {...selecionarNomePadrao}
           value={d.label}
           onChange={(e) => alterar({ label: e.target.value })}
           className="-mx-1 mt-0.5 w-[calc(100%+0.5rem)] rounded-md px-1 py-0.5 text-base font-semibold break-words [hyphens:none] text-gray-900 hover:bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"

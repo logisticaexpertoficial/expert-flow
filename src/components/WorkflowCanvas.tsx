@@ -51,7 +51,7 @@ import type { TipoNo } from "@/lib/tipos";
 import type { EtapaNode } from "@/lib/tipos";
 import { ContextoCanvas, criarRenomeacao, useTetoTitulo, type ValorCanvas } from "./ContextoCanvas";
 import { DicaNavegacao, Ferramentas, LegendaPontos, Paleta } from "./FerramentasCanvas";
-import { nodeTypes } from "./nosCanvas";
+import { edgeTypes, nodeTypes } from "./nosCanvas";
 import ConsolidadoFluxo from "./ConsolidadoFluxo";
 import dynamic from "next/dynamic";
 
@@ -529,6 +529,7 @@ function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
               connectionLineStyle={{ stroke: COR_ARESTA_DESTAQUE, strokeWidth: 2, strokeDasharray: "5 4" }}
               connectionRadius={raioConexao}
               nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
               onNodesChange={onNodesChange}
               onEdgesChange={onEdgesChange}
               onConnect={conectando ? undefined : onConnect}
@@ -650,7 +651,9 @@ function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
               </Panel>
               <ControlesCanvas enquadrar={enquadrar} nosNoMapa={nosNoMapa} />
               {/* Auditoria N3: legenda e dica de navegação empilhadas na mesma coluna (antes se sobrepunham em 1366–1920 px). */}
-              <Panel position="bottom-left" style={{ left: 44 }} className="flex flex-col items-start gap-1.5 max-sm:!left-16">
+              {/* Reteste de 23/12: com um card selecionado, legenda e dica cobriam cards do canto inferior.
+                  O painel lateral já explica o card escolhido; as duas voltam ao desmarcar. */}
+              <Panel position="bottom-left" style={{ left: 44 }} className={`flex flex-col items-start gap-1.5 max-sm:!left-16 ${etapaSelecionadaId ? "!hidden" : ""}`} data-testid="legenda-e-dica">
                 {(avisos.length > 0 || marcasPontos.length > 0 || cenario.nodes.length > 0) && (
                   <div className="max-sm:hidden">
                     <LegendaPontos marcas={marcasPontos} cliente={cliente} cenario={cenario} temHandoff={calculos.handoffs.size > 0} />

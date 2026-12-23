@@ -14,7 +14,7 @@ import { INFO_TIPO_ATIVIDADE, tipoAtividadeEfetivo } from "@/lib/tipoAtividade";
 import type { Cliente, Fluxo, NomeCenario } from "@/lib/tipos";
 import { arestaVisual } from "./ArestaVisual";
 import { ContextoCanvas, useTetoTitulo, type ValorCanvas } from "./ContextoCanvas";
-import { nodeTypes } from "./nosCanvas";
+import { edgeTypes, nodeTypes } from "./nosCanvas";
 import SugestoesAutomacao from "./SugestoesAutomacao";
 
 export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, criarCopia }: {
@@ -69,6 +69,7 @@ export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, c
             nodes={nos}
             edges={arestas}
             nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
             nodesDraggable={false}
             nodesConnectable={false}
             elementsSelectable={false}

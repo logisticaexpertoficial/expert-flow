@@ -282,15 +282,16 @@ function NoElemento({
               {type === "subprocesso" ? (
                 <TituloCanvas nome={data.label} testId="titulo-subprocesso" fonte={fonteTitulo} className="relative w-full font-medium leading-snug text-gray-800" />
               ) : (
-                // Teste de 23/12: "divergênc-ia" e "Carga na doca" saindo do círculo. Quebra só entre palavras;
-                // a fonte diminui até a palavra mais longa caber na área útil do losango/círculo, e o resto vira "…".
+                // Reteste de 23/12: dentro do círculo/losango o texto ficava minúsculo ou cortado ("Carga na…").
+                // Como no BPMN, o nome fica fora da forma: embaixo do círculo e em cima do losango,
+                // em fonte de leitura normal e até 2 linhas. A forma não muda de tamanho, então as ligações não se mexem.
                 <TituloCanvas
                   nome={data.label}
-                  linhas={circulo ? 2 : 3}
-                  fonte={distante ? Math.max(13, Math.round(fonte * 0.65)) : circulo ? 12 : 13}
-                  fonteMinima={circulo ? 8 : 9}
+                  linhas={2}
+                  fonte={distante ? Math.max(13, Math.round(fonte * 0.65)) : 12}
+                  fonteMinima={11}
                   testId="titulo-elemento"
-                  className={`relative text-center leading-snug text-gray-800 ${circulo ? "w-[50px]" : "w-[78px]"}`}
+                  className={`pointer-events-none absolute left-1/2 w-[140px] -translate-x-1/2 text-center font-medium leading-snug text-gray-700 ${circulo ? "top-full mt-1.5" : "bottom-full mb-1"}`}
                 />
               )}
               {type === "subprocesso" && (

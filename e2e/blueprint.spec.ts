@@ -183,7 +183,7 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
   await expect(page.getByRole("button", { name: "Aplicar", exact: true })).toBeDisabled();
   await page.getByLabel("Horas/mês").fill("220");
   await page.getByRole("button", { name: "Aplicar", exact: true }).click();
-  await expect(page.getByLabel("Custo/hora (R$)")).toHaveValue("90");
+  await expect(page.getByLabel("Custo/hora (R$)")).toHaveValue("90,00");
   await fotoUX(page, "1-times-calculadora");
   // Confirmação destrutiva: Esc preserva, Enter no botão confirma.
   await page.getByRole("button", { name: "Adicionar cargo", exact: true }).click();

@@ -39,6 +39,14 @@ export function nomeNovaFase(quantos: number): string {
   return quantos > 0 ? `Nova fase ${quantos + 1}` : "Nova fase";
 }
 
+/**
+ * Reteste de 23/12: nome que o app deu sozinho ("Atividade 7", "Decisão", "Nova fase 2"). Ao clicar no campo,
+ * esse nome vem todo selecionado para digitar por cima, em vez de o texto novo grudar no fim ("Atividade 7Registrar").
+ */
+export function ehNomePadrao(label: string): boolean {
+  return /^(Atividade \d+|Decisão|Subprocesso|Nova fase( \d+)?)$/.test(label.trim());
+}
+
 const TIPOS = Object.keys(INFO_ELEMENTO) as TipoNo[];
 
 export function tipoDoNo(node: Pick<EtapaNode, "type">): TipoNo {

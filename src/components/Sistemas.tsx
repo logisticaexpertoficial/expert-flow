@@ -86,7 +86,7 @@ export default function Sistemas() {
                         <span className="mb-1 block text-xs text-gray-600">Mensalidade</span>
                         <div className="relative">
                           <span className="pointer-events-none absolute left-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">R$</span>
-                          <CampoNumero maximo={MAXIMO.reaisPorMes} valor={s.custoMensal} onChange={(n) => alterar(s.id, { custoMensal: n ?? 0 })} ariaLabel="Custo mensal" className={`pl-7 pr-11 text-sm tabular-nums ${foco}`} />
+                          <CampoNumero maximo={MAXIMO.reaisPorMes} valor={s.custoMensal} onChange={(n) => alterar(s.id, { custoMensal: n ?? 0 })} ariaLabel="Custo mensal" moeda className={`pl-7 pr-11 text-sm tabular-nums ${foco}`} />
                           <span className="pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-600" aria-hidden="true">/mês</span>
                         </div>
                       </div>

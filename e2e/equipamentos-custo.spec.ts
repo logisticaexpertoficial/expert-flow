@@ -271,7 +271,7 @@ test("equipamentos: editar recurso já cadastrado (affordance visível, teclado,
   await expect(salvo.getByLabel("Nome do equipamento")).toHaveValue("Impressora térmica editada");
   await expect(salvo.getByLabel("Tipo do equipamento")).toHaveValue("coletor");
   await expect(salvo.getByLabel("Quantidade", { exact: true })).toHaveValue("3");
-  await expect(salvo.getByLabel("Custo por hora (R$)", { exact: true })).toHaveValue("2,5");
+  await expect(salvo.getByLabel("Custo por hora (R$)", { exact: true })).toHaveValue("2,50");
   await expect(salvo.getByLabel("Notas do equipamento")).toHaveValue("editado pelo teclado");
   await expect(salvo.getByTestId("custo-recurso")).toHaveText(/750,00/);
   await page.screenshot({ path: `${DIR_FIX}/4-persistido-apos-recarregar.png` });

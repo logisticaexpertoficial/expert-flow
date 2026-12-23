@@ -63,7 +63,7 @@ test("gente: '1.200' no custo/hora é R$ 1.200", async ({ page }) => {
   const campo = page.getByLabel("Custo/hora (R$)").nth(1);
   await campo.fill("1.200");
   await campo.blur();
-  await expect(campo).toHaveValue("1.200");
+  await expect(campo).toHaveValue("1.200,00");
   await campo.fill("x");
   // O "R$" fica desenhado por cima do campo (não escondido atrás dele).
   const naFrente = await campo.evaluate((i) => {

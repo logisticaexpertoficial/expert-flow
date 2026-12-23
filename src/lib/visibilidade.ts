@@ -24,6 +24,27 @@ export function deslocamentoParaVisivel(alvo: Retangulo, area: Retangulo, margem
 }
 
 /**
+ * Reteste de 23/12: o card selecionado e seus vizinhos diretos, como um retângulo só, quando o grupo cabe na área
+ * (com margem dos dois lados). Vizinhos que não cabem juntos ficam de fora, do mais distante para o mais perto;
+ * no limite, devolve só o card.
+ */
+export function grupoQueCabe(alvo: Retangulo, vizinhos: Retangulo[], area: Retangulo, margem = 24): Retangulo {
+  const largura = area.right - area.left - 2 * margem;
+  const altura = area.bottom - area.top - 2 * margem;
+  const centro = (r: Retangulo) => ({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 });
+  const c = centro(alvo);
+  const distancia = (r: Retangulo) => Math.hypot(centro(r).x - c.x, centro(r).y - c.y);
+  const ordem = [...vizinhos].filter((r) => [r.left, r.top, r.right, r.bottom].every(Number.isFinite)).sort((a, b) => distancia(a) - distancia(b));
+  let grupo = alvo;
+  for (const r of ordem) {
+    const unido = { left: Math.min(grupo.left, r.left), top: Math.min(grupo.top, r.top), right: Math.max(grupo.right, r.right), bottom: Math.max(grupo.bottom, r.bottom) };
+    if (unido.right - unido.left > largura || unido.bottom - unido.top > altura) continue;
+    grupo = unido;
+  }
+  return grupo;
+}
+
+/**
  * v0.7.0 — Celular: a folha inferior (painel da atividade) fica por cima do desenho. A área útil
  * termina no topo da folha, para o card selecionado não ficar escondido embaixo dela.
  */

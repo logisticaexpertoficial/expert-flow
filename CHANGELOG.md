@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## [0.10.4] - 2026-12-23
+
+- Início, Fim e decisões mostram o nome fora da forma (embaixo do círculo, em cima do losango), em fonte de leitura normal.
+- As ligações desviam dos cards e o rótulo (SIM, NÃO, passagem) vai para um trecho livre da linha.
+- Com um card selecionado, legenda e dica saem da frente; o vizinho direto do card (ex.: o Fim) continua à vista ao abrir o painel.
+- Relatório: sem a barrinha de rolagem na capa, cards do desenho na altura do conteúdo e pontos abertos do desenho em "Antes de entregar".
+- Nome padrão ("Atividade 7") vem selecionado ao clicar no campo; valores em R$ nos campos com 2 casas; nome do equipamento não parte palavra; "Dispensar" a faixa de backup vale para a sessão.
+
 ## [0.10.3] - 2026-12-23
 
 - O custo abre recolhido. O Atual traz um atalho para o Proposto, que detalha a economia mensal. A Visão do cliente explica as parcelas do resultado.

@@ -66,6 +66,16 @@ export function formatarParaCampo(valor: number | null): string {
   return valor === null || !Number.isFinite(valor) ? "" : editavel.format(valor);
 }
 
+const moedaCampo = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Reteste de 23/12: valor em R$ dentro de campo editável sempre com 2 casas ("12,50", não "12,5";
+ * "27,05", não "27,045454"). Só a exibição arredonda: o valor guardado não muda até a pessoa digitar.
+ */
+export function formatarMoedaParaCampo(valor: number | null): string {
+  return valor === null || !Number.isFinite(valor) ? "" : moedaCampo.format(valor);
+}
+
 /** Contagem em PT-BR; zero usa o plural. */
 export function plural(n: number, singular: string, plural: string): string {
   const valor = Number.isFinite(n) ? n : 0;

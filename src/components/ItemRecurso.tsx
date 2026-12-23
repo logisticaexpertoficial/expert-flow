@@ -104,10 +104,12 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
         className={`flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left max-sm:flex-wrap max-sm:gap-y-1.5 hover:bg-gray-50 ${foco}`}
       >
         <span className="min-w-0 flex-1 max-sm:basis-full">
-          <span className="block min-w-0 break-words [hyphens:none] text-sm font-semibold text-gray-900">
+          {/* Reteste de 23/12: com o editor aberto a coluna estreita partia "Empilhadeir a". Nome e tipo ficam em
+              linhas próprias e nunca partem palavra: o que não cabe vira "…", com o texto inteiro na dica. */}
+          <span className="block min-w-0 truncate text-sm font-semibold text-gray-900" title={r.nome || "Sem nome"}>
             {r.nome || "Sem nome"}
-            <span data-testid="tipo-recurso-linha" className="ml-1.5 text-xs font-normal text-gray-500">{rotuloTipo}</span>
           </span>
+          <span data-testid="tipo-recurso-linha" className="block min-w-0 truncate text-xs font-normal text-gray-500" title={rotuloTipo}>{rotuloTipo}</span>
           <span data-testid="conta-recurso" className={`block min-w-0 break-words [hyphens:none] text-xs tabular-nums ${pendente ? "text-amber-700" : "text-gray-500"}`}>
             {pendente ? c.texto : conta(c)}
             {!pendente && c.custoHora.origem === "derivado" && <span className="text-gray-500"> · derivado</span>}
@@ -253,7 +255,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
               <div className="flex items-end gap-3">
                 <div className="w-28 shrink-0">
                   <span className={rotulo}>R$/hora</span>
-                  <CampoNumero maximo={MAXIMO.custoHora} valor={r.custoHora} permiteVazio placeholder="—" onChange={(n) => onAlterar({ custoHora: n })} ariaLabel="Custo por hora (R$)" className={`text-sm tabular-nums ${foco}`} />
+                  <CampoNumero maximo={MAXIMO.custoHora} valor={r.custoHora} permiteVazio placeholder="—" onChange={(n) => onAlterar({ custoHora: n })} ariaLabel="Custo por hora (R$)" moeda className={`text-sm tabular-nums ${foco}`} />
                 </div>
                 <p className="pb-1.5 text-xs text-gray-500">por unidade (locação, energia, manutenção)</p>
               </div>
@@ -262,7 +264,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
                 <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
                   <div className="min-w-0">
                     <span className={rotulo}>R$/mês · un.</span>
-                    <CampoNumero maximo={MAXIMO.reaisPorMes} valor={r.custoMensal} permiteVazio placeholder="—" onChange={(n) => onAlterar({ custoMensal: n })} ariaLabel="Custo mensal por unidade (R$)" className={`text-sm tabular-nums ${foco}`} />
+                    <CampoNumero maximo={MAXIMO.reaisPorMes} valor={r.custoMensal} permiteVazio placeholder="—" onChange={(n) => onAlterar({ custoMensal: n })} ariaLabel="Custo mensal por unidade (R$)" moeda className={`text-sm tabular-nums ${foco}`} />
                   </div>
                   <span className="pb-1.5 text-sm text-gray-500" aria-hidden="true">÷</span>
                   <div className="min-w-0">

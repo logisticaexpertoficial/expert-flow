@@ -140,7 +140,13 @@ test("B1: painel aberto por seleção não esconde o nó — desloca só o neces
   const dx = depois.x - antes.x;
   expect(dx).toBeLessThan(0);
   expect(Math.abs(dx)).toBeLessThanOrEqual(320);
-  expect(Math.abs(nb2.x + nb2.width - (area1.x + area1.width - 24))).toBeLessThan(3);
+  const fim = (await etapa(page, "fim").boundingBox())!;
+  expect(fim.x).toBeGreaterThanOrEqual(area1.x);
+  expect(Math.abs(fim.x + fim.width - (area1.x + area1.width - 24))).toBeLessThan(3);
+  for (const caixa of [nb2, fim]) {
+    expect(caixa.y).toBeGreaterThanOrEqual(area1.y);
+    expect(caixa.y + caixa.height).toBeLessThanOrEqual(area1.y + area1.height);
+  }
   expect(depois.zoom).toBeCloseTo(antes.zoom, 5);
   expect(depois.y).toBeCloseTo(antes.y, 1);
   await foto(page, "2-painel-por-selecao-no-visivel");

@@ -14,11 +14,22 @@ export function useUltimoBackup() {
   }, []);
   return ultimo;
 }
+const CHAVE_DISPENSA = "opsbp:backup-dispensado:v1";
+
 export default function AvisoBackup() {
   const ultimo = useUltimoBackup();
   const alterado = useBlueprint((s) => s.houveAlteracoes);
   const persistencia = useBlueprint((s) => s.persistencia);
-  const [dispensado, setDispensado] = useState(false);
+  // Reteste de 23/12: "Dispensar" valia só até a próxima montagem do aviso, e a faixa voltava a cada edição.
+  // Agora vale para a sessão do navegador (a aba); numa nova sessão, sem backup recente, o lembrete volta.
+  const [dispensado, setDispensadoEstado] = useState(() => {
+    try { return sessionStorage.getItem(CHAVE_DISPENSA) === "sim"; }
+    catch { return false; }
+  });
+  const setDispensado = (v: boolean) => {
+    setDispensadoEstado(v);
+    try { if (v) sessionStorage.setItem(CHAVE_DISPENSA, "sim"); } catch { /* sem armazenamento: vale nesta montagem */ }
+  };
   const [persistenciaVista, setPersistenciaVista] = useState(() => {
     try { return localStorage.getItem("opsbp:persistencia-avisada:v1") === "sim"; }
     catch { return false; }

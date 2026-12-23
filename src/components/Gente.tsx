@@ -102,7 +102,7 @@ export default function Gente() {
                     {/* UX-21: um único campo, com R$ e /h dentro dele (antes: o valor aparecia duas vezes). */}
                     <div className="relative">
                       <span className="pointer-events-none absolute left-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-500" aria-hidden="true">R$</span>
-                      <CampoNumero maximo={MAXIMO.custoHora} valor={cargo.custoHora} onChange={(n) => alterar(cargo.id, { custoHora: n ?? 0 })} ariaLabel="Custo/hora (R$)" className={`pl-7 pr-7 text-sm tabular-nums ${foco}`} />
+                      <CampoNumero maximo={MAXIMO.custoHora} valor={cargo.custoHora} onChange={(n) => alterar(cargo.id, { custoHora: n ?? 0 })} ariaLabel="Custo/hora (R$)" moeda className={`pl-7 pr-7 text-sm tabular-nums ${foco}`} />
                       <span className="pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2 text-xs text-gray-500" aria-hidden="true">/h</span>
                     </div>
                   </div>

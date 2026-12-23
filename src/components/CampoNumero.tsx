@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { formatarParaCampo } from "@/lib/formato";
+import { formatarMoedaParaCampo, formatarParaCampo } from "@/lib/formato";
 import { lerCampo } from "@/lib/limitesNumericos";
 
 type Props = {
@@ -17,6 +17,8 @@ type Props = {
   placeholder?: string;
   ariaLabel?: string;
   "data-testid"?: string;
+  /** Valor em R$: mostra sempre 2 casas (12,50). */
+  moeda?: boolean;
 };
 
 /** Tempo (ms) que o aviso fica visível depois que o campo volta ao último valor válido. */
@@ -56,8 +58,9 @@ function MensagemCampo({ id, texto }: { id: string; texto: string }) {
  * Campo numérico pt-BR. Um valor inválido nunca é gravado: enquanto a pessoa digita, o motivo aparece
  * abaixo do campo; ao sair, o texto fica marcado em vermelho com o valor que continua na conta, até a correção.
  */
-export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permiteVazio = false, className = "", placeholder, ariaLabel, "data-testid": testId }: Props) {
-  const [texto, setTexto] = useState(formatarParaCampo(valor));
+export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permiteVazio = false, className = "", placeholder, ariaLabel, "data-testid": testId, moeda = false }: Props) {
+  const formatar = moeda ? formatarMoedaParaCampo : formatarParaCampo;
+  const [texto, setTexto] = useState(formatar(valor));
   const [erro, setErro] = useState<string | null>(null);
   /** Aviso depois de sair do campo com um valor recusado. */
   const [restaurado, setRestaurado] = useState<string | null>(null);
@@ -67,7 +70,7 @@ export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permi
   // sem interferir enquanto a pessoa digita um valor vazio ou ainda inválido.
   useEffect(() => {
     if ((!permiteVazio && texto.trim() === "") || erro) return;
-    if (lerCampo(texto, Infinity).valor !== valor) setTexto(formatarParaCampo(valor));
+    if (lerCampo(texto, Infinity).valor !== valor) setTexto(formatar(valor));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valor]);
 
@@ -105,7 +108,7 @@ export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permi
           if (erro) {
             // Teste de 23/12: apagar o que a pessoa digitou irritava ("1.040 h" sumia). O texto fica, marcado em
             // vermelho, e a conta continua com o último valor válido até a correção.
-            const valido = formatarParaCampo(valor);
+            const valido = formatar(valor);
             setRestaurado(`${erro}. Não entrou na conta${valido ? `: continua valendo ${valido}` : ""}.`);
           } else if (texto.trim() === "") {
             if (permiteVazio) return;
@@ -113,7 +116,7 @@ export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permi
             onChange?.(0);
           } else {
             const lido = lerCampo(texto, Infinity).valor;
-            setTexto(formatarParaCampo(lido));
+            setTexto(formatar(lido));
             if (lido !== null) aoTerminar?.(lido);
           }
         }}

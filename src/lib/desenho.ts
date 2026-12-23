@@ -215,7 +215,13 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = []) {
     .map(({ n, largura, altura }) => {
       const tipo = tipoDoNo(n);
       const titulo = (tipo === "subprocesso" ? "⊞ " : "") + n.data.label;
-      const tituloForma = layoutTituloAtividade(titulo, tipo === "decisao" ? largura * 0.8 : largura, altura);
+      // Reteste de 23/12: os cards do relatório herdavam a altura medida no canvas (maior, por causa de selos e
+      // linhas extras da tela) e ficavam altos e vazios no meio. Atividade e subprocesso usam a altura do conteúdo;
+      // só uma altura escolhida pelo usuário (style.height) é mantida.
+      const compacto = tipo === "etapa" || tipo === "subprocesso";
+      const alturaEstilo = (n.style as { height?: unknown } | undefined)?.height;
+      const alturaEscolhida = typeof alturaEstilo === "number" && alturaEstilo > 0 ? alturaEstilo : ALTURA_CAIXA;
+      const tituloForma = layoutTituloAtividade(titulo, tipo === "decisao" ? largura * 0.8 : largura, compacto ? alturaEscolhida : altura);
       const alturaTitulo = tipo === "etapa" || tipo === "subprocesso"
         ? tituloForma.altura
         : Math.max(altura, tituloForma.linhas.length * (tipo === "decisao" ? 24 : PASSO_TITULO) + 16);

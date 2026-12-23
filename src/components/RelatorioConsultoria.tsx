@@ -107,11 +107,13 @@ export default function RelatorioConsultoria({
           </div>
           <div data-testid="capa-manchete" className={`mt-12 border-l-4 pl-6 print:mt-6 ${r.manchete.positivo ? "border-emerald-600" : "border-rose-600"}`}>
             <div className="text-sm uppercase tracking-wider text-slate-500">{r.manchete.rotulo}{r.pendencias.length > 0 && " (parcial)"}</div>
-            <div className={`mt-1 overflow-x-auto whitespace-nowrap text-5xl font-semibold tabular-nums tracking-tight max-sm:text-3xl ${r.manchete.positivo ? "text-slate-900" : "text-rose-700"}`}>
+            {/* Reteste de 23/12: com overflow-x-auto a fonte grande gerava uma barrinha de rolagem vertical (▲●▼) na capa.
+                O valor quebra só entre o número e o "/ano", nunca rola. */}
+            <div className={`mt-1 flex flex-wrap items-baseline gap-x-2 text-5xl font-semibold tabular-nums tracking-tight max-sm:text-3xl ${r.manchete.positivo ? "text-slate-900" : "text-rose-700"}`}>
               {semDadosDeCusto ? "Sem dados de custo" : (
                 <>
-                  {formatarBRL(r.manchete.valorAnual)}
-                  <span className="ml-2 text-2xl font-normal text-slate-500 max-sm:text-lg">/ano</span>
+                  <span className="whitespace-nowrap">{formatarBRL(r.manchete.valorAnual)}</span>
+                  <span className="text-2xl font-normal text-slate-500 max-sm:text-lg">/ano</span>
                 </>
               )}
             </div>

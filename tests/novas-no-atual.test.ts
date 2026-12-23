@@ -56,11 +56,13 @@ test("marcarNovas não recria o cenário quando nada foi criado", () => {
 });
 
 test("pendências de entrega: nome em rascunho, custo incompleto e novas só no Atual", () => {
-  assert.deepEqual(pendenciasDeEntrega(igual(), cliente), []);
+  // O fluxo de exemplo não tem Início nem Fim: desde o reteste de 23/12 isso também aparece antes de entregar.
+  assert.deepEqual(pendenciasDeEntrega(igual(), cliente).map((p) => p.id), ["desenho"]);
+  assert.match(pendenciasDeEntrega(igual(), cliente)[0].texto, /^2 pontos do desenho/);
   const f = comNova();
   f.nome = "[RASCUNHO] Expedição";
   f.proposto!.nodes = f.proposto!.nodes.map((n, i) => (n.type === "etapa" && i ? { ...n, data: { ...n.data, tempoMinutos: 0, modo: "manual" } } : n));
-  assert.deepEqual(pendenciasDeEntrega(f, cliente).map((p) => p.id), ["rascunho", "custos", "novas"]);
+  assert.deepEqual(pendenciasDeEntrega(f, cliente).map((p) => p.id), ["rascunho", "desenho", "custos", "novas"]);
   assert.equal(nomeSemRascunho(f.nome), "Expedição");
   assert.equal(nomeSemRascunho("Expedição"), "Expedição");
 });

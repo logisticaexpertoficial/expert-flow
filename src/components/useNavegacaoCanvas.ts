@@ -7,7 +7,7 @@ import { useBlueprint } from "@/lib/store";
 import { tamanhoNo } from "@/lib/elementos";
 import { enquadramentoAbertura, enquadramentoLivre, MARGEM_CONSOLIDADO, ALTURA_PALETA, MARGEM_PALETA, ZOOM_ABERTURA_MINIMO_CELULAR, ZOOM_MINIMO } from "@/lib/lod";
 import { ehCelular, ehRolagemDeTrackpad, usePreferencias } from "@/lib/preferencias";
-import { dimensoesValidas, viewportValido, areaAcimaDaFolha, deslocamentoParaLiberar, EVENTO_RECOLHER_CONSOLIDADO, deslocamentoParaVisivel, projetarNo, type Retangulo } from "@/lib/visibilidade";
+import { dimensoesValidas, viewportValido, areaAcimaDaFolha, deslocamentoParaLiberar, EVENTO_RECOLHER_CONSOLIDADO, deslocamentoParaVisivel, grupoQueCabe, projetarNo, type Retangulo } from "@/lib/visibilidade";
 import type { EtapaNode } from "@/lib/tipos";
 import type { Cenario, Fluxo } from "@/lib/tipos";
 
@@ -88,7 +88,7 @@ function useEspacoPressionado() {
 }
 
 export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cenario | undefined, arestaId: string | null) {
-  const { getViewport, setViewport: aplicar, getNodes } = useReactFlow();
+  const { getViewport, setViewport: aplicar, getNodes, getEdges } = useReactFlow();
   const lojaFluxo = useStoreApi();
   const setViewport = useCallback((vp: Parameters<typeof aplicar>[0], opcoes?: { duration: number }) => {
     if (!dimensoesValidas(lojaFluxo.getState()) || !viewportValido(vp)) return;
@@ -202,13 +202,17 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
 
   // Ao selecionar (o painel abre e o canvas encolhe), se o nó ficou sob o painel ou fora da área,
   // desloca suavemente só o necessário para ele ficar visível. Já visível: não mexe.
-  // Não depende da visão: ao voltar da tabela, quem posiciona é o centralizar do onInit.
+  // Ao trocar de cenário, setViewport muda com a instância do React Flow. Cancele o quadro
+  // anterior para o D3 não animar o canvas desmontado, que já mede 0 × 0.
   // O pedido da paleta tem prioridade sobre o deslocamento mínimo da seleção.
   // Medimos a área útil depois de abrir o painel, inclusive com nós virtualizados.
   const [pedido, centralizar] = useState<{ id: string } | null>(null);
   const atendido = useRef<typeof pedido>(null);
   const painelVisivel = painel || outroAberto;
+  const painelAnterior = useRef(false);
   useEffect(() => {
+    const painelJaAberto = painelAnterior.current;
+    painelAnterior.current = painelVisivel && visao === "desenho";
     // A edição rápida posiciona seu próprio popover: não disputar duas animações.
     if (visao !== "desenho" || !etapaSelecionadaId || editandoId) return;
     const quadro = requestAnimationFrame(() => {
@@ -234,13 +238,21 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
         return;
       }
       const no = projetarNo(alvo, tamanhoNo(alvo as EtapaNode), v, desenho);
-      const d = deslocamentoParaVisivel(no, area, MARGEM_VISIVEL);
+      // Com o painel já aberto, nem a margem nem os vizinhos devem mover um card inteiro à vista.
+      if (painelJaAberto && no.left >= area.left && no.right <= area.right &&
+          no.top >= area.top && no.bottom <= area.bottom) return;
+      // Reteste de 23/12: ao abrir o painel, o vizinho do card (ex.: o Fim depois de "Aprovar") ficava escondido.
+      // Se o card e os elementos ligados direto a ele cabem juntos na área livre, mostra o grupo; senão, só o card.
+      const ligados = new Set(getEdges().flatMap((e) => e.source === alvo.id ? [e.target] : e.target === alvo.id ? [e.source] : []));
+      const vizinhos = getNodes()
+        .filter((n) => ligados.has(n.id) && !n.hidden && n.type !== "raia")
+        .map((n) => projetarNo(n, tamanhoNo(n as EtapaNode), v, desenho));
+      const d = deslocamentoParaVisivel(grupoQueCabe(no, vizinhos, area, MARGEM_VISIVEL), area, MARGEM_VISIVEL);
       if (!d.x && !d.y) return;
       setViewport({ x: v.x + d.x, y: v.y + d.y, zoom: v.zoom }, { duration: 250 });
     });
     return () => cancelAnimationFrame(quadro);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [etapaSelecionadaId, painelVisivel, editandoId, pedido]);
+  }, [etapaSelecionadaId, painelVisivel, editandoId, pedido, visao, getNodes, getEdges, getViewport, setViewport]);
 
   // Auditoria N5: no celular a folha da atividade cobre ~62% da tela; ao selecionar, o card sobe para a parte livre de cima.
   useEffect(() => {
