@@ -57,14 +57,36 @@ function quebrarTitulo(titulo: string, larguraEm: number): string[] {
   return linhas;
 }
 
-/** O desenho exportável cresce até acomodar o título inteiro. */
+/** Fonte mínima do título no desenho do relatório: abaixo disso o texto pode passar da forma, mas não quebra palavra. */
+export const FONTE_MINIMA_TITULO = 9;
+/** Quanto a linha pode passar da largura útil (fração) para não partir uma palavra. */
+const FOLGA_TITULO = 1.6;
+
+/** Largura (em) da palavra mais longa do título. */
+function maiorPalavraEm(titulo: string): number {
+  return Math.max(0, ...titulo.trim().split(/\s+/).map((palavra) =>
+    Array.from(grafemas.segment(palavra)).reduce((soma, { segment }) => soma + larguraGrafema(segment), 0)));
+}
+
+/**
+ * O desenho exportável cresce até acomodar o título inteiro.
+ * Teste de 23/12: "Iníci o" e "diver gênci a?" no relatório. A quebra acontece só entre palavras:
+ * a fonte diminui até a palavra mais longa caber (mínimo 9) e, se ainda assim não couber, a linha passa um pouco
+ * da forma em vez de partir a palavra.
+ */
 export function layoutTituloAtividade(titulo: string, largura: number, alturaBase = ALTURA_CAIXA) {
-  const larguraUtil = largura - 2 * RECUO_TITULO;
-  let fonte = 12;
-  let linhas = quebrarTitulo(titulo, larguraUtil / fonte);
-  if (linhas.length > 3) {
-    fonte = 11;
-    linhas = quebrarTitulo(titulo, larguraUtil / fonte);
+  const larguraUtil = Math.max(1, largura - 2 * RECUO_TITULO);
+  const palavraEm = maiorPalavraEm(titulo);
+  // Palavra absurda (ex.: 150 letras sem espaço) não cabe nem passando um pouco da forma: aí quebra, como antes.
+  const cabeSemPartir = palavraEm * FONTE_MINIMA_TITULO <= larguraUtil * FOLGA_TITULO;
+  const fonteQueCabe = (maxima: number) => !cabeSemPartir || palavraEm === 0 ? maxima
+    : Math.max(FONTE_MINIMA_TITULO, Math.min(maxima, Math.floor((larguraUtil / palavraEm) * 10) / 10));
+  const larguraEm = (f: number) => cabeSemPartir ? Math.max(larguraUtil / f, palavraEm) : larguraUtil / f;
+  let fonte = fonteQueCabe(12);
+  let linhas = quebrarTitulo(titulo, larguraEm(fonte));
+  if (linhas.length > 3 && fonte > 11) {
+    fonte = fonteQueCabe(11);
+    linhas = quebrarTitulo(titulo, larguraEm(fonte));
   }
   const deslocamento = (linhas.length - 1) * PASSO_TITULO;
   return { linhas, fonte, deslocamento, altura: Math.max(alturaBase, ALTURA_CAIXA + deslocamento) };
@@ -193,7 +215,7 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = []) {
     .map(({ n, largura, altura }) => {
       const tipo = tipoDoNo(n);
       const titulo = (tipo === "subprocesso" ? "⊞ " : "") + n.data.label;
-      const tituloForma = layoutTituloAtividade(titulo, tipo === "decisao" ? largura * 0.6 : largura, altura);
+      const tituloForma = layoutTituloAtividade(titulo, tipo === "decisao" ? largura * 0.8 : largura, altura);
       const alturaTitulo = tipo === "etapa" || tipo === "subprocesso"
         ? tituloForma.altura
         : Math.max(altura, tituloForma.linhas.length * (tipo === "decisao" ? 24 : PASSO_TITULO) + 16);

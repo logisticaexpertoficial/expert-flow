@@ -11,7 +11,8 @@
 // completude (X de N) + atalho "Preencher em lote" (abre a Tabela). Parcial: valor rotulado "parcial · X de N".
 // Com decisões (losangos): aviso discreto de que a estimativa soma todos os ramos (sem % nas arestas — Bloco 4).
 import DecomposicaoEconomia from "./DecomposicaoEconomia";
-import { memo, useCallback, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { EVENTO_RECOLHER_CONSOLIDADO } from "@/lib/visibilidade";
 import { foco } from "@/lib/foco";
 import { ehCelular } from "@/lib/preferencias";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -60,6 +61,12 @@ function ConsolidadoFluxo({
   // UX-nota: A (recolhido abaixo de 1280 px, total à vista) em vez de B (esconder em telas pequenas).
   const [aberto, setAberto] = useState(() => consolidadoComecaAberto(window.innerWidth, ehCelular()));
   const celular = useCelular();
+  // Teste de 23/12: se o desenho não cabe livre do card, o canvas pede para o card recolher (uma linha).
+  useEffect(() => {
+    const recolher = () => setAberto(false);
+    window.addEventListener(EVENTO_RECOLHER_CONSOLIDADO, recolher);
+    return () => window.removeEventListener(EVENTO_RECOLHER_CONSOLIDADO, recolher);
+  }, []);
   const pilula = useRef<HTMLButtonElement>(null);
   const fecharFolha = useCallback(() => {
     setAberto(false);

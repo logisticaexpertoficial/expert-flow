@@ -27,7 +27,7 @@ export function NomeInline({ id, nome, fechar, rotulo }: { id: string; nome: str
     fechar();
   };
   return (
-    <input
+    <input autoComplete="off"
       ref={campo}
       aria-label={rotulo}
       defaultValue={nome}

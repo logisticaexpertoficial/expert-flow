@@ -54,7 +54,7 @@ function MensagemCampo({ id, texto }: { id: string; texto: string }) {
 
 /**
  * Campo numérico pt-BR. Um valor inválido nunca é gravado: enquanto a pessoa digita, o motivo aparece
- * abaixo do campo; ao sair, o campo volta ao último valor válido. Assim o que se vê é o que entra na conta.
+ * abaixo do campo; ao sair, o texto fica marcado em vermelho com o valor que continua na conta, até a correção.
  */
 export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permiteVazio = false, className = "", placeholder, ariaLabel, "data-testid": testId }: Props) {
   const [texto, setTexto] = useState(formatarParaCampo(valor));
@@ -77,10 +77,10 @@ export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permi
     return () => clearTimeout(t);
   }, [restaurado]);
 
-  const mensagem = erro ?? restaurado;
+  const mensagem = restaurado ?? erro;
   return (
     <span className="relative block">
-      <input
+      <input autoComplete="off"
         type="text"
         inputMode="decimal"
         data-testid={testId}
@@ -103,10 +103,10 @@ export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permi
         }}
         onBlur={() => {
           if (erro) {
-            const mantido = formatarParaCampo(valor);
-            setTexto(mantido);
-            setRestaurado(`${erro}. ${mantido ? `Mantivemos ${mantido}.` : "O campo ficou vazio."}`);
-            setErro(null);
+            // Teste de 23/12: apagar o que a pessoa digitou irritava ("1.040 h" sumia). O texto fica, marcado em
+            // vermelho, e a conta continua com o último valor válido até a correção.
+            const valido = formatarParaCampo(valor);
+            setRestaurado(`${erro}. Não entrou na conta${valido ? `: continua valendo ${valido}` : ""}.`);
           } else if (texto.trim() === "") {
             if (permiteVazio) return;
             setTexto("0");

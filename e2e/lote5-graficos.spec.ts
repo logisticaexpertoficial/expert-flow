@@ -35,8 +35,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 const comparacao = [
-  [/^Ponte Atual/, /Atual · R\$ 60,00.*−R\$ 40,00.*Proposto · R\$ 20,00/],
-  [/^Economia por atividade/, /Conferir · \+R\$ 40,00/],
+  [/^Ponte Atual/, /Atual · R\$ 60,00.*economia de R\$ 40,00.*Proposto · R\$ 20,00/],
+  [/^Economia por atividade/, /Conferir · economia de R\$ 40,00/],
   [/^Retorno do investimento/, /2,5 meses/],
   [/^Custo direto mensal por fase/, /Atual · R\$ 60,00.*Proposto · R\$ 20,00/],
 ];

@@ -1,6 +1,9 @@
 // Quanto deslocar a visão (px na tela) para um retângulo ficar dentro de uma área, com folga.
 // Só o necessário: se já está visível, devolve zero (a visão não "foge").
 
+/** Pede ao card de custo do canvas que recolha para uma linha (o desenho não cabe livre dos painéis). */
+export const EVENTO_RECOLHER_CONSOLIDADO = "expert-flow:recolher-consolidado";
+
 export type Retangulo = { left: number; top: number; right: number; bottom: number };
 
 function eixo(ini: number, fim: number, areaIni: number, areaFim: number, margem: number): number {
@@ -46,4 +49,43 @@ export function projetarNo(
     right: left + (no.width ?? tamanho.largura) * vista.zoom,
     bottom: top + (no.height ?? tamanho.altura) * vista.zoom,
   };
+}
+
+const cruza = (a: Retangulo, b: Retangulo) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+const mover = (r: Retangulo, d: Ponto): Retangulo => ({ left: r.left + d.x, right: r.right + d.x, top: r.top + d.y, bottom: r.bottom + d.y });
+
+/**
+ * Teste de 23/12 (F27): o card de custo e a barra de ferramentas flutuam sobre o desenho e chegavam a esconder cards
+ * (o Fim e o Aprovar). Devolve o menor deslocamento da visão (só na horizontal ou só na vertical) que tira os cards
+ * de baixo dos painéis sem empurrar nenhum card visível para fora da área do desenho.
+ * - `{ x: 0, y: 0 }`: nada coberto.
+ * - `null`: não há deslocamento que resolva (desenho grande demais); quem chama decide (ex.: recolher o card).
+ */
+export function deslocamentoParaLiberar(
+  nos: Retangulo[], paineis: Retangulo[], area: Retangulo, margem = 16,
+): Ponto | null {
+  const visiveis = nos.filter((n) => cruza(n, area));
+  const obstaculos = paineis.filter((p) => p.right > p.left && p.bottom > p.top);
+  const cobertos = visiveis.filter((n) => obstaculos.some((p) => cruza(n, p)));
+  if (!cobertos.length) return { x: 0, y: 0 };
+  const candidatos: Ponto[] = [];
+  for (const p of obstaculos) for (const n of cobertos) {
+    if (!cruza(n, p)) continue;
+    candidatos.push({ x: p.left - margem - n.right, y: 0 }, { x: 0, y: p.bottom + margem - n.top });
+  }
+  const cabe = (d: Ponto) => visiveis.every((n) => {
+    const m = mover(n, d);
+    return m.left >= area.left && m.right <= area.right && m.top >= area.top && m.bottom <= area.bottom &&
+      !obstaculos.some((p) => cruza(m, p));
+  });
+  const ordem = candidatos.sort((a, b) => Math.abs(a.x) + Math.abs(a.y) - (Math.abs(b.x) + Math.abs(b.y)));
+  return ordem.find(cabe) ?? null;
+}
+
+export function dimensoesValidas({ width, height }: { width: number; height: number }) {
+  return Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0;
+}
+
+export function viewportValido({ x, y, zoom }: Ponto & { zoom: number }) {
+  return Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(zoom) && zoom > 0;
 }

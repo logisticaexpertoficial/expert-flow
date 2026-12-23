@@ -74,7 +74,7 @@ export default function Sistemas() {
                   <CampoLogo sistema={s} onChange={(logo) => alterar(s.id, { logo })} />
                   <div className="min-w-0">
                     <label htmlFor={`nome-${s.id}`} className="mb-1 block text-xs text-gray-500">Nome</label>
-                    <input maxLength={MAX_NOME} id={`nome-${s.id}`} aria-label="Nome do sistema" value={s.nome}
+                    <input autoComplete="off" maxLength={MAX_NOME} id={`nome-${s.id}`} aria-label="Nome do sistema" value={s.nome}
                       onChange={(e) => alterar(s.id, { nome: e.target.value })}
                       className={`w-full rounded-md border border-gray-200 px-2 py-1 text-sm font-semibold text-gray-900 ${foco}`} />
                     <p className="mt-2 text-xs text-gray-500" title={`Atual: ${formatarNumero(uso.atual)} · Proposto: ${formatarNumero(uso.proposto)} · ${plural(uso.fluxos, "fluxo", "fluxos")}. Cada versão conta separadamente.`}>

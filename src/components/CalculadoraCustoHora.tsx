@@ -8,7 +8,7 @@ import { lerCampo, MAXIMO } from "@/lib/limitesNumericos";
 
 const CAMPOS = [
   { id: "salario", rotulo: "Salário mensal (R$)", maximo: MAXIMO.salarioMensal },
-  { id: "encargos", rotulo: "Encargos/benefícios (%)", maximo: MAXIMO.encargosPercentual },
+  { id: "encargos", rotulo: "Encargos e benefícios (%)", maximo: MAXIMO.encargosPercentual },
   { id: "horas", rotulo: "Horas/mês", maximo: MAXIMO.horasPorMes },
 ] as const;
 
@@ -22,14 +22,15 @@ export default function CalculadoraCustoHora({ aplicar }: { aplicar: (valor: num
   const erros = lidos.filter((l) => l.erro);
   const bruto = erros.length ? null : calcularCustoHora(lidos[0].valor, lidos[1].valor, lidos[2].valor);
   const acima = bruto !== null && bruto > MAXIMO.custoHora;
-  const custo = acima ? null : bruto;
+  // Teste de 23/12: o campo recebia 27,0454545455; aplica em centavos, o mesmo valor que a tela mostra.
+  const custo = acima || bruto === null ? null : Math.round(bruto * 100) / 100;
   return <details className="col-span-2 text-xs max-sm:order-2 text-gray-500">
     <summary className="w-fit cursor-pointer rounded-md focus-visible:ring-2 focus-visible:ring-blue-500">Calcular a partir do salário</summary>
     <div className="mt-3 grid grid-cols-3 gap-3 rounded-md bg-gray-50 p-3 text-gray-700 max-sm:grid-cols-1">
       {lidos.map((c) => (
-        <label key={c.id} className="flex flex-col justify-between">
+        <label key={c.id} className="flex min-w-0 flex-col justify-between break-words [hyphens:none]">
           {c.rotulo}
-          <input
+          <input autoComplete="off"
             inputMode="decimal"
             value={textos[c.id]}
             maxLength={20}

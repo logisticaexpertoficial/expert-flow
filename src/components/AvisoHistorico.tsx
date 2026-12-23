@@ -13,13 +13,14 @@ const TEXTO = {
 /** Confirmação passageira do Ctrl+Z / Ctrl+Shift+Z (não é controle permanente: some em 2,5 s). */
 export default function AvisoHistorico() {
   const aviso = useBlueprint((s) => s.avisoHistorico);
+  const [avisoInicial] = useState(aviso);
   const [visivel, setVisivel] = useState(false);
   useEffect(() => {
-    if (!aviso) return;
+    if (!aviso || aviso === avisoInicial) return;
     setVisivel(true);
     const t = setTimeout(() => setVisivel(false), 2500);
     return () => clearTimeout(t);
-  }, [aviso]);
+  }, [aviso, avisoInicial]);
   return (
     <div
       // Região viva sem role="status": anuncia a leitores de tela sem competir com o status "Salvo".

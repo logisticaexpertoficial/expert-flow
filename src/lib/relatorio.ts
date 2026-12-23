@@ -5,13 +5,18 @@ import { custoEtapa, pendenciasRelatorio, resumoCenario, situacaoCusto, type Pen
 import { oportunidades } from "./oportunidades.ts";
 import { ehAtividade } from "./elementos.ts";
 import { tipoAtividadeEfetivo } from "./tipoAtividade.ts";
+import { checarFluxo } from "./checarFluxo.ts";
+import { custoRecurso } from "./recursos.ts";
 import type { Cliente, Fluxo, ModoExecucao, Sistema, TipoAtividade } from "./tipos.ts";
 
 // Conteúdo executivo do relatório de consultoria (F2): números da capa, quadro Atual × Proposto,
 // oportunidades priorizadas e avisos. Puro (sem React), para testar o que vai para o PDF.
 
-/** Horas produtivas de uma pessoa em tempo integral por mês (220 h CLT menos pausas/ausências). */
-export const HORAS_FTE_MES = 176;
+/**
+ * Horas de uma pessoa em tempo integral por mês. Teste de 23/12: o relatório usava 176 h enquanto o custo/hora
+ * dos cargos é calculado sobre 220 h (CLT); agora as duas contas usam a mesma base.
+ */
+export const HORAS_FTE_MES = 220;
 
 export type FormatoLinha = "brl" | "horas" | "numero";
 
@@ -55,6 +60,10 @@ export type ResumoExecutivo = {
   sistemas: Sistema[];
   sistemasNovos: Sistema[];
   sistemasRemovidos: Sistema[];
+  /** Teste de 23/12: avisos do desenho ainda abertos (os mesmos da barra de status do app), por cenário. */
+  avisosAbertos: { cenario: "atual" | "proposto"; texto: string }[];
+  /** Teste de 23/12: equipamentos com custo cadastrados que nenhuma atividade de nenhum fluxo usa (não entram no total). */
+  equipamentosSemVinculo: { nome: string; mensal: number }[];
 };
 
 /** Linhas que só aparecem quando há valor (não poluem fluxos sem subprocesso/equipamento). */
@@ -152,7 +161,24 @@ export function resumoExecutivo(fluxo: Fluxo, cliente: Cliente): ResumoExecutivo
     sistemas: [...vistos.values()],
     sistemasNovos: comp?.sistemasNovos ?? [],
     sistemasRemovidos: comp?.sistemasRemovidos ?? [],
+    avisosAbertos: avisosAbertos(fluxo, cliente),
+    equipamentosSemVinculo: equipamentosSemVinculo(cliente),
   };
+}
+
+function avisosAbertos(fluxo: Fluxo, cliente: Cliente): ResumoExecutivo["avisosAbertos"] {
+  const lista = (cenario: "atual" | "proposto", c: Fluxo["atual"]) =>
+    [...new Set(checarFluxo(c, cliente).map((p) => p.texto))].map((texto) => ({ cenario, texto }));
+  return [...lista("atual", fluxo.atual), ...(fluxo.proposto ? lista("proposto", fluxo.proposto) : [])];
+}
+
+function equipamentosSemVinculo(cliente: Cliente): ResumoExecutivo["equipamentosSemVinculo"] {
+  const usados = new Set(cliente.fluxos.flatMap((f) => [f.atual, ...(f.proposto ? [f.proposto] : [])])
+    .flatMap((c) => c.nodes.flatMap((n) => n.data.recursoIds ?? [])));
+  return (cliente.recursos ?? [])
+    .filter((r) => !usados.has(r.id))
+    .map((r) => ({ nome: r.nome || "Sem nome", mensal: custoRecurso(r).mensal }))
+    .filter((r) => r.mensal > 0);
 }
 
 export function variacaoHoras(horasLiberadas: number) {

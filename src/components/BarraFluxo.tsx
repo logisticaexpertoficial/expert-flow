@@ -39,7 +39,7 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
     `flex items-center gap-1.5 rounded-md px-2 py-1 text-sm whitespace-nowrap ${foco} ${ativo ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`;
 
   return (
-    <div className="flex min-w-[18rem] flex-1 items-center gap-2 sm:max-xl:flex-wrap max-sm:min-w-0 max-sm:justify-end max-sm:gap-1" data-testid="barra-fluxo">
+    <div className="flex min-w-[18rem] flex-1 items-center gap-2 sm:flex-wrap max-sm:min-w-0 max-sm:justify-end max-sm:gap-1" data-testid="barra-fluxo">
       {/* A7: o nome usa a largura disponível (encolhe só quando falta espaço); title = nome completo. */}
       {origemFluxos.map((id, i) => { const pai = cliente.fluxos.find((f) => f.id === id); return pai ? <span key={`${id}-${i}`} className="flex items-center gap-2 text-sm"><button className="text-blue-700 hover:underline" onClick={() => selecionar({ fluxoId: id, origemFluxos: origemFluxos.slice(0, i), etapaSelecionadaId: null })}>{nomeExibicaoFluxo(limparNomeExemplo(pai.nome))}</button><span>›</span></span> : null; })}
       {/* No celular com Proposto o nome não cabe aqui: aparece na faixa de estado, embaixo do desenho. */}

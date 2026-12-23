@@ -47,8 +47,11 @@ test("tabela: '1.000' vale mil; valor inválido explica o motivo e não muda a c
     expect(balao.x + balao.width).toBeLessThanOrEqual(1440);
     if (ruim === "abc") await foto(page, "tabela-erro");
     await campo.blur();
-    await expect(campo).toHaveValue("1.000");
-    await expect(page.getByTestId("erro-campo-numero")).toContainText("Mantivemos 1.000");
+    // Teste de 23/12: o texto digitado fica (marcado), e a conta segue com o último valor válido.
+    await expect(campo).toHaveValue(ruim);
+    await expect(campo).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByTestId("erro-campo-numero")).toContainText("Não entrou na conta: continua valendo 1.000");
+    await expect(linha).toContainText("20.000,00");
   }
   await page.reload();
   await expect(page.getByRole("textbox", { name: "Vezes/mês de Conferir guias" })).toHaveValue("1.000");

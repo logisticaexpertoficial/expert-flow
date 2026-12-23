@@ -9,6 +9,7 @@ import { erroReferencia } from "@/lib/subprocessos";
 import { useFluxoAtual } from "@/lib/store";
 import { usePreferencias } from "@/lib/preferencias";
 import { atribuirRaias } from "@/lib/raias";
+import { excluirReligando } from "@/lib/religar";
 import { tamanhoNo, tipoDoNo } from "@/lib/elementos";
 import { fasesOrdenadas, posicaoLivre, tamanhoNovo, TOPO_FASE, FOLGA_CARD } from "@/lib/posicaoNova";
 import { useEffect, useRef, useState } from "react";
@@ -103,16 +104,15 @@ export default function PainelEtapa({
   const excluir = async () => {
     const { nome, artigo } = NOME_EXCLUSAO[tipoDoNo(etapa)];
     if (!(await confirmar(`Excluir ${artigo} ${nome} "${d.label}"?`))) return;
-    atualizarCenario((c) =>
-      atribuirRaias({
-        nodes: c.nodes.filter((n) => n.id !== etapa.id),
-        edges: c.edges.filter(
-          (e) => e.source !== etapa.id && e.target !== etapa.id,
-        ),
-      }),
-    );
+    let religadas = 0;
+    atualizarCenario((c) => {
+      const r = excluirReligando(c, [etapa.id]);
+      religadas = r.religadas;
+      return atribuirRaias(r.cenario);
+    });
     selecionar({ etapaSelecionadaId: null });
-    avisarExclusao(`${nome[0].toUpperCase()}${nome.slice(1)} "${d.label}" ${artigo === "a" ? "excluída" : "excluído"}.`);
+    avisarExclusao(`${nome[0].toUpperCase()}${nome.slice(1)} "${d.label}" ${artigo === "a" ? "excluída" : "excluído"}` +
+      (religadas ? ", e o fluxo foi religado." : "."));
   };
 
   // Painel dos elementos sem custo próprio (raia, subprocesso, início, fim, decisão): layout enxuto —
@@ -139,7 +139,7 @@ export default function PainelEtapa({
               </>
             ) : etapa.type === "subprocesso" ? "Subprocesso" : "Elemento"}
           </span>
-          <input maxLength={MAX_NOME}
+          <input autoComplete="off" maxLength={MAX_NOME}
             aria-label="Nome do elemento"
             className="-mx-1 w-full rounded-md px-1 py-0.5 text-base font-semibold break-words [hyphens:none] text-gray-900 hover:bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={d.label}
@@ -295,7 +295,7 @@ export default function PainelEtapa({
           </button>
           <MenuAtividade className="ml-1 max-sm:ml-auto" excluir={excluir} />
         </div>
-        <input maxLength={MAX_NOME}
+        <input autoComplete="off" maxLength={MAX_NOME}
           type="text"
           aria-label="Nome do elemento"
           value={d.label}
@@ -345,8 +345,8 @@ export default function PainelEtapa({
 
       <VinculosAtividade d={d} cliente={cliente} alterar={alterar} />
 
-      <label className="flex items-center gap-2 text-xs text-gray-700" title={infoTipo.descricao}>
-        <span className="shrink-0">Tipo da atividade</span>
+      <label className="flex items-center gap-2 text-xs text-gray-700" title={`${infoTipo.descricao} Só classifica a atividade no desenho; a conta usa o modo de execução.`}>
+        <span className="shrink-0">Tipo da atividade <span className="text-gray-500">(desenho)</span></span>
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <IconeTipoAtividade {...tipoAtividade} decorativo />
           <select

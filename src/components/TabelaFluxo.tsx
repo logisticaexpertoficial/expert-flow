@@ -96,7 +96,7 @@ export default function TabelaFluxo({
             <ArrowLeft size={14} aria-hidden="true" /> Voltar a {voltar.nome}
           </button>
         )}
-        <input
+        <input autoComplete="off"
           type="search"
           aria-label="Buscar atividade, cargo ou sistema"
           placeholder="Buscar atividade, cargo ou sistema"

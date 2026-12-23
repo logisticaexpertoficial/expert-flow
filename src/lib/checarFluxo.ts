@@ -21,6 +21,28 @@ function alcance(inicios: string[], vizinhos: Map<string, string[]>): Set<string
   return visto;
 }
 
+/**
+ * Agrupa um conjunto de elementos com o mesmo problema pelas suas "pontas": as que não têm vizinho do lado
+ * `ladoRaiz` dentro do problema (ex.: o primeiro elemento sem entrada). Cada ponta leva os que vêm depois dela.
+ */
+function causasRaiz(conjunto: Set<string>, ladoRaiz: Map<string, string[]>, seguinte: Map<string, string[]>) {
+  const cobertos = new Set<string>();
+  const causas: { raiz: string; outros: number }[] = [];
+  const cobrir = (raiz: string) => {
+    const regiao = new Set([raiz]);
+    const fila = [raiz];
+    while (fila.length) for (const v of seguinte.get(fila.pop()!) ?? []) {
+      if (conjunto.has(v) && !regiao.has(v) && !cobertos.has(v)) { regiao.add(v); fila.push(v); }
+    }
+    regiao.forEach((id) => cobertos.add(id));
+    causas.push({ raiz, outros: regiao.size - 1 });
+  };
+  for (const id of conjunto) if (!(ladoRaiz.get(id) ?? []).some((v) => conjunto.has(v))) cobrir(id);
+  // Ciclo sem ponta: cada elemento ainda não citado abre sua própria linha.
+  for (const id of conjunto) if (!cobertos.has(id)) cobrir(id);
+  return causas;
+}
+
 export function checarFluxo(cenario: Cenario, cliente: Pick<Cliente, "cargos" | "fluxos">): Problema[] {
   const elementos = cenario.nodes.filter((n) => tipoDoNo(n) !== "raia");
   if (!elementos.length) return [];
@@ -54,17 +76,22 @@ export function checarFluxo(cenario: Cenario, cliente: Pick<Cliente, "cargos" | 
   // 3) Alcance: o que não é alcançado pelo Início e o que não chega ao Fim.
   const inicios = elementos.filter((n) => tipoDoNo(n) === "inicio").map((n) => n.id);
   const fins = elementos.filter((n) => tipoDoNo(n) === "fim").map((n) => n.id);
+  // Teste de 23/12: uma ligação faltando virava 10 linhas (uma por elemento depois dela). Agora cada causa raiz vira
+  // uma linha só, no elemento onde o caminho parte, com a contagem do que ficou de fora.
   if (inicios.length) {
     const alcancados = alcance(inicios, adiante);
-    for (const n of elementos) {
-      // Sem nenhuma ligação, o aviso "não está ligada a nada" já cobre.
-      if (!alcancados.has(n.id) && comLigacao.has(n.id)) problemas.push({ gravidade: "atencao", texto: `"${nome(n)}" não é alcançada a partir do Início.`, elementoId: n.id });
+    const fora = new Set(elementos.filter((n) => !alcancados.has(n.id) && comLigacao.has(n.id)).map((n) => n.id));
+    for (const { raiz, outros } of causasRaiz(fora, atras, adiante)) {
+      problemas.push({ gravidade: "atencao", elementoId: raiz,
+        texto: `"${nome(porId.get(raiz)!)}" não é alcançada a partir do Início${outros ? ` (nem ${outros === 1 ? "o elemento seguinte" : `os ${outros} elementos seguintes`})` : ""}.` });
     }
   }
   if (fins.length) {
     const chegam = alcance(fins, atras);
-    for (const n of elementos) {
-      if (!chegam.has(n.id) && comLigacao.has(n.id)) problemas.push({ gravidade: "atencao", texto: `De "${nome(n)}" não há caminho até um Fim.`, elementoId: n.id });
+    const presos = new Set(elementos.filter((n) => !chegam.has(n.id) && comLigacao.has(n.id)).map((n) => n.id));
+    for (const { raiz, outros } of causasRaiz(presos, adiante, atras)) {
+      problemas.push({ gravidade: "atencao", elementoId: raiz,
+        texto: `De "${nome(porId.get(raiz)!)}" não há caminho até um Fim${outros ? ` (nem ${outros === 1 ? "do elemento anterior" : `dos ${outros} elementos anteriores`})` : ""}.` });
     }
   }
 

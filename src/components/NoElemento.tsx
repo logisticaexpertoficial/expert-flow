@@ -281,9 +281,18 @@ function NoElemento({
             <>
               {type === "subprocesso" ? (
                 <TituloCanvas nome={data.label} testId="titulo-subprocesso" fonte={fonteTitulo} className="relative w-full font-medium leading-snug text-gray-800" />
-              ) : <span title={data.label} className={`relative max-w-full [hyphens:none] text-gray-800 leading-snug ${circulo ? "whitespace-nowrap px-0 text-center" : `px-1 break-words line-clamp-3`}`} style={{ fontSize: distante ? Math.max(13, Math.round(fonte * 0.65)) : circulo ? 12 : 13 }}>
-                {data.label}
-              </span>}
+              ) : (
+                // Teste de 23/12: "divergênc-ia" e "Carga na doca" saindo do círculo. Quebra só entre palavras;
+                // a fonte diminui até a palavra mais longa caber na área útil do losango/círculo, e o resto vira "…".
+                <TituloCanvas
+                  nome={data.label}
+                  linhas={circulo ? 2 : 3}
+                  fonte={distante ? Math.max(13, Math.round(fonte * 0.65)) : circulo ? 12 : 13}
+                  fonteMinima={circulo ? 8 : 9}
+                  testId="titulo-elemento"
+                  className={`relative text-center leading-snug text-gray-800 ${circulo ? "w-[50px]" : "w-[78px]"}`}
+                />
+              )}
               {type === "subprocesso" && (
                 <button
                   className="nodrag nopan relative text-blue-700"

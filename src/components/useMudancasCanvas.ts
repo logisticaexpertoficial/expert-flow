@@ -17,6 +17,7 @@ import { plural } from "@/lib/formato";
 import { avisarExclusao } from "./AvisoDesfazer";
 import { tamanhoNo, tipoDoNo } from "@/lib/elementos";
 import { validarReconexao } from "@/lib/conectar";
+import { ligacoesParaReligar } from "@/lib/religar";
 import { ALTURA_FASE_RECOLHIDA, ocultosPorFasesRecolhidas } from "@/lib/fases";
 import { recolhidasDoFluxo, useFasesRecolhidas } from "@/lib/fasesRecolhidas";
 import { classificarMudancas, moverConteudo } from "@/lib/raias";
@@ -76,6 +77,8 @@ export function useMudancasCanvas(cenario: Cenario | undefined, fluxo: Fluxo | n
   const nosRef = useRef(nosCanvas);
   nosRef.current = nosCanvas;
   const gestoRef = useRef({ n: 0, arrastando: false });
+  // Ligações de antes de uma exclusão, guardadas só até o fim da tarefa (o React Flow exclui ligações, depois nós).
+  const arestasAntesDaExclusao = useRef<Aresta[] | null>(null);
   const onNodesChange = useCallback(
     (changes: NodeChange[]) =>
     {
@@ -111,23 +114,38 @@ export function useMudancasCanvas(cenario: Cenario | undefined, fluxo: Fluxo | n
         setNosTransitorios(null);
       }
       const op = comGesto(opcoesDasMudancas(uteis), uteis, gestoRef.current);
+      const idsExcluidos = uteis.flatMap((ch) => ch.type === "remove" ? [ch.id] : []);
+      let religadas = 0;
       atualizarCenario((c) => {
-        const proximo = { ...c, nodes: comoEtapas(applyNodeChanges(uteis, comoNodes(c.nodes))) };
+        // O React Flow já tirou as ligações dos excluídos (na mesma tarefa): usa as de antes para religar o caminho.
+        const novas = idsExcluidos.length
+          ? ligacoesParaReligar({ ...c, edges: arestasAntesDaExclusao.current ?? c.edges }, idsExcluidos)
+          : [];
+        religadas = novas.length;
+        const proximo = {
+          ...c,
+          nodes: comoEtapas(applyNodeChanges(uteis, comoNodes(c.nodes))),
+          edges: novas.length ? [...c.edges, ...novas] : c.edges,
+        };
         // Selecionar ou medir não deve reatribuir cargos e sistemas das fases.
         return op.historico === false ? proximo : moverConteudo(c, proximo, classificarMudancas(uteis));
       }, op);
       const excluidos = uteis.filter((ch) => ch.type === "remove").length;
       // O React Flow exclui as ligações na mesma tarefa: o aviso espera, para o Desfazer trazer tudo de volta.
-      if (excluidos) setTimeout(() => avisarExclusao(plural(excluidos, "elemento excluído", "elementos excluídos")), 0);
+      if (excluidos) setTimeout(() => avisarExclusao(plural(excluidos, "elemento excluído", "elementos excluídos") +
+        (religadas ? `; ${plural(religadas, "ligação refeita", "ligações refeitas")} para o fluxo não partir` : "")), 0);
     },
     [atualizarCenario],
   );
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) =>
-      atualizarCenario((c) => ({
-        ...c,
-        edges: comoArestas(applyEdgeChanges(changes, comoEdges(c.edges))),
-      }), comGesto(opcoesDasMudancas(changes), changes, gestoRef.current)),
+      atualizarCenario((c) => {
+        if (changes.some((ch) => ch.type === "remove") && !arestasAntesDaExclusao.current) {
+          arestasAntesDaExclusao.current = c.edges;
+          setTimeout(() => { arestasAntesDaExclusao.current = null; }, 0);
+        }
+        return { ...c, edges: comoArestas(applyEdgeChanges(changes, comoEdges(c.edges))) };
+      }, comGesto(opcoesDasMudancas(changes), changes, gestoRef.current)),
     [atualizarCenario],
   );
   const aoAtualizarAresta = useCallback((aresta: Edge, proposta: Connection) => {

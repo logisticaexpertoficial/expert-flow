@@ -25,7 +25,7 @@ export default function EditorMarca() {
   const campo = (k: "nome" | "empresa" | "contato", rotulo: string, dica: string) => (
     <label className="block text-sm">
       <span className="mb-1 block text-gray-600">{rotulo}</span>
-      <input value={rascunho[k]} maxLength={120} placeholder={dica} onChange={(e) => { setEstado(""); setRascunho({ ...rascunho, [k]: e.target.value }); }} className="w-full rounded-md border px-2 py-1" />
+      <input autoComplete="off" value={rascunho[k]} maxLength={120} placeholder={dica} onChange={(e) => { setEstado(""); setRascunho({ ...rascunho, [k]: e.target.value }); }} className="w-full rounded-md border px-2 py-1" />
     </label>
   );
 

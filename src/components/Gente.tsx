@@ -81,7 +81,7 @@ export default function Gente() {
                 <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_8.5rem] gap-x-3 gap-y-2 max-sm:grid-cols-2">
                   <div className="min-w-0 max-sm:col-span-2">
                     <label className="mb-1 block text-xs text-gray-500" htmlFor={`nome-${cargo.id}`}>Nome</label>
-                    <input maxLength={MAX_NOME}
+                    <input autoComplete="off" maxLength={MAX_NOME}
                       id={`nome-${cargo.id}`}
                       value={cargo.nome}
                       onChange={(e) => alterar(cargo.id, { nome: e.target.value })}

@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## [0.10.2] - 2026-12-23
+
+- O desenho abre enquadrado e libera os cards cobertos após a edição. Excluir um elemento intermediário reconecta o caminho.
+- A barra superior se adapta à largura disponível. Os selos indicam atividades novas em qualquer zoom e o aviso de desfazer não reaparece ao voltar do relatório.
+- Ajustes na validação de campos, na calculadora de custo por hora e nos diagnósticos e indicadores do relatório.
+
 ## 0.10.1 — IA à vista e celular real
 
 ### IA

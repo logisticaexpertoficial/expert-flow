@@ -1,6 +1,6 @@
 {
   "name": "expert-flow",
-  "version": "0.10.0",
+  "version": "0.10.2",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3456",
@@ -8,7 +8,7 @@
     "start": "next start -p 3456",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "NEXT_DIST_DIR=.next-e2e next build && playwright test",
+    "test:e2e": "sh scripts/build-e2e.sh && playwright test",
     "lint": "eslint . --max-warnings=0",
     "verificar": "npm run lint && npm run typecheck && npm test"
   },

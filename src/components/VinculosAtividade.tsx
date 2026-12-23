@@ -145,7 +145,7 @@ export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaDat
           );
         })}
       </div>
-      <p className="mt-1 text-xs text-gray-600">{INFO_MODO[d.modo].descricao}</p>
+      <p className="mt-1 text-xs text-gray-600">{INFO_MODO[d.modo].descricao} <span className="text-gray-500">É o modo que entra na conta.</span></p>
       {d.modo === "automatica" && d.tempoMinutos > 0 && (
         <button type="button" onClick={() => alterar({ tempoMinutos: 0 })} className={`mt-1 rounded-md text-left text-xs text-blue-700 hover:underline ${foco}`}>
           Zerar tempo de pessoa (custo só dos sistemas)
@@ -242,7 +242,7 @@ function Lista({ info, opcoes, escolher, criar, gerenciar, fechar }: {
 
   return (
     <div ref={caixa} data-testid={`lista-${info.id}`} role={unico ? "radiogroup" : "group"} aria-label={`Escolher ${info.rotulo.toLowerCase()}`} onKeyDown={teclado} className="mb-2 scroll-mb-36 rounded-lg bg-gray-100 p-1.5">
-      <input
+      <input autoComplete="off"
         ref={campo}
         value={busca}
         maxLength={MAX_NOME}

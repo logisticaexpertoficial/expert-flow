@@ -81,7 +81,7 @@ export default function PaletaComandos({ cliente, cenario, visao, temProposto, o
         className="w-full max-w-[520px] overflow-hidden rounded-xl border border-gray-300 bg-white shadow-2xl">
         <div className="flex items-center gap-2 border-b px-3 py-2.5">
           <Search className="h-4 w-4 shrink-0 text-gray-600" aria-hidden />
-          <input ref={campo} data-testid="paleta-campo" value={consulta} role="combobox" aria-expanded aria-controls={listaId}
+          <input autoComplete="off" ref={campo} data-testid="paleta-campo" value={consulta} role="combobox" aria-expanded aria-controls={listaId}
             aria-activedescendant={total ? `${listaId}-${Math.min(ativo, total - 1)}` : undefined} aria-label="Buscar atividade ou comando"
             onChange={(e) => { setConsulta(e.target.value); setAtivo(0); }} onKeyDown={aoTeclarNoCampo}
             placeholder="Buscar atividade, cargo ou comando…" className={`min-w-0 flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-600 ${foco} rounded-md`} />

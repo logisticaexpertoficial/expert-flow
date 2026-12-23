@@ -136,7 +136,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
           <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-x-3 gap-y-2">
             <div className="col-span-2 min-w-0">
               <label htmlFor={`nome-${r.id}`} className={rotulo}>Nome</label>
-              <input maxLength={MAX_NOME} id={`nome-${r.id}`} aria-label="Nome do equipamento" value={r.nome}
+              <input autoComplete="off" maxLength={MAX_NOME} id={`nome-${r.id}`} aria-label="Nome do equipamento" value={r.nome}
                 onChange={(e) => onAlterar({ nome: e.target.value })}
                 className={`${campo} font-semibold text-gray-900`} />
             </div>
@@ -198,7 +198,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
             {r.tipo === TIPO_OUTRO && !criandoTipo && (
               <div className="col-span-2 min-w-0">
                 <label htmlFor={`tipo-outro-${r.id}`} className={rotulo}>Qual tipo?</label>
-                <input
+                <input autoComplete="off"
                   id={`tipo-outro-${r.id}`}
                   data-testid="tipo-personalizado"
                   aria-label="Tipo personalizado do equipamento"
@@ -313,7 +313,7 @@ export function ItemRecurso({ r, usoTotal, usoTitulo, sistemas, tipos, usoTipos,
 
           <div>
             <label htmlFor={`notas-${r.id}`} className="sr-only">Notas</label>
-            <input maxLength={10_000} id={`notas-${r.id}`} aria-label="Notas do equipamento" value={r.notas} placeholder="Notas (opcional)"
+            <input autoComplete="off" maxLength={10_000} id={`notas-${r.id}`} aria-label="Notas do equipamento" value={r.notas} placeholder="Notas (opcional)"
               onChange={(e) => onAlterar({ notas: e.target.value })} className={`${campo} text-gray-700`} />
           </div>
 
@@ -344,7 +344,7 @@ function NovoTipo({ onCriar, onCancelar, className = "", autoFocus = true }: {
   return (
     <div className={`min-w-0 ${className}`} data-testid="novo-tipo">
       <div className="flex items-center gap-1.5">
-        <input
+        <input autoComplete="off"
           aria-label="Nome do novo tipo"
           data-esc-local=""
           value={nome}
@@ -402,7 +402,7 @@ function LinhaTipo({ t, uso, onRenomear, onExcluir }: {
   return (
     <li data-testid="linha-tipo" className="py-1">
       <div className="flex items-center gap-1.5">
-        <input
+        <input autoComplete="off"
           aria-label={`Nome do tipo ${t.nome}`}
           data-esc-local=""
           value={nome}

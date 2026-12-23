@@ -178,7 +178,7 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
   await page.getByLabel("Nome", { exact: true }).fill("Analista");
   await page.getByText("Calcular a partir do salário", { exact: true }).click();
   await page.getByLabel("Salário mensal (R$)").fill("13.200,00");
-  await page.getByLabel("Encargos/benefícios (%)").fill("50");
+  await page.getByLabel("Encargos e benefícios (%)").fill("50");
   await page.getByLabel("Horas/mês").fill("0");
   await expect(page.getByRole("button", { name: "Aplicar", exact: true })).toBeDisabled();
   await page.getByLabel("Horas/mês").fill("220");

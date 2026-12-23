@@ -170,7 +170,7 @@ export default function Home() {
         {textoLongo && <p role="status" className="bg-amber-50 px-3 text-sm">Há textos salvos acima de 10.000 caracteres. Foram preservados; exporte um backup antes de editar.</p>}
         {/* Barra única: navegação ([), onde estou (cliente / fluxo), controles do fluxo e salvamento.
             v0.7.0 — no celular, 1 linha: ☰ · fluxo · cenário · ⋯ (o resto mora no menu "Mais ações"). */}
-        <header className="border-b bg-white px-3 py-1.5 flex items-center gap-3 min-h-[44px] max-xl:flex-wrap max-sm:gap-x-1.5 max-sm:gap-y-1 max-sm:px-1.5 max-sm:py-0">
+        <header className="border-b bg-white px-3 py-1.5 flex flex-wrap items-center gap-3 min-h-[44px] max-sm:gap-x-1.5 max-sm:gap-y-1 max-sm:px-1.5 max-sm:py-0">
           <button
             onClick={() => alternarLayout("nav")}
             aria-pressed={nav}
@@ -180,7 +180,7 @@ export default function Home() {
           >
             <Menu size={18} aria-hidden="true" />
           </button>
-          <h1 className={`min-w-0 max-w-[20rem] max-xl:max-w-[7rem] shrink truncate text-sm font-semibold text-gray-500 ${cliente && fluxo && nav ? "sm:max-2xl:sr-only" : ""} ${cliente && fluxo ? "max-sm:hidden" : "max-sm:flex-1"}`} title={cliente?.nome}>
+          <h1 className={`min-w-0 max-w-[20rem] max-xl:max-w-[7rem] shrink truncate text-sm font-semibold text-gray-500 ${cliente && fluxo && nav ? "sm:max-2xl:sr-only" : ""} ${cliente && fluxo && !nav ? "max-2xl:max-w-[11rem]" : ""} ${cliente && fluxo ? "max-sm:hidden" : "max-sm:flex-1"}`} title={cliente?.nome}>
             {cliente ? <button title="Visão do cliente" onClick={() => useBlueprint.getState().selecionar({ fluxoId: null, etapaSelecionadaId: null })}>{cliente.nome}</button> : "Nenhum cliente selecionado"}
           </h1>
           {cliente?.exemplo && !fluxo && <SeloExemplo />}

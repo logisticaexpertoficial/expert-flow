@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getRectOfNodes, getViewportForBounds, useNodesInitialized, useStoreApi, useReactFlow } from "reactflow";
 
 import { useBlueprint } from "@/lib/store";
 import { tamanhoNo } from "@/lib/elementos";
 import { enquadramentoAbertura, enquadramentoLivre, MARGEM_CONSOLIDADO, ALTURA_PALETA, MARGEM_PALETA, ZOOM_ABERTURA_MINIMO_CELULAR, ZOOM_MINIMO } from "@/lib/lod";
 import { ehCelular, ehRolagemDeTrackpad, usePreferencias } from "@/lib/preferencias";
-import { areaAcimaDaFolha, deslocamentoParaVisivel, projetarNo } from "@/lib/visibilidade";
+import { dimensoesValidas, viewportValido, areaAcimaDaFolha, deslocamentoParaLiberar, EVENTO_RECOLHER_CONSOLIDADO, deslocamentoParaVisivel, projetarNo, type Retangulo } from "@/lib/visibilidade";
 import type { EtapaNode } from "@/lib/tipos";
 import type { Cenario, Fluxo } from "@/lib/tipos";
 
@@ -86,12 +86,17 @@ function useEspacoPressionado() {
 }
 
 export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cenario | undefined, arestaId: string | null) {
-  const { getViewport, setViewport, getNodes } = useReactFlow();
+  const { getViewport, setViewport: aplicar, getNodes } = useReactFlow();
   const lojaFluxo = useStoreApi();
+  const setViewport = useCallback((vp: Parameters<typeof aplicar>[0], opcoes?: { duration: number }) => {
+    if (!dimensoesValidas(lojaFluxo.getState()) || !viewportValido(vp)) return;
+    if (opcoes?.duration && !viewportValido(getViewport())) return;
+    aplicar(vp, opcoes);
+  }, [aplicar, getViewport, lojaFluxo]);
   const nosProntos = useNodesInitialized();
   /** Montagem do desenho ainda sem o ajuste de abertura legível (incrementa no onInit). */
   const [montagem, setMontagem] = useState(0);
-  const ajustada = useRef(0);
+  const ajustada = useRef<{ montagem: number; canvas: Element } | null>(null);
   const espaco = useEspacoPressionado();
   const etapaSelecionadaId = useBlueprint((s) => s.etapaSelecionadaId);
   const painel = usePreferencias((s) => s.painel);
@@ -103,20 +108,28 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
   // enquadra pela largura e alinha no topo; o resto fica a uma rolagem. Se o fluxo invade a margem
   // do card consolidado, reenquadra para o card não cobrir a última coluna. Só uma vez por montagem.
   useEffect(() => {
-    if (!montagem || !nosProntos || ajustada.current === montagem) return;
-    ajustada.current = montagem;
-    if (etapaSelecionadaId) return;
+    if (!montagem || !nosProntos || ajustada.current?.montagem === montagem) return;
+    const canvas = areaDesenho.current?.querySelector(".react-flow");
+    if (!canvas) return;
+    if (etapaSelecionadaId) {
+      ajustada.current = { montagem, canvas };
+      return;
+    }
     const quadro = requestAnimationFrame(() => {
       const { width, height } = lojaFluxo.getState();
       const nos = getNodes();
-      if (!nos.length) return;
+      if (!nos.length || !dimensoesValidas({ width, height })) return;
+      const limites = getRectOfNodes(nos);
+      if (!dimensoesValidas(limites) || !Number.isFinite(limites.x) || !Number.isFinite(limites.y)) return;
       // Mesmo algoritmo do botão Enquadrar: "mostrar tudo" pelos limites dos nós e depois abertura
       // legível. Não parte do viewport atual (o fitView pode ter ficado fora do lugar, com zoom ≥ 0,5).
-      const vp = enquadramentoAbertura(getRectOfNodes(nos), width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo());
+      const vp = enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo());
       // No celular o consolidado fica sobre o canto superior: começa o desenho abaixo dele.
       const ferramentas = areaDesenho.current?.querySelector<HTMLElement>(".react-flow__panel.top.right");
-      if (vp && ehCelular() && ferramentas) vp.y = Math.max(vp.y, ferramentas.offsetTop + ferramentas.offsetHeight + 16 - getRectOfNodes(nos).y * vp.zoom);
-      if (vp) setViewport(ehCelular() ? vp : abaixoDasFerramentas(vp, getRectOfNodes(nos), areaDesenho.current));
+      if (vp && ehCelular() && ferramentas) vp.y = Math.max(vp.y, ferramentas.offsetTop + ferramentas.offsetHeight + 16 - limites.y * vp.zoom);
+      if (!vp || !viewportValido(vp) || !canvas.isConnected) return;
+      setViewport(ehCelular() ? vp : abaixoDasFerramentas(vp, limites, areaDesenho.current));
+      ajustada.current = { montagem, canvas };
     });
     return () => cancelAnimationFrame(quadro);
   }, [montagem, nosProntos, etapaSelecionadaId, getNodes, setViewport, lojaFluxo]);
@@ -126,6 +139,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     if (!nos.length) return;
     const { width, height } = lojaFluxo.getState();
     const limites = getRectOfNodes(nos);
+    if (!dimensoesValidas({ width, height }) || !dimensoesValidas(limites) || !Number.isFinite(limites.x) || !Number.isFinite(limites.y)) return;
     const livre = ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current));
     const vp = livre
       ?? enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo())
@@ -143,6 +157,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
       e.preventDefault();
       e.stopPropagation();
       const v = getViewport();
+      if (!viewportValido(v)) return;
       setViewport({ x: v.x - e.deltaX, y: v.y - e.deltaY, zoom: v.zoom });
     };
     el.addEventListener("wheel", rolar, { capture: true, passive: false });
@@ -163,6 +178,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     // Se a seleção já mantinha o painel aberto, a largura do canvas não muda.
     if (!mudou || outroAberto || visao !== "desenho") return;
     const v = getViewport();
+    if (!viewportValido(v)) return;
     setViewport({ ...v, x: v.x + (painel ? -LARGURA_PAINEL / 2 : LARGURA_PAINEL / 2) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [painel]);
@@ -183,9 +199,12 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
       // Celular: a folha inferior cobre o desenho; o card tem de ficar acima dela.
       const folha = ehCelular() ? painelLateral.current?.getBoundingClientRect() : null;
       const alvo = getNodes().find((n) => n.id === etapaSelecionadaId);
-      if (!desenho || !alvo || alvo.hidden) return;
+      if (!desenho || !dimensoesValidas(desenho) || !alvo || alvo.hidden) return;
+      const posicao = alvo.positionAbsolute ?? alvo.position;
+      if (![posicao.x, posicao.y, alvo.width ?? 0, alvo.height ?? 0].every(Number.isFinite)) return;
       const area = areaAcimaDaFolha(desenho, folha);
       const v = getViewport();
+      if (!viewportValido(v)) return;
       if (pedido && pedido !== atendido.current && pedido.id === alvo.id) {
         atendido.current = pedido;
         const zoom = Math.max(v.zoom, 0.8);
@@ -213,7 +232,10 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     const no = getNodes().find((n) => n.id === etapaSelecionadaId);
     if (!no || !no.width || !no.height || !no.positionAbsolute) return;
     const { width, height } = lojaFluxo.getState();
-    const { zoom } = getViewport();
+    const v = getViewport();
+    if (!viewportValido(v) || !dimensoesValidas({ width, height }) ||
+        ![no.positionAbsolute.x, no.positionAbsolute.y, no.width, no.height].every(Number.isFinite)) return;
+    const { zoom } = v;
     const topo = (height * 0.38) / 2;
     // Espera o duplo toque terminar antes de mover o card (o segundo toque cairia no vazio e desmarcaria).
     const espera = setTimeout(() => {
@@ -223,6 +245,50 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     // Só reage à troca de seleção (não a cada arrasto/zoom do usuário).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etapaSelecionadaId, visao, pedido]);
+
+  // Teste de 23/12: sem seleção, o card de custo volta a flutuar no canto e cobria cards (ex.: o Fim depois de inserir).
+  // Ao voltar para "nada selecionado" ou ao mudar o número de elementos, desloca a visão só o necessário para
+  // nenhum card ficar embaixo dos painéis; se o desenho não cabe, recolhe o card de custo para uma linha.
+  const quantosNos = cenario?.nodes.length ?? 0;
+  useEffect(() => {
+    if (visao !== "desenho" || etapaSelecionadaId || editandoId) return;
+    // Não agendar na montagem, mesmo que a abertura termine entre os dois quadros.
+    const abertura = ajustada.current;
+    if (!abertura || abertura.montagem !== montagem || !abertura.canvas.isConnected) return;
+    let quadro = requestAnimationFrame(() => {
+      // Dois quadros: o card de custo só aparece depois que a seleção some.
+      quadro = requestAnimationFrame(() => {
+        const desenho = areaDesenho.current?.querySelector(".react-flow");
+        if (!desenho || desenho !== abertura.canvas || ajustada.current !== abertura) return;
+        const ret = (el: Element | null | undefined): Retangulo | null => {
+          const r = el?.getBoundingClientRect();
+          return r && dimensoesValidas(r) && [r.left, r.top, r.right, r.bottom].every(Number.isFinite) ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+        };
+        const area = ret(desenho);
+        if (!area) return;
+        const paineis = [
+          desenho.querySelector('[data-testid="consolidado-fluxo"]'),
+          desenho.querySelector('[data-testid="ferramentas-canvas"]'),
+          desenho.querySelector(".react-flow__panel.top.left"),
+          desenho.querySelector(".react-flow__panel.bottom.left:not(.react-flow__controls)"),
+        ].map(ret).filter((r): r is Retangulo => !!r);
+        const nos = Array.from(desenho.querySelectorAll(".react-flow__node:not(.react-flow__node-raia)"))
+          .map(ret).filter((r): r is Retangulo => !!r);
+        const d = deslocamentoParaLiberar(nos, paineis, area);
+        if (!d) {
+          window.dispatchEvent(new CustomEvent(EVENTO_RECOLHER_CONSOLIDADO));
+          return;
+        }
+        if (!d.x && !d.y) return;
+        const v = getViewport();
+        if (!viewportValido(v) || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;
+        setViewport({ x: v.x + d.x, y: v.y + d.y, zoom: v.zoom }, { duration: 250 });
+      });
+    });
+    return () => cancelAnimationFrame(quadro);
+    // Só reage à seleção, à edição e à contagem de elementos (não a cada arrasto/zoom do usuário).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etapaSelecionadaId, editandoId, visao, quantosNos, fluxo?.id]);
 
   return { areaDesenho, painelLateral, setMontagem, enquadrar, espaco, centralizar };
 }

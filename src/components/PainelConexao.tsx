@@ -41,7 +41,7 @@ export default function PainelConexao({
         )}
         <label className="block text-xs font-medium text-gray-700">
           Rótulo
-          <input
+          <input autoComplete="off"
             ref={campo}
             maxLength={MAX_NOME}
             aria-label="Rótulo do conector"

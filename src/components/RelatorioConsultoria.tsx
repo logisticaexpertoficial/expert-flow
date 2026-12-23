@@ -305,7 +305,7 @@ export default function RelatorioConsultoria({
               </ul>
             </div>
           ) : (
-            <p data-testid="relatorio-completo" className="text-sm text-slate-700">✓ Todas as atividades têm tempo, frequência e custo/hora: os totais estão completos.</p>
+            <p data-testid="relatorio-completo" className="text-sm text-slate-700">✓ Todas as atividades têm tempo, frequência e custo/hora: os custos das atividades estão completos.</p>
           )}
           {avisosSub.length > 0 && (
             <ul className="mt-3 list-disc pl-5 text-sm text-amber-800">
@@ -313,6 +313,25 @@ export default function RelatorioConsultoria({
                 <li key={a}>{a}</li>
               ))}
             </ul>
+          )}
+          {/* Teste de 23/12: o relatório dizia "tudo completo" com avisos abertos no app e equipamento fora do total. */}
+          {r.equipamentosSemVinculo.length > 0 && (
+            <div data-testid="relatorio-equipamento-sem-vinculo" className="mt-3 text-sm text-amber-900">
+              <p className="font-medium">Equipamentos cadastrados que não entram no total, porque nenhuma atividade usa:</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                {r.equipamentosSemVinculo.map((e) => <li key={e.nome}>{e.nome}: {formatarBRL(e.mensal, "mês")}</li>)}
+              </ul>
+            </div>
+          )}
+          {r.avisosAbertos.length > 0 && (
+            <div data-testid="relatorio-avisos-abertos" className="mt-3 text-sm text-slate-700">
+              <p className="font-medium">{plural(r.avisosAbertos.length, "ponto do desenho ainda aberto", "pontos do desenho ainda abertos")}:</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                {r.avisosAbertos.map((a, i) => (
+                  <li key={i}>{a.texto}{comp ? ` (${a.cenario === "atual" ? "Atual" : "Proposto"})` : ""}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </Secao>
         )}
@@ -371,7 +390,7 @@ export default function RelatorioConsultoria({
             <li>
               Subprocessos somam pessoas e uso uma vez por fluxo referenciado, {comp ? "no mesmo cenário (ou Atual se não houver Proposto)." : "no cenário Atual."} A mensalidade de cada sistema conta uma única vez no fluxo, mesmo que apareça também nos subprocessos.
             </li>
-            <li>Tempos e volumes mensais informados pela equipe do cliente. Valores sem reajuste ou inflação. {r.premissaInvestimento} Pessoa em tempo integral = {HORAS_FTE_MES} h produtivas/mês.</li>
+            <li>Tempos e volumes mensais informados pela equipe do cliente. Valores sem reajuste ou inflação. {r.premissaInvestimento} Pessoa em tempo integral = {HORAS_FTE_MES} h/mês, a mesma base do cálculo do custo/hora dos cargos.</li>
             {taxasPorCargo && cargosUsados.length > 0 && <li>Custo/hora por cargo: {cargosUsados.map((c) => `${c.nome} ${formatarBRL(c.custoHora)}`).join("; ")}.</li>}
             {manuais.length > 0 && <li>Etapas com custo/hora definido manualmente: {manuais.join("; ")}.</li>}
             {r.pendencias.length > 0 && (

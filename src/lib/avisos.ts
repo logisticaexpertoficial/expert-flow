@@ -51,7 +51,10 @@ export function avisosDoCenario(cenario: Cenario, cliente: Pick<Cliente, "cargos
 
     if (tipo === "etapa") {
       const d = n.data;
-      if ((d.modo === "sistema" || d.modo === "automatica") && d.sistemaIds.length === 0) {
+      // Teste de 23/12: o modo que veio de uma sugestão do próprio app (sem mudança manual) é uma hipótese do Proposto,
+      // com sistema ainda a escolher; não vira pendência.
+      const modoDaSugestao = d.sugestaoAplicada?.depois?.modo !== undefined && d.sugestaoAplicada.depois.modo === d.modo;
+      if ((d.modo === "sistema" || d.modo === "automatica") && d.sistemaIds.length === 0 && !modoDaSugestao) {
         avisos.push({ texto: `"${nome(n)}" é ${d.modo === "sistema" ? "de Sistema" : "Automática"}, mas não tem sistema marcado.`, elementoId: n.id });
       }
       if (d.tempoMinutos > 0 && custoHoraEfetivo(d, cliente.cargos).origem === "sem-custo") {

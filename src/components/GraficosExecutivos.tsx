@@ -7,7 +7,9 @@ import {
 } from "@/lib/graficosExecutivos";
 
 const tons = ["#1e3954", "#94a3b8", "#0f766e"];
-const sinal = (v: number) => (v > 0 ? "+" : "") + brl(v);
+// Teste de 23/12: a ponte mostrava "−" para economia e o ranking "+" para a mesma economia. Os dois agora dizem
+// em palavras o que é (economia ou aumento), sempre com o valor positivo.
+const economiaOuAumento = (economia: number) => (economia < 0 ? "aumento de " : "economia de ") + brl(Math.abs(economia));
 
 function Quadro({ titulo, resumo, children }: { titulo: string; resumo: string[]; children: ReactNode }) {
   return <figure role="img" aria-label={[titulo, ...resumo].join(". ")}
@@ -34,7 +36,7 @@ export function GraficoPonteEconomia({ c }: { c: Comparativo }) {
   const { atual, proposto, degraus } = dadosPonteEconomia(c);
   const linhas = [
     { texto: "Atual · " + brl(atual / 100), de: 0, ate: atual, cor: tons[0] },
-    ...degraus.map(d => ({ texto: d.nome + " · " + sinal(d.valor / 100), de: d.inicio, ate: d.fim, cor: d.valor < 0 ? tons[2] : "#b45309" })),
+    ...degraus.map(d => ({ texto: d.nome + " · " + economiaOuAumento(-d.valor / 100), de: d.inicio, ate: d.fim, cor: d.valor < 0 ? tons[2] : "#b45309" })),
     { texto: "Proposto · " + brl(proposto / 100), de: 0, ate: proposto, cor: tons[0] },
   ];
   const max = Math.max(1, ...linhas.map(l => l.ate));
@@ -47,7 +49,7 @@ export function GraficoRankingEconomia({ c }: { c: Comparativo }) {
   const itens = dadosRankingEconomia(c);
   if (!itens.length) return null;
   const max = Math.max(...itens.map(i => Math.abs(i.valor)));
-  const textos = itens.map(i => i.nome + " · " + sinal(i.valor));
+  const textos = itens.map(i => i.nome + " · " + economiaOuAumento(i.valor));
   return <Quadro titulo="Economia por atividade · custo direto mensal" resumo={["− aumento, + economia", ...textos]}>
     <div className="flex justify-between text-xs"><span>− Aumento</span><span>0</span><span>+ Economia</span></div>
     {itens.map(({ valor }, i) => <Barra key={i} texto={textos[i]} eixo={50}

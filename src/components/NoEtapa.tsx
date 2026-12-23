@@ -169,7 +169,7 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
           data-testid="delta-atividade"
           data-sinal={dif!.delta < 0 ? "economia" : "aumento"}
           title={difTitulo}
-          className={`absolute -right-1 bottom-0 z-[3] translate-y-1/2 whitespace-nowrap rounded-full px-1.5 leading-4 tabular-nums ring-1 ${difCor}`}
+          className={`absolute right-1 bottom-0 z-[3] translate-y-1/2 whitespace-nowrap rounded-full px-1.5 leading-4 tabular-nums ring-1 ${difCor}`}
           style={{ fontSize: 11 }}
         >
           {difTexto}
@@ -198,8 +198,8 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
                 </span>
                 {difTexto ? (
                   // De longe a etiqueta ocupa a linha do "/mês", dentro do card: na borda ela cobria o conector de baixo.
-                  <span data-testid="delta-atividade" data-sinal={dif!.delta < 0 ? "economia" : "aumento"} title={difTitulo} className={`whitespace-nowrap font-semibold ${difTextoCor}`} style={{ fontSize: fonteQueCabe(difTexto.replace("nova ", ""), LARGURA_TEXTO_CARD, fonteValor, true) }}>
-                    {dif!.status === "nova" ? difTexto.replace("nova ", "") : difTexto}
+                  <span data-testid="delta-atividade" data-sinal={dif!.delta < 0 ? "economia" : "aumento"} title={difTitulo} className={`whitespace-nowrap font-semibold ${difTextoCor}`} style={{ fontSize: fonteQueCabe(difTexto, LARGURA_TEXTO_CARD, fonteValor, true) }}>
+                    {difTexto}
                     <span className="sr-only"> por mês vs. cenário atual{dif!.status === "nova" ? " (atividade nova)" : ""}</span>
                   </span>
                 ) : (
