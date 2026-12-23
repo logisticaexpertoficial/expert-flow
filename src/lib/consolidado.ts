@@ -96,11 +96,6 @@ export function estadoDadosCusto(preenchidas: number, incompletas: number, total
   return "parcial";
 }
 
-/** O card começa aberto só com espaço de sobra: em janelas menores ele cobriria os cards do desenho. */
-export function consolidadoComecaAberto(larguraJanela: number, celular: boolean): boolean {
-  return !celular && larguraJanela >= 1280;
-}
-
 export function consolidarCenario(
   cenario: Cenario,
   ctx: ContextoCusto,

@@ -1,6 +1,7 @@
 "use client";
 import { GraficoComposicaoCustos } from "./GraficosExecutivos";
 import { estadoDoProposto, rotuloEstadoProposto } from "@/lib/estadoProposto";
+import DecomposicaoEconomia from "./DecomposicaoEconomia";
 import { comparativoCliente, resumoCliente } from "@/lib/cliente";
 import { formatarBRL, formatarDuracao, formatarPercentual, formatarVariacao, variacaoDeCusto } from "@/lib/formato";
 import { nomeExibicaoFluxo } from "@/lib/nomeExibicaoFluxo";
@@ -20,10 +21,14 @@ export default function VisaoCliente({ cliente }: { cliente: Cliente }) {
         <div className="rounded-lg border bg-white p-3"><p className="text-xs text-gray-500">2 · Custo proposto</p><p data-testid="vc-proposto" className="numero-heroi" title={formatarBRL(cmp.proposto, "mês")}>{formatarBRL(cmp.proposto)}<span className="text-xs font-normal text-gray-500"> /mês</span></p></div>
         <div data-testid="vc-economia" data-sinal={variacaoDeCusto(cmp.economia).tipo} className={`rounded-lg border p-3 ${cmp.economia > 0.005 ? "border-emerald-300 bg-economia-fundo text-economia-escuro" : cmp.economia < -0.005 ? "border-red-300 bg-red-50 text-red-800" : "bg-gray-50 text-gray-700"}`}><p className="text-xs">3 · {cmp.economia < -0.005 ? "Aumento" : "Economia"}</p><p className="numero-heroi" title={formatarBRL(Math.abs(cmp.economia), "mês")}>{variacaoDeCusto(cmp.economia).seta} {formatarBRL(Math.abs(cmp.economia))}<span className="text-xs font-normal"> /mês</span></p><p data-testid="vc-economia-ano" className="text-xs">≈ {formatarBRL(Math.abs(cmp.economia) * 12)} por ano</p><p className="text-xs">{cmp.percentual === null ? "sem base" : formatarPercentual(Math.abs(Math.round(cmp.percentual)))} · Fluxos com Proposto: {cmp.fluxosComProposto} de {cliente.fluxos.length}. Os demais mantêm o custo atual.</p></div>
       </div>
+      <div className="rounded-lg border bg-white p-3 text-sm">
+        <DecomposicaoEconomia alinhada pessoas={cmp.totais.atual.pessoasMensal - cmp.totais.proposto.pessoasMensal} total={cmp.economia} />
+        <p className="mt-2 text-xs text-gray-600">A variação em sistemas e equipamentos inclui uso por execução e custos fixos. Cada mensalidade conta uma vez por cliente. O sinal − indica custo adicional.</p>
+      </div>
       {cmp.oportunidades.length > 0 && <div data-testid="vc-oportunidades" className="rounded-lg border bg-white p-3">
         <p className="text-sm font-medium">4 · Maiores oportunidades</p>
         <ul className="mt-2 space-y-1 text-sm">{cmp.oportunidades.map((o, i) => { const v = variacaoDeCusto(o.economiaMensal); return <li key={`${o.fluxoId}-${i}`} className="flex justify-between gap-3"><span className="min-w-0 truncate" title={`${nomeExibicaoFluxo(o.fluxoNome)} · ${o.atividade}`}>{o.atividade} <span className="text-xs text-gray-500">· {nomeExibicaoFluxo(o.fluxoNome)}</span></span><b className={`shrink-0 tabular-nums ${v.tipo === "economia" ? "text-economia" : "text-red-700"}`}>{v.seta} {formatarBRL(v.abs)}</b></li>; })}</ul>
-        <p className="mt-2 text-xs text-gray-500">Cada linha é o efeito daquela atividade isolada, por mês. As linhas não somam o total ao lado, porque há sobreposição entre elas.</p>
+        <p className="mt-2 text-xs text-gray-500">Cada linha inclui pessoas e uso de sistemas por execução. {cmp.totalVariacoes > cmp.oportunidades.length && `A lista mostra as ${cmp.oportunidades.length} maiores variações de ${cmp.totalVariacoes}. `}O total inclui todas as atividades, as mensalidades de sistemas e os equipamentos.</p>
       </div>}
     </div>}
     {(cmp.atual !== 0 || cmp.proposto !== 0) && (

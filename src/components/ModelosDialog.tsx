@@ -464,11 +464,11 @@ export default function ModelosDialog() {
                 <button
                   onClick={salvarAberto}
                   title={`Guarda "${fluxoAberto.nome}" (com subprocessos, cargos e sistemas usados) como modelo neste navegador.`}
-                  className={`mb-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-violet-300 bg-white px-4 py-3 text-left hover:border-violet-400 hover:bg-violet-50/50 ${foco}`}
+                  className={`mb-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-blue-300 bg-white px-4 py-3 text-left hover:border-blue-400 hover:bg-blue-50/50 ${foco}`}
                 >
-                  <BookmarkPlus size={18} aria-hidden="true" className="shrink-0 text-violet-600" />
+                  <BookmarkPlus size={18} aria-hidden="true" className="shrink-0 text-blue-600" />
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium text-violet-800">Salvar o fluxo aberto como modelo</span>
+                    <span className="block text-sm font-medium text-blue-800">Salvar o fluxo aberto como modelo</span>
                     <span className="block truncate text-xs text-gray-500">{fluxoAberto.nome}</span>
                   </span>
                 </button>

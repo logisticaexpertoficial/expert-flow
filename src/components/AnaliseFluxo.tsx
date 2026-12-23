@@ -52,7 +52,7 @@ export default function AnaliseFluxo({
           <p className="mt-2 text-xs text-gray-500">Nenhuma oportunidade identificada neste fluxo.</p>
         )}
         <details open={!compacto} className="mt-3 text-xs text-gray-500">
-          <summary className="cursor-pointer">Score prioriza análise; não prevê economia.</summary>
+          <summary className="cursor-pointer">A pontuação indica o que analisar primeiro. Ela não prevê economia.</summary>
           <p className="mt-2">{REGRA_OPORTUNIDADES}</p>
           <p className="mt-2">As oportunidades são das atividades deste fluxo. Para analisar subprocessos, abra o fluxo referenciado.</p>
         </details>

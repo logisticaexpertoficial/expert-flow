@@ -139,9 +139,9 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
             <span
               data-testid="marca-sugestao"
               title={`Sugestão aplicada: ${data.sugestaoAplicada.titulo} (antes: ${formatarDuracao(data.sugestaoAplicada.antes.tempoMinutos)}). Desfaça no Painel.`}
-              className="flex h-4 w-4 items-center justify-center rounded-full bg-white ring-1 ring-violet-300"
+              className="flex h-4 w-4 items-center justify-center rounded-full bg-white ring-1 ring-blue-300"
             >
-              <Sparkles size={10} aria-label="Sugestão de automação aplicada" className="text-violet-600" />
+              <Sparkles size={10} aria-label="Sugestão de automação aplicada" className="text-blue-600" />
             </span>
           )}
           {classe?.oportunidade && (

@@ -81,7 +81,7 @@ export const LEGENDA_PONTOS: Record<MarcaVisivel, { rotulo: string; cor: string;
   "so-proposto": { rotulo: `${INFO_MARCA["so-proposto"].rotulo} (nova)`, cor: INFO_MARCA["so-proposto"].cor, forma: "ponto" },
   alterada: { rotulo: `${INFO_MARCA.alterada.rotulo} vs. outro cenário`, cor: INFO_MARCA.alterada.cor, forma: "ponto" },
   oportunidade: { rotulo: "Oportunidade de automação", cor: INFO_MARCA.oportunidade.cor, forma: "raio" },
-  sugestao: { rotulo: "Sugestão aplicada", cor: "#7c3aed", forma: "brilho" },
+  sugestao: { rotulo: "Sugestão aplicada", cor: "#1d4ed8", forma: "brilho" },
 };
 
 const ORDEM_PONTOS: MarcaVisivel[] = ["pendente", "so-atual", "so-proposto", "alterada", "oportunidade", "sugestao"];

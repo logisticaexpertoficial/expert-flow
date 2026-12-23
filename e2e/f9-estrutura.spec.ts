@@ -55,5 +55,6 @@ test("UX-14: Visão do cliente responde atual, proposto, economia e oportunidade
   await expect(page.getByTestId("vc-atual")).toBeVisible();
   await expect(page.getByTestId("vc-proposto")).toBeVisible();
   await expect(page.getByTestId("vc-economia")).toHaveAttribute("data-sinal", "economia");
-  await expect(page.getByTestId("vc-oportunidades")).toContainText("não somam o total");
+  await expect(page.getByTestId("vc-oportunidades")).toContainText("pessoas e uso de sistemas");
+  await expect(bloco.getByTestId("decomposicao-economia")).toContainText("Economia líquida");
 });

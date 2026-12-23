@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## [0.10.3] - 2026-12-23
+
+- O custo abre recolhido. O Atual traz um atalho para o Proposto, que detalha a economia mensal. A Visão do cliente explica as parcelas do resultado.
+- O desenho considera o espaço dos painéis e mantém os nomes das fases visíveis. As alças aparecem ao interagir com a atividade.
+- Cabeçalho compacto, aviso único de cópia de segurança e cores distintas para ações de IA.
+
 ## [0.10.2] - 2026-12-23
 
 - O desenho abre enquadrado e libera os cards cobertos após a edição. Excluir um elemento intermediário reconecta o caminho.

@@ -89,6 +89,7 @@ test("atividade nova fica pendente e o tipo escolhido permanece no desenho, na t
   await painel.getByRole("button", { name: "Fechar painel" }).click();
   await expect(total).toHaveText(valorAntes);
   await expect(total).toHaveAttribute("data-estado", "parcial");
+  await page.getByRole("button", { name: /Processo consolidado/ }).click();
   await expect(page.getByTestId("consolidado-completude")).toContainText("1 de 2");
   await page.reload();
   await card.click();

@@ -74,6 +74,7 @@ test("gente: '1.200' no custo/hora é R$ 1.200", async ({ page }) => {
   await foto(page, "gente-erro");
   await campo.blur();
   await page.getByRole("button", { name: "Fechar cadastro" }).click();
+  await page.getByRole("button", { name: /Processo consolidado/ }).click();
   await expect(page.getByTestId("consolidado-gente")).toContainText("186.933,33"); // 153,33 h × 1.200 + demais cargos
 });
 

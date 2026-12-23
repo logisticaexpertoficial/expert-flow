@@ -25,7 +25,7 @@ export default function SugestoesAutomacao({ fluxo, cliente, criarCopia }: { flu
   return (
     <section className="text-xs" aria-label="Sugestões de automação" data-testid="sugestoes-automacao">
       <h3 className="mb-1 flex items-center gap-1.5 font-medium text-gray-700">
-        <Sparkles size={13} aria-hidden="true" className="text-violet-600" /> Sugestões para o Proposto
+        <Sparkles size={13} aria-hidden="true" className="text-blue-600" /> Sugestões para o Proposto
       </h3>
       {criarCopia ? (
         <button type="button" onClick={criarCopia} className="mb-2 text-blue-700 underline">Criar cópia para aplicar</button>
@@ -36,7 +36,7 @@ export default function SugestoesAutomacao({ fluxo, cliente, criarCopia }: { flu
       {sugestoes.length > 0 && (
         <ul className="space-y-1.5">
           {sugestoes.map((s) => (
-            <li key={s.id} data-sugestao={s.id} data-estado={s.estado} className={`rounded-md p-2 ring-1 ${s.estado === "aplicada" ? "bg-violet-50 ring-violet-200" : "ring-gray-200"}`}>
+            <li key={s.id} data-sugestao={s.id} data-estado={s.estado} className={`rounded-md p-2 ring-1 ${s.estado === "aplicada" ? "bg-blue-50 ring-blue-200" : "ring-gray-200"}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-medium text-gray-800">{s.titulo}</div>
@@ -52,7 +52,7 @@ export default function SugestoesAutomacao({ fluxo, cliente, criarCopia }: { flu
               <div className="mt-1.5 flex items-center gap-3">
                 {s.estado === "aplicada" ? (
                   <>
-                    <span className="text-violet-700">Aplicada no Proposto</span>
+                    <span className="text-blue-700">Aplicada no Proposto</span>
                     {!criarCopia && <button onClick={() => ver(s)} className="text-blue-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                       Ver
                     </button>}
@@ -70,7 +70,7 @@ export default function SugestoesAutomacao({ fluxo, cliente, criarCopia }: { flu
                     onClick={() => aplicar(s)}
                     aria-label={`Aplicar sugestão ${s.titulo} em ${s.atividade}`}
                     title={s.como}
-                    className="rounded-md bg-violet-600 px-2 py-0.5 font-medium text-white hover:bg-violet-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                    className="rounded-md border border-blue-300 bg-white px-2 py-0.5 font-medium text-blue-800 hover:bg-blue-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                   >
                     Aplicar no Proposto
                   </button>

@@ -53,7 +53,7 @@ export function ordenarFluxos(fluxos: readonly Fluxo[], ordem: "nome" | "custo",
 /**
  * UX-14: as quatro respostas da Visão do cliente, mantendo o Atual dos fluxos sem Proposto.
  * Usa os totais já calculados (resumoCenario) e a diferença do comparativo; nenhuma fórmula nova.
- * As oportunidades são o efeito de cada atividade isolada e NÃO somam o total (há sobreposição).
+ * As oportunidades incluem pessoas e uso por execução. Custos fixos entram no agregado.
  */
 export type OportunidadeCliente = { fluxoId: string; fluxoNome: string; atividade: string; economiaMensal: number; status: StatusEtapa };
 
@@ -72,5 +72,5 @@ export function comparativoCliente(cliente: Cliente, limite = 5) {
   }
   const economia = atual - proposto;
   const oportunidades = todas.sort((a, b) => Math.abs(b.economiaMensal) - Math.abs(a.economiaMensal)).slice(0, limite);
-  return { totais, fluxosComProposto: com.length, atual, proposto, economia, percentual: atual > 0 ? (economia / atual) * 100 : null, oportunidades };
+  return { totais, fluxosComProposto: com.length, atual, proposto, economia, percentual: atual > 0 ? (economia / atual) * 100 : null, totalVariacoes: todas.length, oportunidades };
 }

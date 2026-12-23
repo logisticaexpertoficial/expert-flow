@@ -33,12 +33,8 @@ export default function AvisoBackup() {
   }, [persistenciaPendente]);
   if (!backup && !persistenciaPendente) return null;
   return <aside aria-label="Proteção dos dados" className="border-b bg-amber-50 px-3 py-1 text-xs text-amber-950 max-sm:flex max-sm:items-center max-sm:gap-x-3 max-sm:py-0">
-    {backup && <span data-testid="aviso-backup">Exporte um backup<span className="max-sm:hidden"> para proteger suas alterações</span>. </span>}
-    {backup && <button type="button" className="mr-3 font-medium underline" onClick={exportarBackupGeral}>Exportar agora</button>}
-    {persistenciaPendente && <>
-      <span className="max-sm:hidden">O navegador não confirmou armazenamento persistente. Mantenha um backup. </span>
-      {!backup && <span className="sm:hidden">Os dados ficam só neste navegador.</span>}
-    </>}
-    <button type="button" aria-label="Dispensar aviso" className="underline max-sm:ml-auto" onClick={() => { setDispensado(true); setPersistenciaVista(true); }}>Dispensar<span className="max-sm:hidden"> aviso</span></button>
+    <span data-testid={backup ? "aviso-backup" : undefined}>Seus dados ficam só neste navegador. Baixe uma cópia de segurança. </span>
+    <button type="button" className="sm:mr-3 max-sm:min-w-min font-medium underline" onClick={() => { exportarBackupGeral(); setPersistenciaVista(true); }}>Exportar agora</button>
+    <button type="button" aria-label="Dispensar aviso" className="underline max-sm:ml-auto max-sm:shrink-0" onClick={() => { setDispensado(true); setPersistenciaVista(true); }}>Dispensar<span className="max-sm:hidden"> aviso</span></button>
   </aside>;
 }

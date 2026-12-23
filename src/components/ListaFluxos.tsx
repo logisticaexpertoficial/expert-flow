@@ -118,7 +118,7 @@ export default function ListaFluxos() {
               <button onClick={() => duplicar(f)} title="Duplicar" aria-label={`Duplicar fluxo ${f.nome}`} className="hover:text-gray-700">
                 <Copy size={13} aria-hidden="true" />
               </button>
-              <button onClick={() => salvarComoModelo(f)} title="Salvar como modelo" aria-label={`Salvar fluxo ${f.nome} como modelo`} className="hover:text-violet-700">
+              <button onClick={() => salvarComoModelo(f)} title="Salvar como modelo" aria-label={`Salvar fluxo ${f.nome} como modelo`} className="hover:text-blue-700">
                 <BookmarkPlus size={13} aria-hidden="true" />
               </button>
               <MenuMais
@@ -132,7 +132,7 @@ export default function ListaFluxos() {
         ))}
       </div>
       {aviso && (
-        <p role="status" className="border-t bg-violet-50 px-3 py-2 text-xs text-violet-800">
+        <p role="status" className="border-t bg-blue-50 px-3 py-2 text-xs text-blue-800">
           {aviso}
         </p>
       )}

@@ -14,8 +14,8 @@ export const INFO_MODO: Record<ModoExecucao, { rotulo: string; descricao: string
   hibrida: {
     rotulo: "Híbrida",
     descricao: "Pessoa e sistema juntos: alguém opera um sistema para concluir a atividade.",
-    cor: "#7c3aed",
-    fundo: "#f5f3ff",
+    cor: "#0e7490",
+    fundo: "#ecfeff",
   },
   sistema: {
     rotulo: "Sistema",

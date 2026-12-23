@@ -34,16 +34,16 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
   // UX-30: abre o diálogo (onde está o custo + sugestões opcionais); ele cria o Proposto e abre o cenário.
   const criar = () => usePreferencias.getState().abrirCriarProposto(true);
   const botao = (ativo: boolean) =>
-    `px-2.5 py-1 rounded-md text-sm whitespace-nowrap max-sm:min-h-[44px] max-sm:min-w-[44px] max-sm:px-1.5 ${foco} ${ativo ? "bg-white shadow-sm text-blue-700 font-semibold ring-1 ring-gray-200" : "text-gray-600 hover:bg-white/60 hover:text-gray-900"}`;
+    `px-2.5 xl:max-2xl:px-1.5 py-1 rounded-md text-sm whitespace-nowrap max-sm:min-h-[44px] max-sm:min-w-[44px] max-sm:px-1.5 ${foco} ${ativo ? "bg-white shadow-sm text-blue-700 font-semibold ring-1 ring-gray-200" : "text-gray-600 hover:bg-white/60 hover:text-gray-900"}`;
   const icone = (ativo: boolean) =>
-    `flex items-center gap-1.5 rounded-md px-2 py-1 text-sm whitespace-nowrap ${foco} ${ativo ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`;
+    `flex items-center gap-1.5 rounded-md px-2 xl:max-2xl:px-1.5 py-1 text-sm whitespace-nowrap ${foco} ${ativo ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`;
 
   return (
-    <div className="flex min-w-[18rem] flex-1 items-center gap-2 sm:flex-wrap max-sm:min-w-0 max-sm:justify-end max-sm:gap-1" data-testid="barra-fluxo">
+    <div className="flex min-w-[18rem] flex-1 items-center gap-2 sm:max-xl:flex-wrap xl:max-2xl:gap-1 max-sm:min-w-0 max-sm:justify-end max-sm:gap-1" data-testid="barra-fluxo">
       {/* A7: o nome usa a largura disponível (encolhe só quando falta espaço); title = nome completo. */}
-      {origemFluxos.map((id, i) => { const pai = cliente.fluxos.find((f) => f.id === id); return pai ? <span key={`${id}-${i}`} className="flex items-center gap-2 text-sm"><button className="text-blue-700 hover:underline" onClick={() => selecionar({ fluxoId: id, origemFluxos: origemFluxos.slice(0, i), etapaSelecionadaId: null })}>{nomeExibicaoFluxo(limparNomeExemplo(pai.nome))}</button><span>›</span></span> : null; })}
+      {origemFluxos.map((id, i) => { const pai = cliente.fluxos.find((f) => f.id === id); return pai ? <span key={`${id}-${i}`} className="flex min-w-0 items-center gap-2 text-sm"><button className="truncate text-blue-700 hover:underline" onClick={() => selecionar({ fluxoId: id, origemFluxos: origemFluxos.slice(0, i), etapaSelecionadaId: null })}>{nomeExibicaoFluxo(limparNomeExemplo(pai.nome))}</button><span>›</span></span> : null; })}
       {/* No celular com Proposto o nome não cabe aqui: aparece na faixa de estado, embaixo do desenho. */}
-      <span className={`min-w-0 shrink truncate text-sm font-medium text-gray-800 sm:max-2xl:min-w-[6rem] ${temProposto ? "max-sm:hidden" : "max-sm:flex-1"}`} title={fluxo.nome}>
+      <span className={`min-w-0 shrink truncate text-sm font-medium text-gray-800 sm:max-xl:min-w-[6rem] ${temProposto ? "max-sm:hidden" : "max-sm:flex-1"}`} title={fluxo.nome}>
         {nomeExibicaoFluxo(limparNomeExemplo(fluxo.nome))}
       </span>
       {(fluxo.exemplo || cliente.exemplo) && <span className={temProposto ? "contents max-sm:hidden" : "contents"}><SeloExemplo /></span>}

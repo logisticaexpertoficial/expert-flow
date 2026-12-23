@@ -14,9 +14,8 @@ import DecomposicaoEconomia from "./DecomposicaoEconomia";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { EVENTO_RECOLHER_CONSOLIDADO } from "@/lib/visibilidade";
 import { foco } from "@/lib/foco";
-import { ehCelular } from "@/lib/preferencias";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { consolidadoComecaAberto, type dadosConsolidado, type FatiaDiagnostico } from "@/lib/consolidado";
+import { type dadosConsolidado, type FatiaDiagnostico } from "@/lib/consolidado";
 import { useBlueprint } from "@/lib/store";
 import { MAXIMO } from "@/lib/limitesNumericos";
 import CampoNumero from "./CampoNumero";
@@ -57,9 +56,8 @@ function ConsolidadoFluxo({
   /** UX-23: leva ao elemento no desenho (seleciona e centraliza). */
   onIrPara?: (elementoId: string) => void;
 }) {
-  // v0.6.1 — no celular começa recolhido (uma faixa: R$/mês · h/mês) para não cobrir o desenho.
-  // UX-nota: A (recolhido abaixo de 1280 px, total à vista) em vez de B (esconder em telas pequenas).
-  const [aberto, setAberto] = useState(() => consolidadoComecaAberto(window.innerWidth, ehCelular()));
+  const [aberto, setAberto] = useState(false);
+  const selecionar = useBlueprint((s) => s.selecionar);
   const celular = useCelular();
   // Teste de 23/12: se o desenho não cabe livre do card, o canvas pede para o card recolher (uma linha).
   useEffect(() => {
@@ -88,7 +86,7 @@ function ConsolidadoFluxo({
   );
   if (c.atividades === 0) {
     return outro ? (
-      <details open={aberto} className="w-56 rounded-lg border bg-white/95 text-xs shadow-sm max-sm:w-auto max-sm:max-w-[11rem]">
+      <details open={aberto} className="w-56 rounded-lg border bg-white text-xs shadow-sm max-sm:w-auto max-sm:max-w-[11rem]">
         <summary className="cursor-pointer px-2 py-1.5 font-medium">Processo consolidado</summary>
         <div className="border-t px-2 py-1.5">{resumoTipos}</div>
       </details>
@@ -107,7 +105,7 @@ function ConsolidadoFluxo({
   const pct = (n: number) => formatarPercentual(Math.round(n));
   const resumoFatias = (lista: FatiaDiagnostico[]) =>
     lista.slice(0, 3).map((f) => `${f.nome} ${pct(f.percentual)}`).join(" · ") + (lista.length > 3 ? ` · +${lista.length - 3}` : "");
-  const economia = comp?.economiaMensal ?? 0;
+  const economia = c.comparacao?.economiaMensal ?? 0;
   const sinalPct = comp?.percentual != null && comp.economiaMensal !== 0 ? ` (${economia > 0 ? "↓" : "↑"} ${formatarPercentual(Math.abs(Math.round(comp.percentual)))})` : comp?.percentual === null ? " (sem base)" : "";
   const resumoAcessivel = `Processo consolidado: ${
     semDados ? `sem dados de custo, ${completude} atividades preenchidas` : `${formatarBRL(c.totalMensal, "mês")}${parcial ? ` (parcial, ${completude} atividades preenchidas)` : ""}`
@@ -138,7 +136,13 @@ function ConsolidadoFluxo({
       )}
       {aberto && c.comparacao && !semDados && (
         <div className="border-t px-2 py-1 text-xs text-gray-700">
-          <DecomposicaoEconomia pessoas={c.comparacao.economiaPessoasMensal} total={c.comparacao.economiaMensal} />
+          {comp ? (
+            <DecomposicaoEconomia pessoas={comp.economiaPessoasMensal} total={economia} alinhada />
+          ) : (
+            <button className="font-medium text-blue-700 hover:underline" onClick={() => selecionar({ cenario: "proposto", etapaSelecionadaId: null })}>
+              Proposto {economia === 0 ? "com o mesmo custo" : `${economia > 0 ? "economiza" : "custa a mais"} ${formatarBRLCanvas(Math.abs(economia), "mês")}`} →
+            </button>
+          )}
         </div>
       )}
       {aberto && (
@@ -371,7 +375,7 @@ function ConsolidadoFluxo({
           onClick={() => setAberto((v) => !v)}
           aria-expanded={aberto}
           aria-label={resumoAcessivel}
-          className={`flex h-11 items-center gap-1 whitespace-nowrap rounded-full border bg-white/95 px-3 text-sm font-semibold tabular-nums shadow-sm ${foco} ${cor}`}
+          className={`flex h-11 items-center gap-1 whitespace-nowrap rounded-full border bg-white px-3 text-sm font-semibold tabular-nums shadow-sm ${foco} ${cor}`}
         >
           {comparando ? (
             <span data-testid="consolidado-heroi">
@@ -413,19 +417,20 @@ function ConsolidadoFluxo({
       data-testid="consolidado-fluxo"
       data-aberto={aberto ? "sim" : "nao"}
       // Tela baixa: o card rola por dentro em vez de cobrir o desenho inteiro.
-      className="nowheel pointer-events-auto max-h-[calc(100dvh-17rem)] w-56 overflow-y-auto rounded-lg border bg-white/95 text-xs shadow-sm"
+      className={`nowheel pointer-events-auto border bg-white text-xs shadow-sm [interpolate-size:allow-keywords] motion-safe:transition-[height,max-height,border-radius] motion-safe:duration-200 ${aberto ? "max-h-[calc(100dvh-17rem)] h-auto w-60 overflow-y-auto rounded-lg" : "h-11 max-h-11 overflow-hidden rounded-full"}`}
     >
       <button
         type="button"
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
+        data-testid={aberto ? undefined : "consolidado-pilula"}
         aria-label={resumoAcessivel}
         title={aberto ? "Recolher" : "Ver detalhes do processo"}
-        className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        className="flex min-h-10 w-full items-center justify-between gap-2 px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       >
         <span className="min-w-0">
-          {estimativa && <span className="block text-micro text-gray-500">estimativa</span>}
-          {comp && (
+          {aberto && estimativa && <span className="block text-micro text-gray-500">estimativa</span>}
+          {comp && aberto && (
             <span
               data-testid="consolidado-comparacao"
               data-sinal={economia > 0 ? "economia" : economia < 0 ? "aumento" : "igual"}
@@ -450,7 +455,7 @@ function ConsolidadoFluxo({
               )}
             </span>
           )}
-          <span className={`block text-micro uppercase tracking-wide text-gray-500 ${comp ? "max-sm:sr-only" : ""}`}>
+          <span className={aberto ? "block text-micro uppercase tracking-wide text-gray-500" : "sr-only"}>
             {comp ? (comp.aberto === "atual" ? "Cenário atual" : "Cenário proposto") : "Custo total"}
             <span className="max-sm:sr-only"> do processo</span>
           </span>
@@ -482,14 +487,19 @@ function ConsolidadoFluxo({
               parcial · {completude}
             </span>
           )}
-          {/* Celular com Proposto: as horas ficam no detalhe, para a faixa recolhida não crescer. */}
-          {!(semDados && c.horasMes === 0) && (
+          {!aberto && comp && !semDados && economia !== 0 && (
+            <span data-testid="consolidado-comparacao" className={economia > 0 ? "text-economia-escuro" : "text-red-800"}>
+              <span className="sr-only">{economia > 0 ? "Economia" : "Aumento"} vs. cenário atual</span>
+              <span data-testid="consolidado-heroi" className="ml-2 whitespace-nowrap text-base font-semibold">{variacaoDeCusto(economia).seta} {formatarBRLCanvas(Math.abs(economia), "mês")}</span>
+            </span>
+          )}
+          {aberto && !(semDados && c.horasMes === 0) && (
             <span className={`tabular-nums text-gray-500 ${comp ? "max-sm:hidden" : ""}`}> · {formatarHoras(c.horasMes)}/mês</span>
           )}
         </span>
         {aberto ? <ChevronUp size={14} className="shrink-0 text-gray-500" /> : <ChevronDown size={14} className="shrink-0 text-gray-500" />}
       </button>
-      {corpo}
+      {aberto && corpo}
     </section>
   );
 }

@@ -59,6 +59,10 @@ test("essenciais 80/20: 5 frentes pré-vinculadas + pacote; card consolidado; Ge
   const card = page.getByTestId("consolidado-fluxo");
   await expect(card).toBeVisible();
   await expect(card.getByTestId("consolidado-total")).toContainText("/mês");
+  await expect(card).toHaveAttribute("data-aberto", "nao");
+  await card.getByRole("button", { name: /Processo consolidado/ }).click();
+  await expect(card).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(card.getByTestId("decomposicao-economia")).toHaveCount(0);
   for (const t of ["consolidado-ciclo", "consolidado-gente", "consolidado-recursos", "consolidado-sistemas"])
     await expect(card.getByTestId(t)).toBeVisible();
   // No Atual o consolidado mostra só o custo atual; a economia fica no Proposto.
@@ -67,6 +71,7 @@ test("essenciais 80/20: 5 frentes pré-vinculadas + pacote; card consolidado; Ge
   await expect(card.getByTestId("consolidado-comparacao")).toContainText(/Economia vs\. cenário atual\s*↓\s*R\$/);
   await page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Atual", exact: true }).click();
   await expect(card.getByTestId("consolidado-comparacao")).toHaveCount(0);
+  await card.getByRole("button", { name: /Processo consolidado/ }).click();
   const caixa = (await card.boundingBox())!;
   expect(caixa.x + caixa.width).toBeGreaterThan(1440 - 80); // encostado à direita
   expect(caixa.width).toBeLessThan(260); // minimalista

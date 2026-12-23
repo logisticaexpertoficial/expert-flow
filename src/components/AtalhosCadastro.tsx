@@ -48,7 +48,7 @@ export default function AtalhosCadastro({ cliente }: { cliente: Cliente }) {
             className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs whitespace-nowrap ${foco} ${ativo ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`}
           >
             <Icone size={14} aria-hidden="true" className={ativo ? "text-blue-600" : "text-gray-500"} />
-            <span className={navAberta ? "max-2xl:hidden" : "max-lg:hidden"}>{c.label}</span>
+            <span className={navAberta ? "max-2xl:hidden" : "max-[1360px]:hidden"}>{c.label}</span>
             <span aria-hidden="true" className={`tabular-nums ${ativo ? "text-blue-600" : "text-gray-500"}`}>{n}</span>
           </button>
         );

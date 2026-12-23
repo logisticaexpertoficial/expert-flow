@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { criarCliente, criarFluxo } from "../src/lib/operacoes.ts";
 import { criarElemento } from "../src/lib/elementos.ts";
-import { consolidarCenario, consolidadoComecaAberto } from "../src/lib/consolidado.ts";
+import { consolidarCenario } from "../src/lib/consolidado.ts";
 import { resumoCenario } from "../src/lib/custos.ts";
 import { composicaoCusto, economiaDoProposto } from "../src/lib/painel-fluxo.ts";
 import { compararCenarios } from "../src/lib/comparativo.ts";
@@ -76,7 +76,7 @@ test("Bloco 4: fase mantém resumo e mobile mantém botão de expansão com tota
   const fase = ler("PainelEtapa");
   for (const id of ["atividades", "gente", "recursos", "sistemas", "total"]) assert.ok(fase.includes(`resumo-raia-${id}`));
   assert.match(fase, /plural\(r.subprocessos, "subprocesso", "subprocessos"\)/);
-  assert.equal(consolidadoComecaAberto(390, true), false);
+  assert.match(ler("ConsolidadoFluxo"), /const \[aberto, setAberto\] = useState\(false\)/);
   const card = ler("ConsolidadoFluxo");
   assert.match(card, /onClick=\{\(\) => setAberto\(\(v\) => !v\)\}/);
   assert.match(card, /aria-expanded=\{aberto\}/);

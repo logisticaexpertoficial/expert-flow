@@ -46,16 +46,18 @@ function areasLivres(desenho: HTMLElement | null) {
   const base = (legenda?.top ?? tela.height) - FOLGA_PAINEIS;
   const sobPaineis = Math.max(paleta?.bottom ?? 0, card?.bottom ?? 0, ferramentas?.bottom ?? 0) + FOLGA_PAINEIS;
   const esquerda = (paleta?.right ?? 0) + FOLGA_PAINEIS;
-  const direitaCard = card?.left ?? tela.width;
+  const gaveta = document.querySelector("[data-painel-cadastro]")?.getBoundingClientRect();
+  const direita = Math.min(tela.right, gaveta?.left ?? tela.right) - tela.left;
+  const direitaCard = Math.min(card?.left ?? direita, direita);
   return [
     // "Conectar" e "Ver como cargo" passam da largura do card: ou o fluxo fica à esquerda deles, ou abaixo.
     { esquerda, topo: FOLGA_PAINEIS, direita: Math.min(direitaCard, ferramentas?.left ?? tela.width) - FOLGA_PAINEIS, base },
     { esquerda, topo: (ferramentas?.bottom ?? 0) + FOLGA_PAINEIS, direita: direitaCard - FOLGA_PAINEIS, base },
-    { esquerda: FOLGA_PAINEIS, topo: sobPaineis, direita: tela.width - FOLGA_PAINEIS, base },
+    { esquerda, topo: Math.max(card?.bottom ?? 0, ferramentas?.bottom ?? 0) + FOLGA_PAINEIS, direita: direita - FOLGA_PAINEIS, base },
+    { esquerda: FOLGA_PAINEIS, topo: sobPaineis, direita: direita - FOLGA_PAINEIS, base },
   ];
 }
-/** Largura do painel lateral (w-80). */
-const LARGURA_PAINEL = 320;
+
 /** Folga (px na tela) entre o nó selecionado e a borda do canvas. */
 const MARGEM_VISIVEL = 24;
 
@@ -99,6 +101,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
   const ajustada = useRef<{ montagem: number; canvas: Element } | null>(null);
   const espaco = useEspacoPressionado();
   const etapaSelecionadaId = useBlueprint((s) => s.etapaSelecionadaId);
+  const cadastro = useBlueprint((s) => s.cadastro);
   const painel = usePreferencias((s) => s.painel);
   const editandoId = usePreferencias((s) => s.editandoId);
   const visao = useBlueprint((s) => s.visao);
@@ -123,12 +126,13 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
       if (!dimensoesValidas(limites) || !Number.isFinite(limites.x) || !Number.isFinite(limites.y)) return;
       // Mesmo algoritmo do botão Enquadrar: "mostrar tudo" pelos limites dos nós e depois abertura
       // legível. Não parte do viewport atual (o fitView pode ter ficado fora do lugar, com zoom ≥ 0,5).
-      const vp = enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo());
+      const livre = ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current), ZOOM_MINIMO);
+      const vp = livre ?? enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo());
       // No celular o consolidado fica sobre o canto superior: começa o desenho abaixo dele.
       const ferramentas = areaDesenho.current?.querySelector<HTMLElement>(".react-flow__panel.top.right");
       if (vp && ehCelular() && ferramentas) vp.y = Math.max(vp.y, ferramentas.offsetTop + ferramentas.offsetHeight + 16 - limites.y * vp.zoom);
       if (!vp || !viewportValido(vp) || !canvas.isConnected) return;
-      setViewport(ehCelular() ? vp : abaixoDasFerramentas(vp, limites, areaDesenho.current));
+      setViewport(ehCelular() || livre ? vp : abaixoDasFerramentas(vp, limites, areaDesenho.current));
       ajustada.current = { montagem, canvas };
     });
     return () => cancelAnimationFrame(quadro);
@@ -140,7 +144,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     const { width, height } = lojaFluxo.getState();
     const limites = getRectOfNodes(nos);
     if (!dimensoesValidas({ width, height }) || !dimensoesValidas(limites) || !Number.isFinite(limites.x) || !Number.isFinite(limites.y)) return;
-    const livre = ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current));
+    const livre = ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current), ZOOM_MINIMO);
     const vp = livre
       ?? enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo())
       ?? getViewportForBounds(limites, width, height, ZOOM_MINIMO, ENQUADRAR.maxZoom, ENQUADRAR.padding);
@@ -164,24 +168,37 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     return () => el.removeEventListener("wheel", rolar, { capture: true });
   }, [getViewport, setViewport, visao, fluxo?.id]);
 
-  // Abrir/fechar o painel pelo botão (ou atalho) mantém o centro do desenho: desloca meia largura do painel.
-  // Pela seleção não desloca, para o card não "fugir" do ponteiro durante cliques.
   const outroAberto = !!(
     cenario &&
     ((arestaId && cenario.edges.some((e) => e.id === arestaId)) ||
       (etapaSelecionadaId && editandoId !== etapaSelecionadaId && cenario.nodes.some((n) => n.id === etapaSelecionadaId)))
   );
-  const painelAnterior = useRef(painel);
+  // Mede a largura efetiva após abrir gavetas. A seleção tem seu próprio ajuste mínimo.
   useEffect(() => {
-    const mudou = painelAnterior.current !== painel;
-    painelAnterior.current = painel;
-    // Se a seleção já mantinha o painel aberto, a largura do canvas não muda.
-    if (!mudou || outroAberto || visao !== "desenho") return;
-    const v = getViewport();
-    if (!viewportValido(v)) return;
-    setViewport({ ...v, x: v.x + (painel ? -LARGURA_PAINEL / 2 : LARGURA_PAINEL / 2) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [painel]);
+    const desenho = areaDesenho.current;
+    const tela = desenho?.querySelector(".react-flow");
+    if (!desenho || !tela || visao !== "desenho" || etapaSelecionadaId || editandoId) return;
+    let quadro = 0;
+    const observador = new ResizeObserver(() => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(() => {
+        if (ehCelular() || ajustada.current?.canvas !== tela || !tela.isConnected) return;
+        const nos = getNodes();
+        if (!nos.length) return;
+        const vp = enquadramentoLivre(getRectOfNodes(nos), areasLivres(desenho), ZOOM_MINIMO);
+        if (vp) setViewport(vp);
+      });
+    });
+    observador.observe(tela);
+    const paleta = desenho.querySelector(".react-flow__panel.top.left");
+    if (paleta) observador.observe(paleta);
+    const ferramentas = desenho.querySelector(".react-flow__panel.top.right");
+    if (ferramentas) observador.observe(ferramentas);
+    return () => {
+      observador.disconnect();
+      cancelAnimationFrame(quadro);
+    };
+  }, [montagem, visao, cadastro, etapaSelecionadaId, editandoId, getNodes, setViewport]);
 
   // Ao selecionar (o painel abre e o canvas encolhe), se o nó ficou sob o painel ou fora da área,
   // desloca suavemente só o necessário para ele ficar visível. Já visível: não mexe.

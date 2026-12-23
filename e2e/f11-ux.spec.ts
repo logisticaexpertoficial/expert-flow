@@ -53,6 +53,7 @@ test("UX-24: recurso novo pede só o R$/hora; o modo mensal ÷ horas é o avanç
 
 test("UX-23: diagnóstico em 3 achados; o atalho seleciona o elemento; o resto fica em Mais detalhes", async ({ page }) => {
   await abrir(page, 1440, 900);
+  await page.getByRole("button", { name: /Processo consolidado/ }).click();
   const diag = page.getByTestId("consolidado-diagnostico");
   await diag.locator("summary").first().click();
   const achados = page.getByTestId("diag-achados");

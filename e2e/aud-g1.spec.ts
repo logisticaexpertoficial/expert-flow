@@ -121,7 +121,9 @@ test("persistência negada: avisa uma vez e mantém a dispensa após recarregar"
   });
   await page.goto("/");
   const aviso = page.getByRole("complementary", { name: "Proteção dos dados" });
-  await expect(aviso).toContainText("O navegador não confirmou armazenamento persistente");
+  await expect(aviso).toHaveCount(1);
+  await expect(aviso).toContainText("Seus dados ficam só neste navegador. Baixe uma cópia de segurança.");
+  await expect(aviso.getByRole("button", { name: "Exportar agora" })).toBeVisible();
   await aviso.getByRole("button", { name: "Dispensar aviso" }).click();
   await expect(aviso).toHaveCount(0);
   await page.reload();
