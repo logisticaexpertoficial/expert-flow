@@ -32,7 +32,21 @@
     color: #475569;
   }
 }
+.detalhes-fluxo figure > svg {
+  max-height: 560px;
+}
 @media print {
+  .secao-paisagem .detalhes-fluxo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4mm;
+  }
+  .secao-paisagem .detalhes-fluxo > figure:not([hidden]) {
+    margin: 0;
+  }
+  .detalhes-fluxo figure > svg {
+    max-height: 118mm;
+  }
   .secao-paisagem {
     page: desenho;
   }
@@ -338,12 +352,12 @@
 }
 
 /* As alças continuam disponíveis para o cálculo das arestas e para arrastar. */
-.react-flow__node-etapa .react-flow__handle {
+:is(.react-flow__node-etapa, .react-flow__node-inicio, .react-flow__node-fim) .react-flow__handle {
   opacity: 0;
   transition: transform 0.1s, opacity 120ms ease;
 }
-.react-flow__node-etapa:is(:hover, .selected) .react-flow__handle,
-.modo-conectar .react-flow__node-etapa .react-flow__handle {
+:is(.react-flow__node-etapa, .react-flow__node-inicio, .react-flow__node-fim):is(:hover, .selected) .react-flow__handle,
+.modo-conectar :is(.react-flow__node-etapa, .react-flow__node-inicio, .react-flow__node-fim) .react-flow__handle {
   opacity: 1;
 }
 

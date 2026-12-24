@@ -7,10 +7,10 @@ import DesenhoFluxo from "./DesenhoFluxo";
 export default function DetalheDesenho({ cenario, cliente, semCustos = false }: { cenario: Cenario; cliente: Cliente; semCustos?: boolean }) {
   const desenho = layoutDesenho(cenario, cliente.cargos);
   const { formas, largura, altura } = desenho;
-  const partes = blocosA4(formas, largura, altura);
+  const partes = blocosA4(formas, largura, altura, desenho.ligacoes);
   if (!partes.length) return null;
   return (
-    <div data-testid="detalhe-desenho" className="mt-6 space-y-4">
+    <div data-testid="detalhe-desenho" className="detalhes-fluxo mt-6 space-y-4">
       {partes.map((p, i) => (
         <figure key={i} className="break-inside-avoid">
           <figcaption className="mb-1 text-xs font-medium text-slate-600">

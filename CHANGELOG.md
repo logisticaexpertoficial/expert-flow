@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## [0.11.1] - 2026-12-24
+
+- Os eventos de início e fim exibem o nome abaixo do círculo, com quebra entre palavras.
+- Os detalhes do fluxo incluem os rótulos de decisão completos no link compartilhado e no relatório.
+- A impressão A4 em paisagem agrupa os detalhes em duas colunas para evitar páginas quase vazias.
+- As alças de início e fim aparecem ao passar o mouse, selecionar o evento ou ativar o modo de conexão.
+
 ## [0.11.0] - 2026-12-23
 
 - O celular abre as atividades em lista, com edição por toque e acesso direto ao mapa, à comparação e à entrega.

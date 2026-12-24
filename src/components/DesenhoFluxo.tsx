@@ -23,7 +23,7 @@ export default function DesenhoFluxo({
   semCustos?: boolean;
   desenho?: ReturnType<typeof layoutDesenho>;
   /** Mostra um bloco de atividades inteiras, ampliado para impressão. */
-  recorte?: { x: number; y: number; altura: number; ids: string[]; largura: number; rotulo: string };
+  recorte?: { x: number; y: number; altura: number; ids: string[]; idsRotulos: string[]; largura: number; rotulo: string };
 }) {
   const seta = useId().replace(/:/g, "");
   const { largura, altura, formas, ligacoes } = desenho ?? layoutDesenho(cenario, cliente.cargos);
@@ -37,8 +37,8 @@ export default function DesenhoFluxo({
     const infoTipo = atividade ? INFO_TIPO_ATIVIDADE[tipoAtividadeEfetivo(node.data).tipo] : null;
     const deslocamento = tituloForma.deslocamento;
     const alinhadoAoTopo = atividade || sub || tipo === "raia";
-    const xTitulo = alinhadoAoTopo ? RECUO_TITULO : w / 2;
-    const yTitulo = alinhadoAoTopo ? 22 : h / 2 + 4 - deslocamento / 2;
+    const xTitulo = alinhadoAoTopo ? RECUO_TITULO : f.legenda ? f.legenda.x - f.x + f.legenda.largura / 2 : w / 2;
+    const yTitulo = alinhadoAoTopo ? 22 : f.legenda ? f.legenda.y - f.y + 11 : h / 2 + 4 - deslocamento / 2;
     const ref = cliente.fluxos.find((x) => x.id === node.data.fluxoRefId);
     const proposto = cliente.fluxos.some((x) => x.proposto === cenario);
     const resumoRef = sub && ref ? resumoCenario(proposto ? (ref.proposto ?? ref.atual) : ref.atual, cliente, undefined, proposto ? "proposto" : "atual") : null;
@@ -46,7 +46,7 @@ export default function DesenhoFluxo({
     // F3-G: nunca R$ 0 silencioso — subprocesso sem fluxo ou com atividades incompletas é sinalizado.
     const subIncompleto = sub && (!resumoRef || contarIncompletas(resumoRef) > 0 || resumoRef.recursosIncompletos.length > 0);
     return (
-      <g key={f.id} transform={`translate(${f.x} ${f.y})`} data-forma={tipo}>
+      <g key={f.id} transform={`translate(${f.x} ${f.y})`} data-forma={tipo} data-id={f.id}>
         <title>{node.data.label}</title>
         {tipo === "inicio" || tipo === "fim" ? (
           <ellipse
@@ -148,7 +148,7 @@ export default function DesenhoFluxo({
     <svg
       viewBox={recorte ? `${recorte.x} ${recorte.y} ${recorte.largura} ${recorte.altura}` : `0 0 ${largura} ${altura}`}
       className="mx-auto w-full h-auto max-h-[650px] border rounded-md bg-white"
-      style={recorte ? { maxWidth: recorte.largura * 1.35, maxHeight: 560 } : undefined}
+      style={recorte ? { maxWidth: recorte.largura * 1.35 } : undefined}
       role="img"
       aria-label={recorte?.rotulo ?? "Desenho do processo"}
     >
@@ -160,7 +160,7 @@ export default function DesenhoFluxo({
         ))}
       </defs>
       {formas.filter((f) => f.tipo === "raia").map(forma)}
-      {ligacoes.map(({ id, d, rx, ry, retorno, rotulo: { texto, tom, soIcone, passagem } }) => (
+      {ligacoes.map(({ id, origemId, d, rx, ry, retorno, rotulo: { texto, tom, soIcone, passagem } }) => (
         <g key={id}>
           <path
             d={d}
@@ -170,8 +170,9 @@ export default function DesenhoFluxo({
             strokeDasharray={retorno ? "6 4" : undefined}
             markerEnd={`url(#${passagem ? `${seta}-passagem` : seta})`}
           />
-          {texto && (
+          {texto && (!recorte || recorte.idsRotulos.includes(id)) && (
             <text
+              data-origem={origemId}
               x={rx}
               y={ry}
               textAnchor={soIcone ? "middle" : undefined}

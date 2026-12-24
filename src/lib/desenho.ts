@@ -92,7 +92,14 @@ export function layoutTituloAtividade(titulo: string, largura: number, alturaBas
   return { linhas, fonte, deslocamento, altura: Math.max(alturaBase, ALTURA_CAIXA + deslocamento) };
 }
 
+export type Limites = { x: number; y: number; largura: number; altura: number };
+
+function larguraTexto(texto: string, fonte: number) {
+  return Math.ceil(Array.from(grafemas.segment(texto)).reduce((soma, g) => soma + larguraGrafema(g.segment), 0) * fonte);
+}
+
 export type Forma = {
+  legenda?: Limites;
   id: string;
   tipo: TipoNo;
   x: number;
@@ -103,6 +110,8 @@ export type Forma = {
   tituloForma: ReturnType<typeof layoutTituloAtividade>;
 };
 export type Ligacao = {
+  origemId: string;
+  destinoId: string;
   id: string;
   d: string;
   rotulo: ReturnType<typeof rotuloPassagem>;
@@ -111,6 +120,11 @@ export type Ligacao = {
   rx: number;
   ry: number;
 };
+
+export function limitesRotulo({ rx, ry, rotulo }: Ligacao): Limites {
+  const largura = larguraTexto(rotulo.texto, 11);
+  return { x: rx - (rotulo.soIcone ? largura / 2 : 0) - 3, y: ry - 15, largura: largura + 6, altura: 26 };
+}
 
 type Ponto = { x: number; y: number };
 
@@ -123,7 +137,7 @@ function ancora(f: Forma, handle: string | null | undefined, papel: "saida" | "e
   return papel === "saida" ? { p: { x: f.x + f.largura, y: cy }, dir: { x: 1, y: 0 } } : { p: { x: f.x, y: cy }, dir: { x: 1, y: 0 } };
 }
 
-function cruzaForma(p: Ponto, q: Ponto, f: Forma): boolean {
+function cruzaForma(p: Ponto, q: Ponto, f: Limites): boolean {
   if (p.x === q.x) {
     return p.x > f.x && p.x < f.x + f.largura &&
       Math.max(p.y, q.y) > f.y && Math.min(p.y, q.y) < f.y + f.altura;
@@ -206,6 +220,47 @@ function meioDoTracado(pontos: Ponto[]): Ponto {
   return pontos[0];
 }
 
+/** Posições possíveis da legenda de um evento, da preferida para a menos desejada. */
+function posicoesLegenda(f: Forma, { largura, altura }: Limites): Ponto[] {
+  const cx = f.x + f.largura / 2;
+  const cy = f.y + f.altura / 2;
+  // Embaixo, acima, à direita e à esquerda do círculo.
+  const centradas = (folga: number): Ponto[] => [
+    { x: cx - largura / 2, y: f.y + f.altura + folga },
+    { x: cx - largura / 2, y: f.y - folga - altura },
+    { x: f.x + f.largura + folga, y: cy - altura / 2 },
+    { x: f.x - folga - largura, y: cy - altura / 2 },
+  ];
+  const deslocadas = (folga: number): Ponto[] => [
+    ...[f.y + f.altura + folga, f.y - folga - altura].flatMap((y) => [{ x: cx + 6, y }, { x: cx - 6 - largura, y }]),
+    ...[f.x + f.largura + folga, f.x - folga - largura].flatMap((x) => [{ x, y: cy + 6 }, { x, y: cy - 6 - altura }]),
+  ];
+  // Se nada couber junto ao círculo (conectores muito próximos), afasta a legenda aos poucos.
+  return [...centradas(5), ...deslocadas(5), ...[23, 41, 59].flatMap((folga) => [...centradas(folga), ...deslocadas(folga)])];
+}
+
+/** Coloca cada legenda de início/fim onde não cruze conector, outra forma nem outra legenda. */
+function posicionarLegendas(formas: Forma[], rotas: Ponto[][]) {
+  // A raia é um fundo: a legenda pode ficar dentro dela.
+  const obstaculos = formas.filter((f) => f.tipo !== "raia");
+  const prontas: Limites[] = [];
+  const sobrepoe = (a: Limites, b: Limites) =>
+    a.x < b.x + b.largura && a.x + a.largura > b.x && a.y < b.y + b.altura && a.y + a.altura > b.y;
+  for (const f of formas) {
+    const legenda = f.legenda;
+    if (!legenda) continue;
+    const livre = posicoesLegenda(f, legenda).find((p) => {
+      const caixa = { ...legenda, ...p };
+      return !obstaculos.some((o) => o !== f && sobrepoe(caixa, o)) &&
+        !prontas.some((o) => sobrepoe(caixa, o)) &&
+        !rotas.some((pts) => pts.slice(1).some((q, i) => cruzaForma(pts[i], q, caixa)));
+    });
+    // Sem nenhuma posição livre, mantém a padrão.
+    if (livre) Object.assign(legenda, livre);
+    prontas.push(legenda);
+  }
+}
+
 export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = []) {
   if (cenario.nodes.length === 0) return { largura: 0, altura: 0, caixas: [] as Forma[], formas: [] as Forma[], ligacoes: [] as Ligacao[] };
   const brutas = cenario.nodes.map((n) => ({ n, ...tamanhoNo(n) }));
@@ -221,34 +276,65 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = []) {
       const compacto = tipo === "etapa" || tipo === "subprocesso";
       const alturaEstilo = (n.style as { height?: unknown } | undefined)?.height;
       const alturaEscolhida = typeof alturaEstilo === "number" && alturaEstilo > 0 ? alturaEstilo : ALTURA_CAIXA;
-      const tituloForma = layoutTituloAtividade(titulo, tipo === "decisao" ? largura * 0.8 : largura, compacto ? alturaEscolhida : altura);
+      const evento = tipo === "inicio" || tipo === "fim";
+      const larguraTitulo = evento ? 176 : tipo === "decisao" ? largura * 0.8 : largura;
+      const tituloForma = layoutTituloAtividade(titulo, larguraTitulo, compacto ? alturaEscolhida : altura);
+      const x = n.position.x - minX + MARGEM;
+      const y = n.position.y - minY + MARGEM;
+      // A legenda não desloca as âncoras do círculo.
+      const larguraLegenda = evento ? Math.max(...tituloForma.linhas.map(l => larguraTexto(l, tituloForma.fonte))) : 0;
+      const alturaLegenda = tituloForma.linhas.length * PASSO_TITULO;
+      // Posição padrão (embaixo do círculo); a definitiva sai depois de traçar os conectores.
+      const legenda = evento ? {
+        x: x + (largura - larguraLegenda) / 2,
+        y: y + altura + 5,
+        largura: larguraLegenda, altura: alturaLegenda,
+      } : undefined;
       const alturaTitulo = tipo === "etapa" || tipo === "subprocesso"
         ? tituloForma.altura
         : Math.max(altura, tituloForma.linhas.length * (tipo === "decisao" ? 24 : PASSO_TITULO) + 16);
       return {
         id: n.id,
         tipo,
-        x: n.position.x - minX + MARGEM,
-        y: n.position.y - minY + MARGEM,
+        x, y, legenda,
         largura,
-        altura: alturaTitulo,
+        altura: evento ? altura : alturaTitulo,
         node: n,
         tituloForma,
       };
     })
     // Raias ficam atrás de tudo.
     .sort((a, b) => Number(b.tipo === "raia") - Number(a.tipo === "raia"));
-  const porId = new Map(formas.map((f) => [f.id, f]));
+  // As rotas vêm antes das legendas. Elas dependem só de posições relativas, então o recuo abaixo apenas as translada.
+  const semRecuo = new Map(formas.map((f) => [f.id, f]));
+  const rotas = cenario.edges.flatMap((e) => {
+    const a = semRecuo.get(e.source);
+    const b = semRecuo.get(e.target);
+    return a && b ? [{ e, a, b, pts: rotaOrtogonal(a, b, e.sourceHandle, e.targetHandle) }] : [];
+  });
+  posicionarLegendas(formas, rotas.map((r) => r.pts));
+  const recuo = MARGEM - Math.min(MARGEM, ...formas.map(f => f.legenda?.x ?? f.x));
+  const recuoTopo = MARGEM - Math.min(MARGEM, ...formas.map(f => f.legenda?.y ?? f.y));
+  for (const f of formas) {
+    f.x += recuo;
+    f.y += recuoTopo;
+    if (f.legenda) {
+      f.legenda.x += recuo;
+      f.legenda.y += recuoTopo;
+    }
+  }
   const passagens = passagensPorAresta(cenario, cargos);
 
   const ligacoes: Ligacao[] = [];
   let maxX = Math.max(...formas.map((f) => f.x + f.largura));
   let maxY = Math.max(...formas.map((f) => f.y + f.altura));
-  for (const e of cenario.edges) {
-    const a = porId.get(e.source);
-    const b = porId.get(e.target);
-    if (!a || !b) continue;
-    const pts = rotaOrtogonal(a, b, e.sourceHandle, e.targetHandle);
+  function incluir(caixa: Limites) {
+    maxX = Math.max(maxX, caixa.x + caixa.largura);
+    maxY = Math.max(maxY, caixa.y + caixa.altura);
+  }
+  for (const f of formas) if (f.legenda) incluir(f.legenda);
+  for (const { e, a, b, pts: brutos } of rotas) {
+    const pts = brutos.map((p) => ({ x: p.x + recuo, y: p.y + recuoTopo }));
     for (const p of pts) {
       maxX = Math.max(maxX, p.x);
       maxY = Math.max(maxY, p.y);
@@ -259,14 +345,16 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = []) {
       x: p1.x + (p1.x === p0.x ? 6 : 2),
       y: p1.y + (p1.y === p0.y ? -6 : 4),
     };
-    ligacoes.push({
-      id: e.id,
+    const ligacao = {
+      id: e.id, origemId: a.id, destinoId: b.id,
       d: "M " + pts.map((p) => `${p.x} ${p.y}`).join(" L "),
       rotulo,
       retorno: e.data?.tipo === "retorno",
       rx: posicaoRotulo.x,
       ry: posicaoRotulo.y,
-    });
+    };
+    if (rotulo.texto) incluir(limitesRotulo(ligacao));
+    ligacoes.push(ligacao);
   }
   return { largura: maxX + MARGEM, altura: maxY + MARGEM, caixas: formas, formas, ligacoes };
 }
