@@ -49,12 +49,13 @@ async function abrirModelo(page: Page, id: string, celular: boolean) {
   await expect(dlg).toBeVisible();
   const card = dlg.getByTestId(`modelo-${id}`);
   await card.scrollIntoViewIfNeeded();
-  await tocar(card.getByRole("button", { name: /^Criar cópia:/ }).last());
+  await tocar(card.getByRole("button", { name: /^Criar em novo cliente:/ }).last());
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(dlg).toHaveCount(0);
   // Modelo com Proposto abre no comparativo.
   await tocar(page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Atual", exact: true }));
   if (await page.getByRole("complementary", { name: "Navegação" }).count()) await tocar(page.getByRole("button", { name: "Ocultar navegação" }));
+  if (celular) await page.getByRole("button", { name: "Mapa", exact: true }).tap();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(400);
 }
@@ -65,6 +66,7 @@ test.describe("celular 390×844 com toque", () => {
   test("header em 1 linha, alvos ≥ 44 px, paleta e lente recolhidas, menu Mais ações", async ({ page }) => {
     const erros = vigiarErros(page);
     await page.goto("/");
+    await page.getByRole("button", { name: "Mapa", exact: true }).tap();
     await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
     await page.waitForTimeout(300);
     const header = page.locator("main > header");
@@ -77,7 +79,7 @@ test.describe("celular 390×844 com toque", () => {
       expect(b.y + b.height / 2, nome).toBeLessThan(hb.y + hb.height);
     }
     const cenario = page.getByRole("group", { name: "Cenário e comparação" });
-    await expect(cenario.getByRole("button", { name: "Atual × Proposto" })).toContainText("A × P");
+    await expect(cenario.getByRole("button", { name: "Comparar" })).toContainText("Comparar");
     await expect(page.getByTestId("topo-gente")).toBeHidden();
     await expect(header.getByText("Salvo neste navegador")).toBeHidden();
     expect(await alvosPequenos(header)).toEqual([]);
@@ -118,7 +120,7 @@ test.describe("celular 390×844 com toque", () => {
     await expect(menu).toBeVisible();
     for (const n of [/^Gente \(/, /^Equipamentos \(/, /^Sistemas \(/, /Tabela/, /Painel do fluxo/, /Excluir proposto/])
       await expect(menu.getByRole("menuitem", { name: n })).toBeVisible();
-    await expect(menu.getByRole("button", { name: "Entregar ao cliente" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Entregar ao cliente" })).toBeVisible();
     await expect(menu.getByRole("status")).toContainText("Salvo neste navegador");
     expect(await alvosPequenos(menu)).toEqual([]);
     const bm = (await menu.boundingBox())!;
@@ -185,7 +187,7 @@ test.describe("celular 390×844 com toque", () => {
     await page.goto("/");
     await abrirModelo(page, "picking", true);
     // Comparativo: as 3 colunas de valores (Atual, Proposto, Diferença) cabem em 390 px.
-    await page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Atual × Proposto" }).tap();
+    await page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Comparar" }).tap();
     const economia = page.getByRole("columnheader", { name: "Diferença" }).first();
     await expect(economia).toBeVisible();
     const be = (await economia.boundingBox())!;
@@ -205,7 +207,6 @@ test.describe("celular 390×844 com toque", () => {
     await expect(page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Proposto", exact: true })).toHaveAttribute("aria-pressed", "true");
 
     // Entregar → relatório: manchete e botões dentro da tela, sem rolagem lateral.
-    await page.getByRole("button", { name: "Mais ações" }).tap();
     await page.getByRole("button", { name: "Entregar ao cliente" }).tap();
     const rel = page.getByRole("link", { name: "Relatório para o cliente" });
     await expect(rel).toBeVisible();

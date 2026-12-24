@@ -83,6 +83,9 @@ test("A1: link só-leitura abre sem login, sem banco local e sem nenhum campo ed
   await expect(cli.getByTestId("selo-somente-leitura")).toBeVisible();
   await expect(cli.getByTestId("capa")).toBeVisible();
 
+  await cli.evaluate(() => window.dispatchEvent(new HashChangeEvent("hashchange")));
+  await expect(cli.getByTestId("capa")).toBeVisible();
+
   // Link adulterado: mensagem clara, sem quebrar.
   await cli.goto("/compartilhar#p=isto-nao-e-um-pacote");
   await cli.reload();
@@ -170,7 +173,7 @@ test("A3: modelos por área — criar cliente PCP e adicionar Expedição ao cli
   for (const id of ["pcp", "expedicao", "inventario", "devolucoes", "armazem"]) await expect(dialogo.getByTestId(`modelo-${id}`)).toBeVisible();
   await expect(dialogo.getByTestId("modelo-pcp")).toContainText("economia R$");
   await foto(page, "5-modelos-dialogo");
-  await dialogo.getByRole("button", { name: "Criar cópia: PCP — do plano à ordem de produção" }).click();
+  await dialogo.getByRole("button", { name: "Criar em novo cliente: PCP — do plano à ordem de produção" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(dialogo).toBeHidden();
   await expect(page.getByRole("heading", { name: "PCP — Planejamento e controle da produção" })).toBeVisible();
@@ -182,7 +185,7 @@ test("A3: modelos por área — criar cliente PCP e adicionar Expedição ao cli
   await foto(page, "6-modelo-pcp-comparativo");
 
   await page.getByRole("button", { name: "Modelos por área" }).click();
-  await dialogo.getByRole("button", { name: "Adicionar Expedição ao cliente atual" }).click();
+  await dialogo.getByRole("button", { name: /^Usar em .+: Expedição$/ }).click();
   await expect(page.getByRole("button", { name: "Expedição", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "PCP — Planejamento e controle da produção" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Salvo neste navegador");
@@ -229,7 +232,7 @@ test("A4: boas-vindas só em cliente sem desenho, em 3 passos, e some ao dispens
   await expect(portas.getByRole("button")).toHaveText(["Desenhar do zero", "Colar texto", "Usar um modelo"]);
   await foto(page, "8-estado-vazio-fluxo");
   await page.getByRole("button", { name: "Modelos por área", exact: true }).click();
-  await page.getByRole("dialog", { name: "Modelos por área" }).getByRole("button", { name: "Adicionar Devoluções (logística reversa) ao cliente atual" }).click();
+  await page.getByRole("dialog", { name: "Modelos por área" }).getByRole("button", { name: /^Usar em .+: Devoluções \(logística reversa\)$/ }).click();
   await expect(page.getByRole("heading", { name: "Cliente vazio", exact: true })).toBeVisible();
   await expect(page.getByTestId("estado-vazio-sem-fluxo")).toHaveCount(0);
   await expect(faixa).toHaveCount(0);
@@ -257,7 +260,7 @@ test("A5: tabela e lente consideram subprocessos (armazém de referência, ciclo
   await preparar(page, { nav: true });
   await abrir(page);
   await page.getByRole("button", { name: "Modelos por área" }).click();
-  await page.getByRole("button", { name: "Criar cópia: Armazém de referência — ciclo completo" }).click();
+  await page.getByRole("button", { name: "Criar em novo cliente: Armazém de referência — ciclo completo" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Armazém de referência — ciclo completo" })).toBeVisible();
   await page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Atual", exact: true }).click();

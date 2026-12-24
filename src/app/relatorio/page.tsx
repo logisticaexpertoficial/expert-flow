@@ -116,6 +116,9 @@ function ConteudoRelatorio({ cliente, fluxo }: { cliente: Cliente; fluxo: Fluxo 
           </fieldset>
         )}
       </div>
+      {/(?:\bexemplo\b|^modelo\b|^cliente(?: \d+)?$| — Armazém$|^Armazém (?:de referência|— Essenciais)|^PCP — Planejamento|^Devoluções — Logística reversa)/i.test(cliente.nome.replace(/ \(\d+\)$/, "")) && (
+        <p className="mx-auto mb-3 max-w-4xl rounded-lg bg-blue-50 p-3 text-sm text-blue-900 print:hidden">Confira o nome do cliente antes de imprimir. “{cliente.nome}” parece ser um nome de exemplo.</p>
+      )}
       {pendencias.length > 0 && (
         <section data-testid="pendencias-entrega" aria-label="Antes de entregar ao cliente" className="mx-auto mb-4 max-w-4xl rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 print:hidden">
           <h2 className="font-semibold">Antes de entregar ao cliente</h2>

@@ -24,7 +24,7 @@ test("PCP cabe com as gavetas e mantém o cabeçalho em uma linha", async ({ pag
   await page.goto("/");
   const botao = (name: string) => page.getByRole("button", { name, exact: true });
   await botao("Modelos por área").click();
-  await botao("Criar cópia: PCP — do plano à ordem de produção").click();
+  await botao("Criar em novo cliente: PCP — do plano à ordem de produção").click();
   await botao("Confirmar").click();
   await expect(page.getByTestId("barra-fluxo")).toContainText("PCP");
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();

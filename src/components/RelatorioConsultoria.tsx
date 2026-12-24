@@ -91,7 +91,7 @@ export default function RelatorioConsultoria({
     <article className="relatorio mx-auto max-w-4xl bg-white text-slate-900 shadow print:shadow-none" data-somente-leitura={somenteLeitura ? "sim" : "nao"}>
       {/* ---------- Capa ---------- */}
       {ver("capa") && (
-      <section data-testid="capa" className="capa flex min-h-[1000px] flex-col p-12 print:min-h-[263mm] print:p-0 break-after-page">
+      <section data-testid="capa" className="capa flex min-h-[1000px] flex-col p-12 max-sm:p-5 print:min-h-[263mm] print:p-0 break-after-page">
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
           <span data-testid="capa-cabecalho-marca" className="flex items-center gap-4">
             <span data-testid="capa-marca-topo"><IdentidadeConsultor marca={marca} /></span>
@@ -173,7 +173,7 @@ export default function RelatorioConsultoria({
       </section>
       )}
 
-      <div className="space-y-10 p-12 print:p-0">
+      <div className="space-y-10 p-12 max-sm:p-5 print:p-0">
         {/* ---------- Sumário executivo ---------- */}
         {ver("sumario") && (
         <Secao n={num()} titulo="Sumário executivo">

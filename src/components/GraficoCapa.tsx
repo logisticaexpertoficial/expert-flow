@@ -19,12 +19,12 @@ export default function GraficoCapa({ atual, proposto }: { atual: ResumoCenario;
       <figcaption className="mb-2 flex items-center gap-4 text-xs text-slate-500">
         <span className="font-semibold uppercase tracking-wider">Custo mensal</span>
         <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-md bg-slate-400" /> Atual</span>
-        {g.temProposto && <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-md bg-emerald-600" /> Proposto</span>}
+        {g.temProposto && <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-md bg-blue-600" /> Proposto</span>}
       </figcaption>
       <svg viewBox={`0 0 ${LARGURA} ${altura}`} width="100%" role="img" aria-label={`Custo mensal Atual${g.temProposto ? " × Proposto" : ""}: ${g.barras.map((b) => `${b.rotulo} ${formatarBRL(b.atual)}${b.proposto !== null ? ` → ${formatarBRL(b.proposto)}` : ""}`).join("; ")}`}>
         {g.barras.map((b, i) => {
           const y = i * GRUPO;
-          const linhas = [{ v: b.atual, cor: "#94a3b8", cen: "atual" }, ...(b.proposto !== null ? [{ v: b.proposto, cor: "#059669", cen: "proposto" }] : [])];
+          const linhas = [{ v: b.atual, cor: "#94a3b8", cen: "atual" }, ...(b.proposto !== null ? [{ v: b.proposto, cor: "#2563eb", cen: "proposto" }] : [])];
           return (
             <g key={b.chave} data-barra={b.chave}>
               <text x={0} y={y + ALTURA_BARRA + 2} fontSize="13" fill="#334155" fontWeight={b.chave === "total" ? 600 : 400}>{b.rotulo}</text>

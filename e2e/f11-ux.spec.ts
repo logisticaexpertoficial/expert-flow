@@ -73,6 +73,7 @@ test("UX-26: no celular o fluxo abre inteiro na largura da tela", async ({ brows
   const page = await ctx.newPage();
   await page.addInitScript(() => { try { localStorage.setItem("opsbp:dica-nav:v1", "1"); } catch {} });
   await page.goto("/");
+  await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
   await page.waitForTimeout(600);
   const caixa = await page.evaluate(() => {

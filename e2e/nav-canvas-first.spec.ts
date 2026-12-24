@@ -22,6 +22,7 @@ function vigiarErros(page: Page) {
 
 async function abrir(page: Page) {
   await page.goto("/");
+  if ((page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(300);
 }
@@ -156,7 +157,9 @@ test("canvas-first no celular: navegação sobreposta e painel em largura total"
   const nav = page.getByRole("complementary", { name: "Navegação" });
   await expect(nav).toBeVisible();
   await foto(page, "m1-navegacao");
-  await nav.getByRole("button", { name: "Gente", exact: true }).click();
+  await nav.getByRole("button", { name: "Fechar navegação" }).click();
+  await page.getByRole("button", { name: "Mais ações" }).click();
+  await page.getByTestId("menu-gente").click();
   await expect(painel(page)).toBeVisible();
   await expect(nav).toHaveCount(0);
   await page.waitForTimeout(250);

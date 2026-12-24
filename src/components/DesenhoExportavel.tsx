@@ -1,5 +1,6 @@
 "use client";
 
+import VisorDesenho from "./VisorDesenho";
 import { useRef, useState, type ReactNode } from "react";
 import { baixarPng, baixarSvg, nomeImagem } from "@/lib/exportarDesenho";
 
@@ -29,7 +30,7 @@ export default function DesenhoExportavel({ nome, cenario, children }: { nome: s
           Baixar PNG
         </button>
       </div>
-      {children}
+      <VisorDesenho>{children}</VisorDesenho>
     </div>
   );
 }

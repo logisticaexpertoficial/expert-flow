@@ -1,5 +1,6 @@
 "use client";
 
+import { Compartilhado as ContextoCompartilhado } from "@/components/VisorDesenho";
 // Visão compartilhada SOMENTE LEITURA (F2). Não importa store, storage nem IndexedDB:
 // o pacote vem do fragmento da URL (#p=...) ou de um arquivo .obp e vive só na memória da aba.
 
@@ -11,24 +12,28 @@ import RelatorioHoras from "@/components/RelatorioHoras";
 import { codigoDoHash, decodificarPacote, lerPacoteTexto, type Compartilhado } from "@/lib/compartilhar";
 import { formatarData } from "@/lib/formato";
 
-type Estado = { tipo: "carregando" } | { tipo: "vazio" } | { tipo: "erro"; erros: string[] } | { tipo: "ok"; valor: Compartilhado };
+type Estado = { tipo: "carregando" } | { tipo: "vazio" } | { tipo: "erro"; erros: string[] } | { tipo: "ok"; valor: Compartilhado; origem: "arquivo" | "link" };
 
 export default function PaginaCompartilhar() {
   const [estado, setEstado] = useState<Estado>({ tipo: "carregando" });
   const arquivo = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    let vivo = true;
+    let leitura = 0;
     const ler = async () => {
+      const atual = ++leitura;
       const codigo = codigoDoHash(window.location.hash);
-      if (!codigo) return vivo && setEstado((e) => (e.tipo === "ok" ? e : { tipo: "vazio" }));
+      if (!codigo) {
+        setEstado(anterior => anterior.tipo === "ok" && anterior.origem === "arquivo" ? anterior : { tipo: "vazio" });
+        return;
+      }
       const r = await decodificarPacote(codigo);
-      if (vivo) setEstado(r.ok ? { tipo: "ok", valor: r.valor } : { tipo: "erro", erros: r.erros });
+      if (atual === leitura) setEstado(r.ok ? { tipo: "ok", origem: "link", valor: r.valor } : { tipo: "erro", erros: r.erros });
     };
     void ler();
     window.addEventListener("hashchange", ler);
     return () => {
-      vivo = false;
+      leitura++;
       window.removeEventListener("hashchange", ler);
     };
   }, []);
@@ -43,7 +48,7 @@ export default function PaginaCompartilhar() {
     const r = lerPacoteTexto(await f.text());
     // Arquivo aberto: limpa o hash para o link antigo não "voltar" num recarregar.
     if (r.ok) history.replaceState(null, "", window.location.pathname);
-    setEstado(r.ok ? { tipo: "ok", valor: r.valor } : { tipo: "erro", erros: r.erros });
+    setEstado(r.ok ? { tipo: "ok", origem: "arquivo", valor: r.valor } : { tipo: "erro", erros: r.erros });
   }
 
   const seletor = (
@@ -67,6 +72,7 @@ export default function PaginaCompartilhar() {
           ) : (
             <p className="mt-3 text-sm text-slate-600">Abra o link recebido do consultor ou o arquivo <strong>.obp</strong> para ver o fluxo Atual × Proposto com custos em R$ ou só em horas, conforme o modo escolhido. Nada é salvo neste navegador.</p>
           )}
+          <p className="mt-2 text-sm text-slate-700">Peça ao consultor para reenviar.</p>
           <button onClick={() => arquivo.current?.click()} className="mt-6 rounded-md bg-blue-600 px-4 py-2 text-sm text-white shadow">
             Abrir arquivo .obp
           </button>
@@ -94,11 +100,13 @@ export default function PaginaCompartilhar() {
         </button>
         {seletor}
       </div>
+      <ContextoCompartilhado.Provider value>
       {pacote.semCustos ? (
         <RelatorioHoras cliente={cliente} fluxo={fluxo} geradoEm={pacote.geradoEm} marca={pacote.consultor ?? null} />
       ) : (
         <RelatorioConsultoria cliente={cliente} fluxo={fluxo} somenteLeitura geradoEm={pacote.geradoEm} marca={pacote.consultor ?? null} />
       )}
+      </ContextoCompartilhado.Provider>
     </div>
   );
 }

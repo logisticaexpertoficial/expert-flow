@@ -34,7 +34,7 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
   // UX-30: abre o diálogo (onde está o custo + sugestões opcionais); ele cria o Proposto e abre o cenário.
   const criar = () => usePreferencias.getState().abrirCriarProposto(true);
   const botao = (ativo: boolean) =>
-    `px-2.5 xl:max-2xl:px-1.5 py-1 rounded-md text-sm whitespace-nowrap max-sm:min-h-[44px] max-sm:min-w-[44px] max-sm:px-1.5 ${foco} ${ativo ? "bg-white shadow-sm text-blue-700 font-semibold ring-1 ring-gray-200" : "text-gray-600 hover:bg-white/60 hover:text-gray-900"}`;
+    `px-2.5 xl:max-2xl:px-1.5 py-1 rounded-md text-sm whitespace-nowrap max-sm:min-h-[44px] max-sm:min-w-[44px] max-sm:px-1 max-sm:text-xs ${foco} ${ativo ? "bg-white shadow-sm text-blue-700 font-semibold ring-1 ring-gray-200" : "text-gray-600 hover:bg-white/60 hover:text-gray-900"}`;
   const icone = (ativo: boolean) =>
     `flex items-center gap-1.5 rounded-md px-2 xl:max-2xl:px-1.5 py-1 text-sm whitespace-nowrap ${foco} ${ativo ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`;
 
@@ -70,9 +70,8 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
             className={botao(visao === "comparativo")}
             onClick={() => selecionar({ visao: "comparativo" })}
           >
-            {/* Celular: "A × P" visível; o nome acessível continua "Atual × Proposto". */}
-            <span aria-hidden="true" className="sm:hidden">A × P</span>
-            <span className="max-sm:sr-only">Atual × Proposto</span>
+            <span className="sm:hidden">Comparar</span>
+            <span className="max-sm:hidden">Atual × Proposto</span>
           </button>
         )}
       </div>

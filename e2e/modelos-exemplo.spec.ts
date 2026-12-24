@@ -121,7 +121,7 @@ test("o contador abre a análise no Proposto com o painel recolhido", async ({ p
   await page.goto("/");
   await page.getByRole("button", { name: "Mostrar navegação" }).click();
   await page.getByRole("button", { name: "Modelos por área" }).click();
-  await page.getByRole("button", { name: "Criar cópia: Armazém de referência — ciclo completo" }).click();
+  await page.getByRole("button", { name: "Criar em novo cliente: Armazém de referência — ciclo completo" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await page.getByRole("button", { name: "1. Recebimento", exact: true }).click();
   await page.getByRole("button", { name: "Ocultar navegação" }).click();

@@ -7,6 +7,9 @@ import { passagensEntreCargos, passagensPorAresta } from "@/lib/handoffs";
 
 import { arestaVisual, COR_ARESTA_DESTAQUE } from "./ArestaVisual";
 import AvisoNovasNoAtual from "./AvisoNovasNoAtual";
+import ListaCelular from "./ListaCelular";
+import CompartilharFluxo from "./CompartilharFluxo";
+import { useCelular } from "./useCelular";
 import EstadoVazio from "./EstadoVazio";
 
 import { memo, type ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -83,9 +86,34 @@ const PainelFluxo = dynamic(() => import("./PainelFluxo"), { loading: Carregando
 const RAIO_ATUALIZADOR_ARESTA = 25;
 
 export default function WorkflowCanvas({ pedidoAnalise }: { pedidoAnalise: number }) {
+  const celular = useCelular();
+  const cliente = useClienteAtual();
+  const fluxo = useFluxoAtual();
+  const visao = useBlueprint(s => s.visao);
+  const selecionar = useBlueprint(s => s.selecionar);
+  const [mapa, setMapa] = useState(false);
   return (
     <ReactFlowProvider>
-      <Canvas pedidoAnalise={pedidoAnalise} />
+      <div className="flex h-full flex-col">
+        {celular && cliente && fluxo && (
+          <div className="flex shrink-0 items-center gap-1 border-b bg-white px-3 py-1 text-sm">
+            {["Lista", "Mapa"].map(nome => (
+              <button key={nome} aria-pressed={visao === "desenho" && mapa === (nome === "Mapa")}
+                className="min-h-11 rounded-lg px-4 font-medium text-gray-600 aria-pressed:bg-blue-50 aria-pressed:text-blue-800"
+                onClick={() => {
+                  setMapa(nome === "Mapa");
+                  selecionar({ visao: "desenho", etapaSelecionadaId: null });
+                }}>{nome}</button>
+            ))}
+            <div className="ml-auto">
+              <CompartilharFluxo cliente={cliente} fluxo={fluxo} classeBotao="flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-3 font-medium text-white" />
+            </div>
+          </div>
+        )}
+        <div className="min-h-0 flex-1">
+          <Canvas pedidoAnalise={pedidoAnalise} lista={celular && !mapa} />
+        </div>
+      </div>
     </ReactFlowProvider>
   );
 }
@@ -111,7 +139,7 @@ const ConsolidadoFluxoCanvas = memo(function ConsolidadoFluxoCanvas({
   );
 });
 
-function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
+function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolean }) {
   const { screenToFlowPosition, getViewport, setViewport } = useReactFlow();
   const lojaFluxo = useStoreApi();
   const raioConexao = useStore((s) => Math.min(64, Math.round(28 / s.transform[2])));
@@ -440,6 +468,8 @@ function Canvas({ pedidoAnalise }: { pedidoAnalise: number }) {
             }
           />
         </div>
+      ) : lista ? (
+        <ListaCelular cliente={cliente} fluxo={fluxo} aberto={aberto} selecionar={selecionarDaTabela} />
       ) : (
         <div className="flex min-w-0 flex-1 flex-col">
         <div

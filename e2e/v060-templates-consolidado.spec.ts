@@ -46,7 +46,7 @@ test("essenciais 80/20: 5 frentes pré-vinculadas + pacote; card consolidado; Ge
   await foto(page, "1-modelos-essenciais");
 
   // Novo cliente com as 5 frentes: abre o 1º fluxo (Recebimento).
-  await ess.getByTestId("modelo-pacote-essenciais").getByRole("button", { name: "Criar cópia: as 5 frentes" }).first().click();
+  await ess.getByTestId("modelo-pacote-essenciais").getByRole("button", { name: "Criar em novo cliente: as 5 frentes" }).first().click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(dlg).toHaveCount(0);
   await expect(page.getByText("Armazém — Essenciais 80/20").first()).toBeVisible();
@@ -121,7 +121,7 @@ test("essenciais 80/20: 5 frentes pré-vinculadas + pacote; card consolidado; Ge
 test("card consolidado: no Proposto mostra a diferença vs. Atual", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const dlg = await abrirModelos(page);
-  await dlg.getByTestId("modelo-picking").getByRole("button", { name: /^Criar cópia:/ }).last().click();
+  await dlg.getByTestId("modelo-picking").getByRole("button", { name: /^Criar em novo cliente:/ }).last().click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(dlg).toHaveCount(0);
   await page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Proposto", exact: true }).click();

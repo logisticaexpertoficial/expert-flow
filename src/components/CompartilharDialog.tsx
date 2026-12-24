@@ -68,13 +68,13 @@ export default function CompartilharDialog({ cliente, fluxo, fechar }: { cliente
   const mil = (l: string) => `${(l.length / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil caracteres`;
 
   // Base + variante separadas: juntar bg-white com bg-blue-600 na mesma classe deixava o botão principal branco.
-  const base = "rounded-md border px-3 py-1.5 text-sm disabled:opacity-50";
+  const base = "rounded-md border px-2 py-2 text-sm disabled:opacity-50";
   const acao = `${base} border-gray-300 bg-white text-gray-800 hover:bg-gray-50`;
   const primario = `${base} border-blue-600 bg-blue-600 font-medium text-white hover:bg-blue-700`;
   return (
     <div className="relative" ref={caixa}>
       {aberto && (
-        <div role="dialog" aria-label="Entregar ao cliente" className="absolute right-0 top-full z-50 mt-2 w-80 rounded-lg border bg-white p-4 text-sm shadow-lg max-sm:static max-sm:mt-1 max-sm:w-auto max-sm:shadow-none">
+        <div role="dialog" aria-label="Entregar ao cliente" className="absolute right-0 top-full z-50 mt-2 w-80 rounded-lg border bg-white p-4 text-sm shadow-lg max-sm:fixed max-sm:inset-x-2 max-sm:top-24 max-sm:max-h-[calc(100dvh-7rem)] max-sm:w-auto max-sm:overflow-y-auto">
           <div className="font-semibold text-gray-900">Relatório de consultoria</div>
           <p className="mt-1 text-xs leading-relaxed text-gray-600">Capa, sumário {fluxo.proposto ? "Atual × Proposto" : "do Atual"} em R$ e horas, oportunidades e premissas — pronto para imprimir ou salvar em PDF.</p>
           <Link
@@ -92,11 +92,11 @@ export default function CompartilharDialog({ cliente, fluxo, fechar }: { cliente
             <legend className="sr-only">O que incluir no compartilhamento</legend>
             <label className="flex items-start gap-2">
               <input type="radio" name="modo-compartilhar" checked={semCustos} onChange={() => setSemCustos(true)} data-testid="modo-sem-custos" className="mt-0.5" />
-              <span><strong>Operacional, sem valores em R$</strong> (recomendado): o R$/h, as mensalidades e os custos são removidos dos dados; vão fluxo, tempos e horas/mês.</span>
+              <span><strong>Sem valores em R$</strong> (recomendado): o R$/h, as mensalidades e os custos são removidos dos dados; vão fluxo, tempos e horas/mês.</span>
             </label>
             <label className="flex items-start gap-2">
               <input type="radio" name="modo-compartilhar" checked={!semCustos} onChange={() => setSemCustos(false)} data-testid="modo-completo" className="mt-0.5" />
-              <span><strong>Tático, completo com custos em R$</strong>: inclui as taxas de R$/h dentro do link ou do arquivo.</span>
+              <span><strong>Com valores em R$</strong>: inclui as taxas de R$/h dentro do link ou do arquivo.</span>
             </label>
             {semCustos && <p className="text-micro text-gray-500">O texto livre das premissas segue como está: revise se ele cita valores.</p>}
           </fieldset>
@@ -105,7 +105,7 @@ export default function CompartilharDialog({ cliente, fluxo, fechar }: { cliente
               <p className="rounded-md bg-amber-50 px-2 py-1.5 text-xs leading-relaxed text-amber-900">
                 Este fluxo é grande para link ({mil(link!)}): WhatsApp e e-mail costumam cortar. Envie o <strong>arquivo .obp</strong> — o cliente abre em /compartilhar → “Abrir arquivo”.
               </p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 text-center [&>:last-child:nth-child(odd)]:col-span-2">
                 <button onClick={baixar} className={primario}>Baixar .obp</button>
                 {leveCabe && (
                   <button onClick={() => copiar("leve")} data-testid="copiar-link-leve" className={acao}>
@@ -126,7 +126,7 @@ export default function CompartilharDialog({ cliente, fluxo, fechar }: { cliente
               )}
             </div>
           ) : (
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2 text-center [&>:first-child]:col-span-2">
               <button onClick={() => copiar("completo")} disabled={!link} className={primario}>
                 {copiado === "sim" ? "Link copiado ✓" : "Copiar link"}
               </button>

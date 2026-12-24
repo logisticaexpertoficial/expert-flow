@@ -15,16 +15,18 @@ export default function DesenhoFluxo({
   cliente,
   semCustos = false,
   recorte,
+  desenho,
 }: {
   cenario: Cenario;
   cliente: Cliente;
   /** Modo "Compartilhável": não desenha R$ nem avisos de custo incompleto (só horas e tempos). */
   semCustos?: boolean;
-  /** Mostra só uma faixa vertical do desenho, ampliada (relatório de fluxos largos). */
-  recorte?: { x: number; largura: number; rotulo: string };
+  desenho?: ReturnType<typeof layoutDesenho>;
+  /** Mostra um bloco de atividades inteiras, ampliado para impressão. */
+  recorte?: { x: number; y: number; altura: number; ids: string[]; largura: number; rotulo: string };
 }) {
   const seta = useId().replace(/:/g, "");
-  const { largura, altura, formas, ligacoes } = layoutDesenho(cenario, cliente.cargos);
+  const { largura, altura, formas, ligacoes } = desenho ?? layoutDesenho(cenario, cliente.cargos);
   if (!formas.length) return <p>Fluxo sem elementos.</p>;
   const forma = (f: (typeof formas)[number]) => {
     const { largura: w, altura: h, tipo, node, tituloForma } = f,
@@ -144,8 +146,9 @@ export default function DesenhoFluxo({
   };
   return (
     <svg
-      viewBox={recorte ? `${recorte.x} 0 ${recorte.largura} ${altura}` : `0 0 ${largura} ${altura}`}
-      className="w-full h-auto max-h-[650px] border rounded-md bg-white"
+      viewBox={recorte ? `${recorte.x} ${recorte.y} ${recorte.largura} ${recorte.altura}` : `0 0 ${largura} ${altura}`}
+      className="mx-auto w-full h-auto max-h-[650px] border rounded-md bg-white"
+      style={recorte ? { maxWidth: recorte.largura * 1.35, maxHeight: 560 } : undefined}
       role="img"
       aria-label={recorte?.rotulo ?? "Desenho do processo"}
     >
@@ -175,7 +178,7 @@ export default function DesenhoFluxo({
               dominantBaseline={soIcone ? "central" : undefined}
               fontSize={11}
               fontWeight={tom ? 600 : undefined}
-              fill={soIcone ? COR_HANDOFF : tom === "sim" ? "#047857" : tom === "nao" ? "#b91c1c" : "#334155"}
+              fill={soIcone ? COR_HANDOFF : "#334155"}
               stroke="white"
               strokeWidth={3}
               paintOrder="stroke"
@@ -187,7 +190,7 @@ export default function DesenhoFluxo({
           )}
         </g>
       ))}
-      {formas.filter((f) => f.tipo !== "raia").map(forma)}
+      {formas.filter((f) => f.tipo !== "raia" && (!recorte || recorte.ids.includes(f.id))).map(forma)}
     </svg>
   );
 }

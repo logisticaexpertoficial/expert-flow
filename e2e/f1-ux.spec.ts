@@ -395,7 +395,7 @@ test("A2: ranking inclui rollup dos subprocessos; LOD mantém rollup das raias e
   await abrir(page);
   await page.getByRole("button", { name: "Mostrar navegação" }).click();
   await page.getByRole("button", { name: "Modelos por área" }).click();
-  await page.getByRole("button", { name: "Criar cópia: Armazém de referência — ciclo completo" }).click();
+  await page.getByRole("button", { name: "Criar em novo cliente: Armazém de referência — ciclo completo" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await page.getByRole("button", { name: "9. Ciclo do pedido no armazém", exact: true }).click();
   await page.getByRole("button", { name: "Ocultar navegação" }).click();

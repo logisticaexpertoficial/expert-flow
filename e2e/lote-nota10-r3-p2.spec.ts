@@ -101,7 +101,7 @@ test("títulos do armazém mantêm palavras inteiras e a mesma fonte no editor e
   expect(await conferirCards(canvas, ciclo, "subprocesso")).toBe(fonteSubprocesso);
 
   await modelos.click();
-  await page.getByRole("button", { name: "Criar cópia: CD Exemplo — Recebimento e armazenagem" }).click();
+  await page.getByRole("button", { name: "Criar em novo cliente: CD Exemplo — Recebimento e armazenagem" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar" }).click();
   await page.getByRole("button", { name: "Recebimento e armazenagem", exact: true }).click();
   await enquadrar.click();

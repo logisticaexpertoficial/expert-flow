@@ -242,9 +242,10 @@ test("o losango liga por arrasto com auto-pan e por dois cliques, com rótulos S
   await expect(label("b")).toHaveText("SIM");
   await expect(label("c")).toHaveText("NÃO");
 
-  // Reduzir o viewport deixa ambos os destinos à direita da área de desenho.
+  // Ao reabrir o Mapa no celular, o enquadramento inicial inclui o destino.
   await page.setViewportSize({ width: 400, height: 768 });
-  await expect(no(page, "c")).not.toBeInViewport();
+  await page.getByRole("button", { name: "Mapa", exact: true }).click();
+  await expect(no(page, "c")).toBeInViewport();
   await expect(no(page, "c").locator(".react-flow__handle.target")).toHaveCount(2);
 });
 

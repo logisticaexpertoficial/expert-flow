@@ -2,7 +2,7 @@
 
 import { foco } from "@/lib/foco";
 import { Wrench, Monitor, Users } from "lucide-react";
-import { usePreferencias } from "@/lib/preferencias";
+import { ehCelular, usePreferencias } from "@/lib/preferencias";
 import { CADASTROS, contagemCadastro, type Cadastro, useBlueprint } from "@/lib/store";
 import type { Cliente } from "@/lib/tipos";
 
@@ -27,7 +27,7 @@ export default function AtalhosCadastro({ cliente }: { cliente: Cliente }) {
     const abrir = cadastro !== c;
     selecionar({ cadastro: abrir ? c : null });
     // No celular a navegação é sobreposta: sai da frente para o painel ocupar a tela.
-    if (abrir && window.matchMedia("(max-width: 639px)").matches) definirLayout({ nav: false });
+    if (abrir && ehCelular()) definirLayout({ nav: false });
   };
 
   return (

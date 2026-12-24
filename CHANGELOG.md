@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## [0.11.0] - 2026-12-23
+
+- O celular abre as atividades em lista, com edição por toque e acesso direto ao mapa, à comparação e à entrega.
+- O modo Pessoa no sistema usa o mesmo nome em toda a interface. As decisões usam cores neutras.
+- O link compartilhado permite ampliar, arrastar e ajustar o desenho. O relatório traz detalhes para leitura em A4 e alerta sobre nomes de exemplo.
+- Os modelos indicam o cliente de destino e a entrega distingue os arquivos com e sem valores em R$.
+
 ## [0.10.4] - 2026-12-23
 
 - Início, Fim e decisões mostram o nome fora da forma (embaixo do círculo, em cima do losango), em fonte de leitura normal.

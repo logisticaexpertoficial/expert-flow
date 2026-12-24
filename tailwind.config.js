@@ -3,6 +3,7 @@ module.exports = {
   content: ["./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      screens: { sm: "641px" },
       // Escala tipográfica: micro (11 px) é o piso de legibilidade da interface.
       fontSize: {
         micro: ["11px", { lineHeight: "1rem" }],

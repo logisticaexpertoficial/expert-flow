@@ -21,6 +21,7 @@ function vigiarErros(page: Page) {
 
 async function abrir(page: Page) {
   await page.goto("/");
+  if ((page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(300);
 }

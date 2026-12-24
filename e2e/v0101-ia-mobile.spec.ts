@@ -8,6 +8,7 @@ async function abrir(page: Page, largura: number, altura: number) {
   await page.setViewportSize({ width: largura, height: altura });
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
   await page.goto("/");
+  if ((page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(400);
 }
@@ -84,11 +85,13 @@ for (const cenario of ["Atual", "Proposto"] as const) {
   }
 }
 
-test("celular: menu tem Conectar IA / API; em 360 px também traz as sugestões", async ({ page }) => {
+test("celular: IA no topo e sugestões no menu em 360 px", async ({ page }) => {
   await abrir(page, 360, 740);
   await page.getByRole("button", { name: "Mais ações" }).click();
   await expect(page.getByTestId("menu-sugestoes")).toBeVisible();
-  await page.getByRole("menuitem", { name: "Conectar IA / API" }).click();
+  await expect(page.getByRole("menuitem", { name: /Conectar IA/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByTestId("botao-ia").click();
   const janela = page.getByRole("dialog", { name: "Conectar IA" });
   await expect(janela).toBeVisible();
   expect((await caixa(janela)).y2).toBe(740);
@@ -159,6 +162,7 @@ for (const [largura, altura] of [[1440, 900], [390, 844]]) {
     // A data fica guardada: o aviso não volta ao recarregar.
     await page.waitForTimeout(900);
     await page.reload();
+    if (largura <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
     await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
     await expect(page.getByTestId("aviso-backup")).toHaveCount(0);
   });

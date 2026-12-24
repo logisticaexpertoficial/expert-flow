@@ -28,7 +28,7 @@ test("modelo de referência de armazém: carregar pela sidebar e navegar nos flu
   await page.goto("/");
   await expect(page.getByText("Clínica Exemplo").first()).toBeVisible();
   await page.getByRole("button", { name: "Modelos por área" }).click();
-  await page.getByRole("button", { name: "Criar cópia: Armazém de referência — ciclo completo" }).click();
+  await page.getByRole("button", { name: "Criar em novo cliente: Armazém de referência — ciclo completo" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Armazém de referência — ciclo completo" })).toBeVisible();
   // Adicional: o exemplo clínico continua lá (no seletor de clientes).

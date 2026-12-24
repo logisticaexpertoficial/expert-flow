@@ -126,7 +126,7 @@ export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaDat
         </label>
       )}
 
-      <div role="radiogroup" aria-label="Modo de execução" className="mt-3 grid grid-cols-4 gap-1 rounded-lg bg-gray-100 p-1">
+      <div role="radiogroup" aria-label="Modo de execução" className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1">
         {ORDEM_MODOS.map((m) => {
           const ativo = d.modo === m;
           return (
@@ -137,7 +137,7 @@ export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaDat
               aria-checked={ativo}
               title={INFO_MODO[m].descricao}
               onClick={() => alterar({ modo: m })}
-              className={`flex min-w-0 flex-col items-center gap-0.5 rounded-md px-0.5 py-1.5 text-micro ${foco} ${ativo ? "bg-white font-semibold text-gray-900 shadow-sm" : "text-gray-700 hover:bg-white/60"}`}
+              className={`flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-micro ${foco} ${ativo ? "bg-white font-semibold text-gray-900 shadow-sm" : "text-gray-700 hover:bg-white/60"}`}
             >
               <IconeModo modo={m} tamanho={15} decorativo />
               {INFO_MODO[m].rotulo}

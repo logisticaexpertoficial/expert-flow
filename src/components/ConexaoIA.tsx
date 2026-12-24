@@ -5,7 +5,7 @@ import { Sparkles } from "lucide-react";
 import { foco } from "@/lib/foco";
 import { useIA } from "@/lib/ia/estado";
 
-export const primarioIA = `inline-flex items-center gap-1.5 rounded-md bg-violet-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-800 disabled:opacity-50 ${foco}`;
+export const primarioIA = `inline-flex min-h-11 items-center gap-1.5 rounded-md bg-violet-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-800 disabled:opacity-50 ${foco}`;
 
 /** Os dois jeitos de conectar: login no OpenRouter (um clique) ou uma chave que a pessoa já tem. */
 export default function ConexaoIA({ texto, aoConectar }: { texto: string; aoConectar?: () => void }) {
@@ -27,7 +27,7 @@ export default function ConexaoIA({ texto, aoConectar }: { texto: string; aoCone
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <button type="button" onClick={() => void conectar(texto, lembrar)} className={primarioIA}><Sparkles size={14} aria-hidden="true" /> Conectar IA</button>
         <label className="flex items-center gap-1.5 text-xs text-gray-700">
-          <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} /> Lembrar neste computador
+          <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} /> Lembrar neste aparelho
         </label>
       </div>
       <details className="text-xs text-gray-700">

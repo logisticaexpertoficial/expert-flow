@@ -31,7 +31,7 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
   /** No celular a navegação é sobreposta: some ao abrir um cadastro para o painel ocupar a tela. */
   const abrirCadastro = (c: Cadastro | null) => {
     selecionar({ cadastro: c });
-    if (c && window.matchMedia("(max-width: 639px)").matches) definirLayout({ nav: false });
+    if (c && ehCelular()) definirLayout({ nav: false });
   };
   /** v0.6.1 — Celular: Esc, toque fora (fundo) ou X fecham; abrir Modelos/fluxo também fecha. */
   const fecharNoCelular = () => {
@@ -88,7 +88,7 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
 
       {cliente && (
         <>
-          <nav aria-label="Seções do cliente" className="space-y-0.5 border-b px-2 py-2">
+          <nav aria-label="Seções do cliente" className="max-sm:hidden space-y-0.5 border-b px-2 py-2">
             {CADASTROS.map((c) => {
               const Icone = ICONE[c.id];
               const ativo = cadastro === c.id;

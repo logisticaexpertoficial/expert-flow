@@ -11,8 +11,8 @@ export type Layout = { nav: boolean; painel: boolean };
 
 export const LAYOUT_PADRAO: Layout = { nav: false, painel: false };
 
-/** Celular (< 640px, o breakpoint `sm` do Tailwind): navegação e painel viram sobreposições. */
-export const CONSULTA_CELULAR = "(max-width: 639px)";
+/** Celular (até 640px, o breakpoint `sm` do Tailwind): navegação e painel viram sobreposições. */
+export const CONSULTA_CELULAR = "(max-width: 640px)";
 export function ehCelular(): boolean {
   try {
     return typeof window !== "undefined" && window.matchMedia(CONSULTA_CELULAR).matches;

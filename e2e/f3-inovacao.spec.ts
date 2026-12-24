@@ -122,7 +122,7 @@ test("E: salvar fluxo como modelo → aparece em Meus modelos, persiste e cria c
   const meu = dlg.getByTestId("modelo-usuario").filter({ hasText: "Meu modelo de teste" });
   await expect(meu).toBeVisible();
   await foto(page, "6-meus-modelos");
-  await meu.getByRole("button", { name: "Criar cópia: Meu modelo de teste" }).click();
+  await meu.getByRole("button", { name: "Criar em novo cliente: Meu modelo de teste" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(dlg).toBeHidden();
   await expect(page.getByRole("heading", { name: "Meu modelo de teste" })).toBeVisible();
@@ -212,7 +212,7 @@ test("F: na tabela, o subprocesso abre o fluxo dele e há botão para voltar ao 
   await preparar(page, { nav: true });
   await abrir(page);
   await page.getByRole("button", { name: "Modelos por área" }).click();
-  await page.getByRole("button", { name: "Criar cópia: Armazém de referência — ciclo completo" }).click();
+  await page.getByRole("button", { name: "Criar em novo cliente: Armazém de referência — ciclo completo" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Atual", exact: true }).click();
   await page.getByRole("button", { name: "Tabela", exact: true }).click();

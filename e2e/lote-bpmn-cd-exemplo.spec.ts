@@ -20,7 +20,7 @@ test("CD Exemplo é adicional e gera relatório Atual × Proposto em PDF", async
   const cartao = dialogo.getByTestId("modelo-cd-exemplo");
   await expect(cartao).toContainText("Armazém");
   await expect(cartao.getByRole("button", { name: /Adicionar/ })).toHaveCount(0);
-  await cartao.getByRole("button", { name: "Criar cópia: CD Exemplo — Recebimento e armazenagem" }).click();
+  await cartao.getByRole("button", { name: "Criar em novo cliente: CD Exemplo — Recebimento e armazenagem" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(dialogo).toBeHidden();
   await expect(seletor).toContainText("2 clientes");

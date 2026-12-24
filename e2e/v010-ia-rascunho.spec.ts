@@ -35,6 +35,7 @@ async function preparar(page: Page, { tamanho = [1440, 900], responder = async (
     return rota.fulfill({ ...(await responder()), headers: cors });
   });
   await page.goto("/");
+  if ((page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   return { pedidos, erros };
 }
@@ -123,7 +124,7 @@ test("lembrar guarda a conexão; endereço com código de outra origem é ignora
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(pedidos).toHaveLength(0);
   await abrirRascunho(page);
-  await page.getByLabel("Lembrar neste computador").check();
+  await page.getByLabel("Lembrar neste aparelho").check();
   await page.getByTestId("ia-rascunho").getByRole("button", { name: "Conectar IA" }).click();
   await page.getByRole("link", { name: "Autorizar" }).click();
   await expect(page.getByRole("button", { name: "Desconectar" })).toBeVisible();

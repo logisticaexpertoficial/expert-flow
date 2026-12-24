@@ -37,6 +37,7 @@ const dentroDaTela = async (sel: ReturnType<Page["locator"]>) => {
 test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e edição rápida", async ({ page }) => {
   const erros = vigiarErros(page);
   await page.goto("/");
+  await page.getByRole("button", { name: "Mapa", exact: true }).tap();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(400);
   // Sem rolagem horizontal da página.
@@ -96,12 +97,13 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
   await picking.scrollIntoViewIfNeeded();
   await dentroDaTela(picking);
   await foto(page, "m05-modelos-picking");
-  await picking.getByRole("button", { name: /^Criar cópia:/ }).last().tap();
+  await picking.getByRole("button", { name: /^Criar em novo cliente:/ }).last().tap();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(dlg).toHaveCount(0);
   await expect(nav).toHaveCount(0);
   const atual = page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Atual", exact: true });
   await atual.tap();
+  await page.getByRole("button", { name: "Mapa", exact: true }).tap();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(500);
   await foto(page, "m06-picking-aplicado");
@@ -153,6 +155,7 @@ test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e
 
   // Recarregar no celular: navegação continua fechada.
   await page.reload();
+  await page.getByRole("button", { name: "Mapa", exact: true }).tap();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await expect(page.getByRole("complementary", { name: "Navegação" })).toHaveCount(0);
   expect(erros).toEqual([]);

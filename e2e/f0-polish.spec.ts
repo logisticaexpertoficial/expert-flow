@@ -153,7 +153,7 @@ test("F0: badges, incompleto, ranking, zoom/pan, tooltips e SIM/NÃO", async ({ 
 
   // 6. Rótulos de decisão: SIM/NÃO em pílula legível.
   await page.getByRole("button", { name: "Modelos por área" }).click();
-  await page.getByRole("button", { name: "Criar cópia: Armazém de referência — ciclo completo" }).click();
+  await page.getByRole("button", { name: "Criar em novo cliente: Armazém de referência — ciclo completo" }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
   await page.getByRole("button", { name: "1. Recebimento", exact: true }).click();
   await page.getByRole("button", { name: "Enquadrar fluxo", exact: true }).click();

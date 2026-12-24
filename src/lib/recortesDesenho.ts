@@ -1,14 +1,25 @@
-/** Largura (unidades do desenho) que continua legível numa página A4 deitada. */
-const LARGURA_LEGIVEL = 1300;
-/** Repetição entre faixas vizinhas: maior que um card (208), para nenhum aparecer só cortado. */
-const SOBREPOSICAO = 240;
-
 export type Recorte = { x: number; largura: number };
 
-/** Divide um desenho largo em faixas da esquerda para a direita. Vazio = já é legível inteiro. */
-export function recortesDoDesenho(largura: number): Recorte[] {
-  if (!(largura > LARGURA_LEGIVEL)) return [];
-  const total = Math.ceil((largura - SOBREPOSICAO) / (LARGURA_LEGIVEL - SOBREPOSICAO));
-  const faixa = (largura + SOBREPOSICAO * (total - 1)) / total;
-  return Array.from({ length: total }, (_, i) => ({ x: i * (faixa - SOBREPOSICAO), largura: faixa }));
+type Caixa = Recorte & { y: number; altura: number; tipo: string; id: string };
+
+/** Agrupa cards inteiros em blocos que cabem mesmo na área útil de uma folha em retrato. */
+export function blocosA4(formas: Caixa[], largura: number, altura: number) {
+  if (largura <= 550 && altura <= 450) return [];
+  const blocos: (Recorte & { y: number; altura: number; ids: string[] })[] = [];
+  const margem = 16;
+  for (const f of formas.filter(f => f.tipo !== "raia").sort((a, b) => a.x - b.x || a.y - b.y)) {
+    const x = f.x - margem, y = f.y - margem;
+    const direita = f.x + f.largura + margem, base = f.y + f.altura + margem;
+    const bloco = blocos.find(b => direita - b.x <= 550 &&
+      Math.max(b.y + b.altura, base) - Math.min(b.y, y) <= 450);
+    if (!bloco) {
+      blocos.push({ x, y, largura: direita - x, altura: base - y, ids: [f.id] });
+    } else {
+      bloco.largura = Math.max(bloco.largura, direita - bloco.x);
+      bloco.altura = Math.max(bloco.y + bloco.altura, base) - Math.min(bloco.y, y);
+      bloco.y = Math.min(bloco.y, y);
+      bloco.ids.push(f.id);
+    }
+  }
+  return blocos;
 }

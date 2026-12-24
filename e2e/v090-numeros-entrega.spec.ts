@@ -8,6 +8,7 @@ async function abrir(page: Page, largura = 1440, altura = 900) {
   await page.setViewportSize({ width: largura, height: altura });
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
   await page.goto("/");
+  if ((page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(300);
 }
@@ -26,6 +27,7 @@ async function gerarRascunho(page: Page) {
   await expect(page.getByTestId("previa-rascunho")).toContainText("volta ao passo 2");
   await foto(page, "rascunho-previa");
   await page.getByRole("button", { name: "Gerar rascunho" }).click();
+  if ((page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node-etapa").filter({ hasText: "Separar pedido" })).toBeVisible();
   await page.waitForTimeout(400);
 }

@@ -1,5 +1,6 @@
 import { custoHoraEfetivo } from "./custos.ts";
 import { INFO_ELEMENTO, tipoDoNo } from "./elementos.ts";
+import { INFO_MODO } from "./modos.ts";
 import type { Cenario, Cliente, EtapaNode } from "./tipos.ts";
 
 // Validações leves do desenho. Nunca bloqueiam: viram avisos no painel do fluxo.
@@ -55,7 +56,7 @@ export function avisosDoCenario(cenario: Cenario, cliente: Pick<Cliente, "cargos
       // com sistema ainda a escolher; não vira pendência.
       const modoDaSugestao = d.sugestaoAplicada?.depois?.modo !== undefined && d.sugestaoAplicada.depois.modo === d.modo;
       if ((d.modo === "sistema" || d.modo === "automatica") && d.sistemaIds.length === 0 && !modoDaSugestao) {
-        avisos.push({ texto: `"${nome(n)}" é ${d.modo === "sistema" ? "de Sistema" : "Automática"}, mas não tem sistema marcado.`, elementoId: n.id });
+        avisos.push({ texto: `"${nome(n)}" é ${INFO_MODO[d.modo].rotulo}, mas não tem sistema marcado.`, elementoId: n.id });
       }
       if (d.tempoMinutos > 0 && custoHoraEfetivo(d, cliente.cargos).origem === "sem-custo") {
         avisos.push({ texto: `"${nome(n)}" não tem cargo nem custo/hora (pessoas contam R$ 0).`, elementoId: n.id });

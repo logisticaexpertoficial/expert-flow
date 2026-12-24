@@ -52,7 +52,7 @@ function alvoPrevia(modelo: Previa, fluxo: Fluxo) {
     temProposto: !!fluxo.proposto,
   };
 }
-const acaoSecundaria = `rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 ${foco}`;
+const acaoSecundaria = `max-w-full [overflow-wrap:anywhere] rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 ${foco}`;
 const acaoPrincipal = `rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 ${foco}`;
 
 type Aba = "prontos" | "meus";
@@ -163,11 +163,12 @@ export default function ModelosDialog() {
   };
   const acoes = (criar: () => Previa, rotulo: string, origem: string) => {
     const existente = encontrarClienteDeModelo(clientes ?? [], origem);
+    const acao = existente ? "Abrir cliente existente" : "Criar em novo cliente";
     return <>
       <button onClick={() => mostrarPrevia({ ...criar(), origem })} aria-label={`Ver exemplo: ${rotulo}`} className={acaoSecundaria}>Ver exemplo</button>
       <button onClick={() => existente ? abrirClienteModelo(existente, "") : void copiar(criar())}
-        aria-label={`${existente ? "Abrir cliente existente" : "Criar cópia"}: ${rotulo}`} className={acaoPrincipal}>
-        {existente ? "Abrir cliente existente" : "Criar cópia"}
+        aria-label={`${acao}: ${rotulo}`} className={acaoPrincipal}>
+        {acao}
       </button>
     </>;
   };
@@ -279,8 +280,8 @@ export default function ModelosDialog() {
             return { cliente: c, fluxoId: c.fluxos[c.fluxos.length - 1].id };
           }, titulo, m.id)}
           {cliente && !m.somenteClienteNovo && (
-            <button onClick={() => adicionar(m.id)} aria-label={`Adicionar ${titulo} ao cliente atual`} className={acaoSecundaria}>
-              Adicionar ao cliente
+            <button onClick={() => adicionar(m.id)} aria-label={`Usar em ${cliente.nome}: ${titulo}`} className={acaoSecundaria}>
+              Usar em {cliente.nome}
             </button>
           )}
         </div>
@@ -421,7 +422,7 @@ export default function ModelosDialog() {
                         const c = criarClienteEssenciais();
                         return { cliente: c, fluxoId: c.fluxos[0].id };
                       }, "as 5 frentes", "essenciais")}
-                      {cliente && <button onClick={adicionarEssenciais} aria-label="Adicionar as 5 frentes ao cliente atual" className={acaoSecundaria}>Adicionar as 5</button>}
+                      {cliente && <button onClick={adicionarEssenciais} aria-label={`Usar as 5 em ${cliente.nome}: as 5 frentes`} className={acaoSecundaria}>Usar as 5 em {cliente.nome}</button>}
                     </div>
                   </li>
                 </ul>
@@ -505,7 +506,7 @@ export default function ModelosDialog() {
                             const c = clienteDeModeloUsuario(m);
                             return { cliente: c, fluxoId: c.fluxos[0].id };
                           }, m.nome, `usuario:${m.id}`)}
-                          {cliente && <button onClick={() => usarMeu(m)} aria-label={`Usar ${m.nome} no cliente atual`} className={acaoSecundaria}>Adicionar ao cliente</button>}
+                          {cliente && <button onClick={() => usarMeu(m)} aria-label={`Usar em ${cliente.nome}: ${m.nome}`} className={acaoSecundaria}>Usar em {cliente.nome}</button>}
                         </div>
                       </li>
                     );

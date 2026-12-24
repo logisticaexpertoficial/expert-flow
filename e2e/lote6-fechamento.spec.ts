@@ -41,6 +41,7 @@ async function abrir(page: Page, cliente: Cliente, caminho = "/") {
     });
   }, { versao: VERSAO_DADOS, clientes: [cliente] });
   await page.goto(caminho);
+  if (caminho === "/" && (page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
   if (caminho === "/") await expect(page.locator(".react-flow__node").first()).toBeVisible();
 }
 
@@ -126,6 +127,11 @@ for (const width of [1440, 390]) {
     await expect(nome).toHaveValue("Conferência final");
     await expect(page.locator('[role="status"][title^="Salvo neste navegador"]')).toHaveCount(1);
     await page.reload();
+    if (width <= 640) {
+      const mapa = page.getByRole("button", { name: "Mapa", exact: true });
+      await expect(mapa.or(page.locator(".react-flow__node").first()).first()).toBeVisible();
+      if (await mapa.isVisible()) await mapa.click();
+    }
     await expect(page.locator(".react-flow__node").first()).toBeVisible();
     await page.keyboard.press("Control+k");
     await page.getByTestId("paleta-campo").fill("Conferência final");

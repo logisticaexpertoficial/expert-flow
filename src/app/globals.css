@@ -111,10 +111,10 @@
   }
 }
 
-/* v0.7.0 — Celular (< 640px, mesmo limite de ehCelular): todo alvo de toque com ≥ 44 × 44 px
+/* v0.7.0 — Celular (até 640px, mesmo limite de ehCelular): todo alvo de toque com ≥ 44 × 44 px
    (WCAG 2.5.5 / Apple HIG). Uma regra só, em vez de classes espalhadas; os cards do desenho
    ficam de fora (o alvo é o card inteiro). Campos com 16 px evitam o zoom automático do iOS. */
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   :where(button, [role="button"], select, summary, a[href]):not(:where(.react-flow__node *, .react-flow__edge, .react-flow__attribution *)) {
     min-height: 44px;
     min-width: 44px;
@@ -317,7 +317,7 @@
   margin-bottom: 32px;
 }
 /* No celular a barra cresce com o alvo de toque de 44 px. */
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   .react-flow .react-flow__panel.bottom { margin-bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
 
@@ -345,4 +345,12 @@
 .react-flow__node-etapa:is(:hover, .selected) .react-flow__handle,
 .modo-conectar .react-flow__node-etapa .react-flow__handle {
   opacity: 1;
+}
+
+@media screen {
+  .visor svg[aria-label="Desenho do processo"] {
+    height: 100%;
+    max-height: none;
+    border: 0;
+  }
 }

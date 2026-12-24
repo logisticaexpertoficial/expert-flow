@@ -255,7 +255,7 @@ export default function Home() {
           {!cliente && <EstadoVazio tipo="sem-cliente" />}
           {cliente && (
             <div className="flex-1 min-w-0">
-              {fluxo ? <WorkflowCanvas pedidoAnalise={pedidoAnalise} /> : cliente.fluxos.length === 0 ? <EstadoVazio tipo="sem-fluxo" /> : <VisaoCliente cliente={cliente} />}
+              {fluxo ? <WorkflowCanvas key={fluxo.id} pedidoAnalise={pedidoAnalise} /> : cliente.fluxos.length === 0 ? <EstadoVazio tipo="sem-fluxo" /> : <VisaoCliente cliente={cliente} />}
             </div>
           )}
           <PainelCadastro />

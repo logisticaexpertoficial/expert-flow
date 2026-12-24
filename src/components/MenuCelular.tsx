@@ -2,23 +2,20 @@
 
 import { foco } from "@/lib/foco";
 import { useEffect, useRef, useState } from "react";
-import { Lightbulb, MoreHorizontal, PanelRight, Plus, Search, Sparkles, Table2, Trash2 } from "lucide-react";
-import { useIA } from "@/lib/ia/estado";
+import { Lightbulb, MoreHorizontal, PanelRight, Plus, Search, Table2, Trash2 } from "lucide-react";
 import { removerProposto } from "@/lib/operacoes";
 import { usePreferencias } from "@/lib/preferencias";
 import { CADASTROS, contagemCadastro, type Cadastro, type EstadoSalvamento, useBlueprint } from "@/lib/store";
 import type { Cliente, Fluxo } from "@/lib/tipos";
 import { ICONE_CADASTRO } from "./AtalhosCadastro";
-import { abrirIA } from "./BotaoIA";
 import { avisarExclusao } from "./AvisoDesfazer";
-import CompartilharFluxo from "./CompartilharFluxo";
 import { useDialogo } from "./Dialogo";
 
 const item = `flex min-h-[44px] w-full items-center gap-2.5 rounded-md px-3 text-left text-sm text-gray-700 hover:bg-gray-100 ${foco}`;
 
 /**
  * v0.7.0 — Celular: o header cabe em 1 linha (☰ · fluxo · cenário · ⋯). Tudo o que no computador fica
- * no topo (Gente/Recursos/Sistemas, Tabela, Entregar, Painel, Proposto e "Salvo") mora neste menu.
+ * no topo (Gente/Recursos/Sistemas, Tabela, Painel, Proposto e "Salvo") mora neste menu.
  */
 export default function MenuCelular({
   cliente,
@@ -43,7 +40,6 @@ export default function MenuCelular({
   const atualizarFluxo = useBlueprint((s) => s.atualizarFluxo);
   const painel = usePreferencias((s) => s.painel);
   const definirLayout = usePreferencias((s) => s.definir);
-  const iaConectada = useIA((s) => s.conectada);
   const problema = salvamento === "erro" || salvamento === "outra-aba";
 
   useEffect(() => {
@@ -79,7 +75,7 @@ export default function MenuCelular({
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-label="Mais ações"
-        title="Cadastros, tabela, entregar, painel e proposto"
+        title="Cadastros, tabela, painel e proposto"
         className={`relative flex h-11 w-11 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 ${foco} ${aberto ? "bg-blue-50 text-blue-700" : ""}`}
       >
         <MoreHorizontal size={20} aria-hidden="true" />
@@ -128,11 +124,6 @@ export default function MenuCelular({
                 <Search size={16} aria-hidden="true" className="text-gray-500" />
                 Buscar atividade ou comando
               </button>
-              <button role="menuitem" data-testid="menu-ia" onClick={fazer(abrirIA)} className={item}>
-                <Sparkles size={16} aria-hidden="true" className="text-violet-700" />
-                {iaConectada ? "Organizar texto com IA" : "Conectar IA / API"}
-                {iaConectada && <span aria-hidden="true" className="ml-auto h-2 w-2 rounded-full bg-economia" />}
-              </button>
               {/* Em telas de 360 px o botão de Sugestões não cabe no topo. */}
               <button
                 role="menuitem"
@@ -163,7 +154,7 @@ export default function MenuCelular({
                 <PanelRight size={16} aria-hidden="true" className="text-gray-500" />
                 {painel ? "Ocultar painel do fluxo" : "Painel do fluxo"}
               </button>
-              <CompartilharFluxo cliente={cliente} fluxo={fluxo} classeBotao={item} />
+              <hr className="!my-2 border-gray-300" />
               {fluxo.proposto ? (
                 <button
                   role="menuitem"

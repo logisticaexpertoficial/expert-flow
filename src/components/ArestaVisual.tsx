@@ -3,12 +3,6 @@ import type { DestaqueAresta } from "@/lib/conexoes";
 import { COR_HANDOFF, rotuloPassagem } from "@/lib/handoffs";
 import type { Aresta } from "@/lib/tipos";
 
-const TOM_ROTULO = {
-  sim: { fill: "#065f46", bg: "#d1fae5", borda: "#059669" },
-  nao: { fill: "#991b1b", bg: "#fee2e2", borda: "#dc2626" },
-  outro: { fill: "#334155", bg: "#ffffff", borda: "#cbd5e1" },
-} as const;
-
 /** A5 — Cor e espessura das linhas: mais visíveis que o cinza claro padrão, com seta no destino. */
 const COR_ARESTA = "#64748b";
 const ESPESSURA_ARESTA = 1.75;
@@ -19,10 +13,10 @@ const ESPESSURA_ARESTA_DESTAQUE = 2.5;
 const AREA_CLIQUE_ARESTA = 24;
 /** Bloco 2 — Cantos arredondados nos degraus: dá para seguir a linha nas curvas sem confundir com cruzamentos. */
 const RAIO_CURVA_ARESTA = 10;
-/** Aparência do conector no canvas: rótulo em pílula (SIM verde, NÃO vermelho), retorno tracejado, seta de direção. */
+/** Aparência do conector no canvas: rótulo neutro para SIM e NÃO, retorno tracejado, seta de direção. */
 export function arestaVisual(e: Aresta, destaque: DestaqueAresta = null, handoff?: string) {
   const { texto, tom, soIcone } = rotuloPassagem(e.data?.rotulo, handoff);
-  const cor = TOM_ROTULO[tom ?? "outro"];
+  const cor = { fill: "#334155", bg: "#ffffff", borda: "#cbd5e1" };
   const retorno = e.data?.tipo === "retorno";
   const traco = destaque ? COR_ARESTA_DESTAQUE : handoff ? COR_HANDOFF : retorno ? "#475569" : COR_ARESTA;
   return {
