@@ -51,7 +51,8 @@ for (const cenario of ["Atual", "Proposto"] as const) {
         expect((await caixa(folha)).y1).toBeGreaterThan(844 * 0.37);
         await foto(page, `${largura}-${cenario}-folha`);
         // Tocar no desenho fecha a folha sem selecionar nada.
-        await page.touchscreen.tap(30, 295);
+        // v0.12.1: o mapa abre no evento de início, encostado à esquerda; o ponto livre fica acima dos cards.
+        await page.touchscreen.tap(150, 240);
         await expect(folha).toHaveCount(0);
         await expect(page.getByRole("complementary", { name: "Painel lateral" })).toHaveCount(0);
         await expect(page.locator(".react-flow__node.selected")).toHaveCount(0);

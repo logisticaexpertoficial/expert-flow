@@ -45,7 +45,7 @@ test("ponte separa o arredondamento sem alterar a mensalidade removida", () => {
   const ponte = dadosPonteEconomia(compararCenarios(atual, proposto, cliente));
   assert.equal(ponte.atual, 8333);
   assert.deepEqual(ponte.degraus, [
-    { nome: "Gente", inicio: 8333, fim: 6666, valor: -1667 },
+    { nome: "Pessoas", inicio: 8333, fim: 6666, valor: -1667 },
     { nome: "Mensalidades", inicio: 6666, fim: 1666, valor: -5000 },
     { nome: "Arredondamento", inicio: 1666, fim: 1667, valor: 1 },
   ]);
@@ -94,10 +94,11 @@ test("composição do fluxo e do cliente conta o filho e os custos compartilhado
   assert.deepEqual(barras[0].fatias.map(f => f.percentual), [60, 20, 20]);
   assert.equal(resumoCliente(cliente).somaSemDeduplicar, 335);
   assert.deepEqual(dadosComposicaoCustos(c.atual), [barras[0]]);
-  assert.deepEqual(barras[1].fatias.map(f => Math.round(f.percentual * 10)), [667, 177, 156]);
+  // v0.12.1: os equipamentos usam o mesmo arredondamento do "Custo por modo" (17,8%); a sobra fica em outra parcela.
+  assert.deepEqual(barras[1].fatias.map(f => Math.round(f.percentual * 10)), [666, 178, 156]);
   for (const b of barras) {
     assert.equal(b.fatias.reduce((s, f) => s + f.valor, 0), b.total);
-    assert.equal(b.fatias.reduce((s, f) => s + f.percentual, 0), 100);
+    assert.equal(b.fatias.reduce((s, f) => s + Math.round(f.percentual * 10), 0), 1000);
   }
 });
 

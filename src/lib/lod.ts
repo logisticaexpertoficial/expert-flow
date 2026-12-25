@@ -42,6 +42,12 @@ export function fonteDistante(zoom: number): number {
   return Math.round(Math.min(FONTE_MAX, Math.max(FONTE_MIN, FONTE_TELA / z)));
 }
 
+/** Fonte do nome fora do círculo ou do losango (início, fim e Decisão). */
+export function fonteRotuloElemento(zoom: number): number {
+  const z = zoomArredondado(zoom);
+  return nivelDetalhe(z) === "distante" ? Math.max(13, Math.round(fonteDistante(z) * 0.65)) : 12;
+}
+
 /** Zoom arredondado (passos de 0,05) para os cards não re-renderizarem a cada quadro do zoom. */
 export const zoomArredondado = (zoom: number) => Math.round(zoom * 20) / 20;
 
@@ -118,6 +124,8 @@ export const ALTURA_PALETA = 330;
 const FOLGA_DIREITA = 24;
 
 type Caixa = { x: number; y: number; width: number; height: number };
+/** Card com o tipo do elemento, para achar o início e contar atividades. */
+type CardInicio = Caixa & { tipo?: string };
 
 /**
  * Enquadramento de abertura legível: se "mostrar tudo" ficou abaixo de 0,5, enquadra pela largura
@@ -248,16 +256,47 @@ export function areasSemCantos(areas: readonly AreaTela[], cantos: readonly Cant
 const ZOOM_TRECHO_MINIMO = 0.45;
 const ZOOM_TRECHO_MAXIMO = 0.8;
 
+/** Quanto o nome embaixo do círculo de início passa para a esquerda dele no primeiro quadro (mais que isso traria o cabeçalho da fase). */
+const SOBRA_NOME_INICIO = 20;
+/** Piso de zoom para caber o início e duas atividades inteiras. */
+const ZOOM_DUAS_ATIVIDADES = 0.35;
+
+/**
+ * Começa no evento de início (o cabeçalho lateral da fase fica fora) e vai até o primeiro vão entre colunas
+ * com pelo menos duas atividades inteiras. `null` = sem início, sem duas atividades ou não caberia legível.
+ */
+function enquadramentoDoEvento(
+  cards: readonly CardInicio[], largura: number, topo: number, margem: number,
+): { x: number; y: number; zoom: number } | null {
+  const inicios = cards.filter((c) => c.tipo === "inicio");
+  if (!inicios.length) return null;
+  const origem = Math.min(...inicios.map((c) => c.x)) - SOBRA_NOME_INICIO;
+  const direitas = [...new Set(cards.map((c) => c.x + c.width))].sort((a, b) => a - b);
+  for (const direita of direitas) {
+    const inteiras = cards.filter((c) => c.tipo === "etapa" && c.x >= origem && c.x + c.width <= direita);
+    if (inteiras.length < 2) continue;
+    const depois = cards.filter((c) => c.x + c.width > direita);
+    const proximo = depois.length ? Math.min(...depois.map((c) => c.x)) : direita + 2 * margem;
+    if (proximo < direita) continue;
+    const zoom = (largura - margem) / ((direita + proximo) / 2 - origem);
+    if (zoom > ZOOM_TRECHO_MAXIMO) continue;
+    return zoom >= ZOOM_DUAS_ATIVIDADES ? { x: margem - origem * zoom, y: topo, zoom } : null;
+  }
+  return null;
+}
+
 /**
  * Celular: quando o fluxo inteiro ficaria ilegível, abre no começo dele, com o maior trecho de colunas
  * inteiras que ainda se lê. A borda direita da tela cai no vão entre colunas, sem card pela metade.
  * `null` = o fluxo inteiro já cabe legível.
  */
 export function enquadramentoInicio(
-  cards: readonly Caixa[], limites: Caixa, largura: number, topo: number, margem = 8,
+  cards: readonly CardInicio[], limites: Caixa, largura: number, topo: number, margem = 8,
 ): { x: number; y: number; zoom: number } | null {
   if (!cards.length || !(largura > 2 * margem && limites.width > 0)) return null;
   if ((largura - 2 * margem) / limites.width >= ZOOM_TRECHO_MINIMO) return null;
+  const doEvento = enquadramentoDoEvento(cards, largura, topo, margem);
+  if (doEvento) return { ...doEvento, y: topo - limites.y * doEvento.zoom };
   const direitas = [...new Set(cards.map((c) => c.x + c.width))].sort((a, b) => a - b);
   let zoom: number | null = null;
   for (const direita of direitas) {

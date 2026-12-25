@@ -68,6 +68,15 @@ export function linhasCargo(nome: string, largura: number): { linhas: string[]; 
   return { linhas: linhas.length > 2 ? [linhas[0], linhas[1].slice(0, -1) + "…"] : linhas, fonte };
 }
 
+/** Altura a mais no card quando o cargo ocupa duas linhas e há valor em R$ embaixo dele. */
+export const FOLGA_CARGO_VALOR = 10;
+
+/** Largura livre para o cargo: o card menos as margens e os logos, que dividem a mesma linha. */
+export function larguraCargo(larguraCard: number, sistemas: number): number {
+  const logos = Math.min(sistemas, 3) * 22 + (sistemas > 3 ? 30 : 0);
+  return larguraCard - 2 * RECUO_TITULO - (logos ? logos + 4 : 0);
+}
+
 /** Fonte mínima do título no desenho do relatório: abaixo disso o texto pode passar da forma, mas não quebra palavra. */
 export const FONTE_MINIMA_TITULO = 9;
 /** Quanto a linha pode passar da largura útil (fração) para não partir uma palavra. */
@@ -299,7 +308,7 @@ function posicionarLegendas(formas: Forma[], rotas: Ponto[][]) {
   }
 }
 
-export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = []) {
+export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = [], comCustos = true) {
   if (cenario.nodes.length === 0) return { largura: 0, altura: 0, caixas: [] as Forma[], formas: [] as Forma[], ligacoes: [] as Ligacao[] };
   const brutas = cenario.nodes.map((n) => ({ n, ...tamanhoNo(n) }));
   const minX = Math.min(...brutas.map((b) => b.n.position.x));
@@ -328,8 +337,12 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = []) {
         y: y + altura + 5,
         largura: larguraLegenda, altura: alturaLegenda,
       } : undefined;
+      const cargoEmDuasLinhas = comCustos && tipo === "etapa" && linhasCargo(
+        cargos.find((c) => c.id === n.data.cargoId)?.nome ?? "Sem cargo",
+        larguraCargo(largura, new Set(n.data.sistemaIds ?? []).size),
+      ).linhas.length > 1;
       const alturaTitulo = tipo === "etapa" || tipo === "subprocesso"
-        ? tituloForma.altura
+        ? tituloForma.altura + (cargoEmDuasLinhas ? FOLGA_CARGO_VALOR : 0)
         : Math.max(altura, tituloForma.linhas.length * (tipo === "decisao" ? 24 : PASSO_TITULO) + 16);
       return {
         id: n.id,

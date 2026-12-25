@@ -1,14 +1,14 @@
 "use client";
 
 import { criarFluxoDoSubprocesso } from "@/lib/criarSubprocesso";
-import { memo } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { Handle, Position, NodeResizer, useStore, type NodeProps } from "reactflow";
 import { useBlueprint } from "@/lib/store";
 import { contarIncompletas, resumoCenario } from "@/lib/custos";
 import { formatarBRL, formatarBRLCanvas, formatarDuracao, plural } from "@/lib/formato";
 import { chaveFase, useFasesRecolhidas } from "@/lib/fasesRecolhidas";
 import { focoLente, subprocessoTemCargo } from "@/lib/lente";
-import { fonteDistante, fonteNomeRaia, fonteQueCabe, fonteTituloAtividade, fonteValorDistante, larguraCalhaRaia, nivelDetalhe, zoomArredondado } from "@/lib/lod";
+import { fonteDistante, fonteNomeRaia, fonteQueCabe, fonteRotuloElemento, fonteTituloAtividade, fonteValorDistante, larguraCalhaRaia, nivelDetalhe, zoomArredondado } from "@/lib/lod";
 import { HANDLE_DECISAO_NAO, HANDLE_ENTRADA_TOPO, HANDLE_SAIDA_BAIXO, tamanhoNo, tipoDoNo } from "@/lib/elementos";
 import { erroReferencia } from "@/lib/subprocessos";
 import type { Cenario, EtapaData } from "@/lib/tipos";
@@ -16,6 +16,9 @@ import { useContextoCanvas, useRenomeacao } from "./ContextoCanvas";
 import { NomeInline } from "./NomeInline";
 import { TituloCanvas } from "./TituloCanvas";
 import { RAIA_MINIMA } from "@/lib/raias";
+
+/** Respiro (px na tela) entre o último texto do cabeçalho da fase e a divisa de baixo. */
+const FOLGA_DIVISA = 8;
 
 function calcularCalha(cenarioAberto: Cenario | undefined, id: string) {
   if (!cenarioAberto) return larguraCalhaRaia(null);
@@ -92,6 +95,24 @@ function NoElemento({
     return calcularCalha(previa?.cenario ?? (nomeCenario === "proposto" ? fluxo?.proposto ?? fluxo?.atual : fluxo?.atual), id);
   });
 
+  // O cabeçalho (nome em 2 linhas + valores) nunca encosta na divisa: se passa da altura da fase, encolhe junto.
+  const cabecalho = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = cabecalho.current;
+    const moldura = el?.parentElement;
+    if (!el || !moldura) return;
+    const ajustar = () => {
+      const util = moldura.clientHeight - FOLGA_DIVISA / zoom;
+      // A escala não muda o layout (offsetHeight continua o mesmo): não há laço de redimensionamento.
+      el.style.transform = distante && util > 0 && el.offsetHeight > util ? `scale(${util / el.offsetHeight})` : "";
+    };
+    ajustar();
+    const observador = new ResizeObserver(ajustar);
+    observador.observe(el);
+    observador.observe(moldura);
+    return () => observador.disconnect();
+  }, [distante, zoom, raia]);
+
   return (
     <div
       data-lod={distante ? "distante" : "completo"}
@@ -140,8 +161,9 @@ function NoElemento({
               O corpo não captura o mouse (CSS .react-flow__node-raia) — arrastar ali move o desenho. */}
           {/* v0.7.0 — De longe: nome e valor compacto empilhados na calha esquerda (não passam por baixo dos cards). */}
           <div
+            ref={cabecalho}
             lang="pt-BR"
-            className={`raia-pega w-fit rounded-br bg-white/80 ${previa ? "" : "cursor-move"} ${distante ? "flex flex-col gap-0.5 px-1.5 py-1" : "flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-2 py-1.5"}`}
+            className={`raia-pega w-fit origin-top-left rounded-br bg-white/80 ${previa ? "" : "cursor-move"} ${distante ? "flex flex-col gap-0.5 px-1.5 py-1" : "flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-2 py-1.5"}`}
             style={distante ? { width: calha, maxWidth: "100%" } : { maxWidth: "100%" }}
             data-testid="cabecalho-raia"
             data-recolhida={recolhida ? "sim" : undefined}
@@ -288,7 +310,7 @@ function NoElemento({
                 <TituloCanvas
                   nome={data.label}
                   linhas={2}
-                  fonte={distante ? Math.max(13, Math.round(fonte * 0.65)) : 12}
+                  fonte={fonteRotuloElemento(zoom)}
                   fonteMinima={11}
                   testId="titulo-elemento"
                   className={`pointer-events-none absolute left-1/2 w-[140px] -translate-x-1/2 text-center font-medium leading-snug text-gray-700 ${circulo ? "top-full mt-1.5" : "bottom-full mb-1"}`}

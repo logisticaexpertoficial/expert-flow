@@ -165,7 +165,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
       const abaixo = ferramentas ? ferramentas.offsetTop + ferramentas.offsetHeight + 16 : 16;
       if (vp && ehCelular() && ferramentas) vp.y = Math.max(vp.y, abaixo - limites.y * vp.zoom);
       // Celular: fluxo largo abre no começo, em tamanho de leitura, e avisa que continua ao arrastar.
-      const trecho = ehCelular() ? enquadramentoInicio(nos.filter((n) => n.type !== "raia" && !n.hidden).map((n) => getNodesBounds([n])), limites, width, abaixo) : null;
+      const trecho = ehCelular() ? enquadramentoInicio(nos.filter((n) => n.type !== "raia" && !n.hidden).map((n) => ({ ...getNodesBounds([n]), tipo: n.type })), limites, width, abaixo) : null;
       if (trecho) vp = trecho;
       definirContinua(!!trecho);
       if (!vp || !viewportValido(vp) || !canvas.isConnected) return;

@@ -5,7 +5,7 @@ import DesenhoFluxo from "./DesenhoFluxo";
 
 /** Relatório: repete um fluxo largo em partes ampliadas, para o texto ser legível no papel. */
 export default function DetalheDesenho({ cenario, cliente, semCustos = false }: { cenario: Cenario; cliente: Cliente; semCustos?: boolean }) {
-  const desenho = layoutDesenho(cenario, cliente.cargos);
+  const desenho = layoutDesenho(cenario, cliente.cargos, !semCustos);
   const { formas, largura, altura } = desenho;
   const partes = blocosA4(formas, largura, altura, desenho.ligacoes);
   if (!partes.length) return null;

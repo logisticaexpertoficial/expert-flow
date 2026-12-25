@@ -243,6 +243,11 @@ export default function RelatorioConsultoria({
         {/* ---------- Oportunidades ---------- */}
         {ver("oportunidades") && (
         <Secao n={num()} titulo="Oportunidades priorizadas" semQuebra={r.oportunidades.length <= 8}>
+          {r.oportunidades.length < r.totalManuaisHibridas && (
+            <p className="mb-2 text-sm text-slate-700" data-testid="recorte-oportunidades">
+              {r.oportunidades.length} de {r.totalManuaisHibridas} atividades manuais ou híbridas, por ordem de prioridade.
+            </p>
+          )}
           {r.oportunidades.length ? (
             <div className="overflow-x-auto print:overflow-visible">
               <table aria-label="Oportunidades por atividade" data-testid="tabela-oportunidades" className="w-full text-sm tabular-nums">

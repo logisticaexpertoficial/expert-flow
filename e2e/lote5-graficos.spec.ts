@@ -40,7 +40,7 @@ const comparacao = [
   [/^Retorno do investimento/, /2,5 meses/],
   [/^Custo direto mensal por fase/, /Atual · R\$ 60,00.*Proposto · R\$ 20,00/],
 ];
-const composicao = [/^Composição do custo/, /Gente R\$ 60,00.*Gente R\$ 20,00/];
+const composicao = [/^Composição do custo/, /Pessoas R\$ 60,00.*Pessoas R\$ 20,00/];
 
 async function verificar(page: Page, lista: RegExp[][]) {
   for (const [name, valores] of lista) {

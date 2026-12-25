@@ -73,7 +73,9 @@ test("Expedição: PDF com custos compacto, modo nas oportunidades e link compar
     const svg = v.querySelector("svg")!;
     const caixa = svg.viewBox.baseVal;
     const escala = Math.min(svg.clientWidth / caixa.width, svg.clientHeight / caixa.height);
-    return (caixa.height * escala) / v.clientHeight;
+    // v0.12.1: no celular o visor abre ampliado; vale o tamanho já com o zoom.
+    const zoom = new DOMMatrix(getComputedStyle(svg.closest<HTMLElement>(".visor > div")!).transform).a;
+    return (caixa.height * escala * zoom) / v.clientHeight;
   }));
   for (const tela of [page.viewportSize()!, { width: 390, height: 844 }]) {
     await page.setViewportSize(tela);

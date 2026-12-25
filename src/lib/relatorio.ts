@@ -54,6 +54,8 @@ export type ResumoExecutivo = {
   ftes: number | null;
   linhas: LinhaExecutiva[];
   oportunidades: OportunidadeRelatorio[];
+  /** Total de atividades manuais ou híbridas do Atual (a lista acima mostra no máximo as 5 principais). */
+  totalManuaisHibridas: number;
   pendencias: (PendenciaRelatorio & { quantidade?: number })[];
   investimentoCapa: string | null;
   premissaInvestimento: string;
@@ -153,6 +155,7 @@ export function resumoExecutivo(fluxo: Fluxo, cliente: Cliente): ResumoExecutivo
     ftes: comp ? comp.horasLiberadasMes / HORAS_FTE_MES : null,
     linhas,
     oportunidades: ops,
+    totalManuaisHibridas: atual.etapas.filter((e) => pessoas(e.modo)).length,
     ...investimentoRelatorio(fluxo, comp),
     pendencias: [
       ...pendenciasRelatorio(atual, p),

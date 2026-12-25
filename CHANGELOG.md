@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## [0.12.1] - 2026-12-25
+
+Acabamento sem colisões.
+
+- No PDF, o card com cargo em duas linhas ganha altura: o cargo não encosta mais no valor em R$.
+- Os conectores desviam dos nomes de Decisão, início e fim.
+- Conectores sem origem nem destino em comum ficam mais afastados, inclusive nos cantos.
+- No link compartilhado aberto no celular, o desenho começa em um trecho legível, avisa que continua e tem visor mais alto ao ampliar.
+- O mapa no celular abre no evento de início, com pelo menos duas atividades inteiras.
+- O cabeçalho da fase cabe na altura dela, mesmo com o nome em duas linhas.
+- No relatório, a lista de oportunidades informa o recorte ("5 de 6"), os gráficos usam "Pessoas" e o percentual dos equipamentos é o mesmo em todas as páginas.
+- Tabelas de custo do PDF com fonte maior e tabela de horas alinhada.
+
 ## [0.12.0] - 2026-12-25
 
 Entrega compacta e fluxo completo.

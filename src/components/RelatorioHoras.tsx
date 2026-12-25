@@ -79,7 +79,7 @@ export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca, compar
             <th scope="col" className="py-2 pr-3">Atividade</th>
             <th scope="col" className="pr-3">Tipo</th>
             <th scope="col" className="pr-3">Tempo</th>
-            <th scope="col" className="pr-3">Vezes/mês</th>
+            <th scope="col" className="pr-3 text-right">Vezes/mês</th>
             <th scope="col" className="pr-3 text-right">Horas/mês</th>
             {h.horasProposto !== null && <th scope="col" className="pr-3 text-right">Proposto</th>}
             {h.horasProposto !== null && <th scope="col">Situação</th>}
@@ -89,18 +89,18 @@ export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca, compar
               const tipoAtual = tiposAtual.get(a.id);
               const tipoProposto = tiposProposto?.get(a.id);
               return (
-                <tr key={a.id} className="border-b align-top">
-                  <td className="py-2 pr-3">{a.nome}{a.mudancas.length > 0 && <div className="text-xs text-slate-500">{a.mudancas.join(" · ")}</div>}</td>
+                <tr key={a.id} className="border-b align-baseline">
+                  <td className="py-2 pr-3 text-sm">{a.nome}{a.mudancas.length > 0 && <div className="text-xs text-slate-500">{a.mudancas.join(" · ")}</div>}</td>
                   <td className="pr-3 text-xs text-slate-600">
                     {tipoAtual ?? tipoProposto ?? "—"}
                     {tipoAtual && tipoProposto && tipoAtual !== tipoProposto && (
                       <span className="block">Proposto · {tipoProposto}</span>
                     )}
                   </td>
-                  <td className="pr-3 tabular-nums">{formatarDuracao(a.tempoMinutos)}</td>
-                  <td className="pr-3 tabular-nums">{formatarNumero(a.frequenciaMensal)}</td>
-                  <td className="pr-3 text-right tabular-nums">{formatarHoras(a.horasMes)}</td>
-                  {h.horasProposto !== null && <td className="pr-3 text-right tabular-nums">{a.horasMesProposto === null ? "—" : formatarHoras(a.horasMesProposto)}</td>}
+                  <td className="pr-3 text-xs tabular-nums">{formatarDuracao(a.tempoMinutos)}</td>
+                  <td className="pr-3 text-right text-xs tabular-nums">{formatarNumero(a.frequenciaMensal)}</td>
+                  <td className="pr-3 text-right text-xs tabular-nums">{formatarHoras(a.horasMes)}</td>
+                  {h.horasProposto !== null && <td className="pr-3 text-right text-xs tabular-nums">{a.horasMesProposto === null ? "—" : formatarHoras(a.horasMesProposto)}</td>}
                   {h.horasProposto !== null && <td>{a.status ? STATUS[a.status] : ""}</td>}
                 </tr>
               );

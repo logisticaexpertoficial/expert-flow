@@ -15,7 +15,7 @@ export function dadosPonteEconomia(c: Comparativo) {
   const atual = centavos(c.atual.totalMensal);
   const proposto = centavos(c.proposto.totalMensal);
   const categorias = [
-    { nome: "Gente", delta: -c.economiaPessoasMensal },
+    { nome: "Pessoas", delta: -c.economiaPessoasMensal },
     { nome: "Uso de sistemas", delta: -c.economiaUsoMensal },
     { nome: "Mensalidades", delta: -c.economiaSistemasMensal },
     { nome: "Equipamentos", delta: -c.economiaEquipamentosMensal },
@@ -58,19 +58,19 @@ export function dadosPayback(investimento: number | null | undefined, economiaMe
 export function dadosComposicaoCustos(atual: ResumoCenario, proposto?: ResumoCenario | null) {
   function barra(nome: string, r: ResumoCenario) {
     const total = r.totalMensal;
-    // Arredondar as fronteiras na precisão do rótulo evita exibir 99,9% ou 100,1%.
-    let acumulado = 0;
-    let limite = 0;
-    const fatias = [
-      { nome: "Gente", valor: r.pessoasMensal },
+    const partes = [
+      { nome: "Pessoas", valor: r.pessoasMensal },
       { nome: "Equipamentos", valor: r.equipamentosMensal },
       { nome: "Sistemas", valor: r.usoMensal + r.sistemasMensal },
-    ].map(f => {
-      acumulado += f.valor;
-      const anterior = limite;
-      limite = total ? Math.round(acumulado / total * 1000) / 10 : 0;
-      return { ...f, percentual: limite - anterior };
-    });
+    ];
+    // Mesmo arredondamento do "Custo por modo" (1 casa), para o percentual dos equipamentos ser igual nas duas
+    // páginas. A sobra que fecharia 99,9% ou 100,1% vai para a maior das outras parcelas.
+    const decimos = partes.map(p => total ? Math.round(p.valor / total * 1000) : 0);
+    if (total) {
+      const maior = partes[2].valor > partes[0].valor ? 2 : 0;
+      decimos[maior] += 1000 - decimos.reduce((soma, d) => soma + d, 0);
+    }
+    const fatias = partes.map((p, i) => ({ ...p, percentual: decimos[i] / 10 }));
     return { nome, total, fatias };
   }
   return proposto ? [barra("Atual", atual), barra("Proposto", proposto)] : [barra("Atual", atual)];

@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { contarIncompletas, custoEtapa, resumoCenario, situacaoCusto } from "@/lib/custos";
-import { layoutDesenho, linhasCargo, PASSO_TITULO, RECUO_TITULO } from "@/lib/desenho";
+import { larguraCargo, layoutDesenho, linhasCargo, PASSO_TITULO, RECUO_TITULO } from "@/lib/desenho";
 import { COR_HANDOFF } from "@/lib/handoffs";
 import { formatarBRL, formatarDuracao } from "@/lib/formato";
 import LogoSistema from "./LogoSistema";
@@ -24,7 +24,7 @@ export default function DesenhoFluxo({
   recorte?: { x: number; y: number; altura: number; ids: string[]; idsRotulos: string[]; largura: number; rotulo: string };
 }) {
   const seta = useId().replace(/:/g, "");
-  const { largura, altura, formas, ligacoes } = desenho ?? layoutDesenho(cenario, cliente.cargos);
+  const { largura, altura, formas, ligacoes } = desenho ?? layoutDesenho(cenario, cliente.cargos, !semCustos);
   if (!formas.length) return <p>Fluxo sem elementos.</p>;
   const forma = (f: (typeof formas)[number]) => {
     const { largura: w, altura: h, tipo, node, tituloForma } = f,
@@ -93,9 +93,7 @@ export default function DesenhoFluxo({
                 {ref?.nome ?? "Referência inválida"}
               </text>
             ) : (() => {
-              // Largura livre: o card menos as margens e os logos, que dividem a mesma linha.
-              const larguraLogos = logos.visiveis.length * 22 + (logos.restantes.length ? 30 : 0);
-              const cargo = linhasCargo(c.cargoNome ?? "Sem cargo", w - 20 - (larguraLogos ? larguraLogos + 4 : 0));
+              const cargo = linhasCargo(c.cargoNome ?? "Sem cargo", larguraCargo(w, c.sistemas.length));
               const y = (cargo.linhas.length > 1 ? 52 : 56) + deslocamento;
               return (
                 <text x={10} y={y} fontSize={cargo.fonte} fill="#64748b" data-cargo>

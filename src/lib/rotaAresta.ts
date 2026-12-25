@@ -12,30 +12,65 @@ export const SAIDA = 20;
 const FOLGA = 16;
 /** Folga usada só para detectar que a linha encosta num card. */
 const TOQUE = 4;
-/** Menor distância aceita entre trechos paralelos de ligações sem origem nem destino em comum. */
-export const SEPARACAO_MINIMA = 8;
+/**
+ * Menor distância (unidades do desenho) entre ligações sem origem nem destino em comum, contando cantos.
+ * 24 unidades dão mais de 8 px na tela no enquadramento de 1280 px.
+ */
+export const SEPARACAO_MINIMA = 24;
 /** Distância procurada ao abrir uma faixa nova ao lado de um trecho já ocupado. */
-const SEPARACAO = 12;
+const SEPARACAO = 28;
 
 export type Trecho = readonly [Ponto, Ponto];
 
+/** Distância de um ponto a um trecho reto na horizontal ou na vertical. */
+function ateTrecho(p: Ponto, a: Ponto, b: Ponto): number {
+  const dx = Math.max(Math.min(a.x, b.x) - p.x, 0, p.x - Math.max(a.x, b.x));
+  const dy = Math.max(Math.min(a.y, b.y) - p.y, 0, p.y - Math.max(a.y, b.y));
+  return Math.hypot(dx, dy);
+}
+
 /**
- * Quantos pares (trecho da linha, trecho ocupado) correm paralelos a menos de SEPARACAO_MINIMA um do outro.
- * Pontas quase encostadas na mesma faixa também contam: na tela parecem uma linha só.
+ * Menor distância entre as pontas de um trecho e o outro trecho. Pega trechos paralelos, cantos próximos e
+ * pontas quase encostadas; um cruzamento franco (as quatro pontas longe) não conta como proximidade.
  */
+export function distanciaTrechos([a, b]: Trecho, [c, d]: Trecho): number {
+  return Math.min(ateTrecho(a, c, d), ateTrecho(b, c, d), ateTrecho(c, a, b), ateTrecho(d, a, b));
+}
+
+/** Quantos pares (trecho da linha, trecho ocupado) ficam a menos de SEPARACAO_MINIMA um do outro. */
 export function conflitos(pontos: Ponto[], ocupados: readonly Trecho[]): number {
   let total = 0;
   for (let i = 1; i < pontos.length; i++) {
-    const a = pontos[i - 1], b = pontos[i];
-    const deitado = a.y === b.y;
-    const eixo = deitado ? "x" : "y", faixa = deitado ? "y" : "x";
-    for (const [c, d] of ocupados) {
-      if ((c.y === d.y) !== deitado || Math.abs(a[faixa] - c[faixa]) >= SEPARACAO_MINIMA) continue;
-      const comum = Math.min(Math.max(a[eixo], b[eixo]), Math.max(c[eixo], d[eixo])) - Math.max(Math.min(a[eixo], b[eixo]), Math.min(c[eixo], d[eixo]));
-      if (comum > -SEPARACAO_MINIMA) total++;
-    }
+    const trecho = [pontos[i - 1], pontos[i]] as const;
+    for (const outro of ocupados) if (distanciaTrechos(trecho, outro) < SEPARACAO_MINIMA) total++;
   }
   return total;
+}
+
+/** Largura máxima do nome fora do círculo ou do losango (a mesma da caixa de texto no canvas). */
+const LARGURA_NOME_ELEMENTO = 140;
+
+/**
+ * Caixa do nome que fica fora da forma: em cima do losango de Decisão e embaixo do círculo de início/fim,
+ * em até duas linhas. Entra no roteador como obstáculo, para nenhuma linha riscar o texto.
+ */
+export function caixaRotuloElemento(tipo: "decisao" | "inicio" | "fim", nome: string, forma: Caixa, fonte: number): Caixa {
+  const medir = (texto: string) => texto.length * fonte * 0.56;
+  const linhas: number[] = [];
+  let linha = "";
+  for (const palavra of nome.trim().split(/\s+/)) {
+    const junto = linha ? `${linha} ${palavra}` : palavra;
+    if (linha && medir(junto) > LARGURA_NOME_ELEMENTO) {
+      linhas.push(medir(linha));
+      linha = palavra;
+    } else linha = junto;
+  }
+  linhas.push(medir(linha));
+  const largura = Math.min(LARGURA_NOME_ELEMENTO, linhas.length > 2 ? LARGURA_NOME_ELEMENTO : Math.max(...linhas)) + 8;
+  const altura = Math.min(2, linhas.length) * fonte * 1.375;
+  const x = (forma.left + forma.right) / 2;
+  const top = tipo === "decisao" ? forma.top - 4 - altura : forma.bottom + 6;
+  return { left: x - largura / 2, right: x + largura / 2, top, bottom: top + altura };
 }
 
 const DIRECAO: Record<Lado, Ponto> = {
@@ -179,16 +214,27 @@ export type PedidoRota = {
  * Traça todas as ligações numa ordem fixa (avanços primeiro, retornos depois). Cada uma se afasta das já
  * traçadas que não têm a mesma origem nem o mesmo destino; as que compartilham uma ponta podem seguir juntas.
  */
-export function rotasDoFluxo(pedidos: readonly PedidoRota[], cards: ReadonlyMap<string, Caixa>): Map<string, Ponto[]> {
+export function rotasDoFluxo(pedidos: readonly PedidoRota[], cards: ReadonlyMap<string, Caixa>, rotulos: readonly Caixa[] = []): Map<string, Ponto[]> {
   const rotas = new Map<string, Ponto[]>();
-  const feitas: { source: string; target: string; trechos: Trecho[] }[] = [];
   const todos = [...cards];
-  for (const p of [...pedidos].sort((a, b) => Number(!!a.retorno) - Number(!!b.retorno))) {
-    const outros = obstaculosProximos(todos.filter(([id]) => id !== p.source && id !== p.target).map(([, c]) => c), p.origem, p.destino);
-    const ocupados = feitas.filter((f) => f.source !== p.source && f.target !== p.target).flatMap((f) => f.trechos);
-    const pontos = rotaOrtogonal(p.origem, p.ladoOrigem, p.destino, p.ladoDestino, outros, cards.get(p.source), cards.get(p.target), ocupados);
-    rotas.set(p.id, pontos);
-    feitas.push({ source: p.source, target: p.target, trechos: pontos.slice(1).map((b, i) => [pontos[i], b] as const) });
+  const ordem = [...pedidos].sort((a, b) => Number(!!a.retorno) - Number(!!b.retorno));
+  const semPontaComum = (a: PedidoRota, b: PedidoRota) => a.source !== b.source && a.target !== b.target;
+  const ocupadosPara = (p: PedidoRota) => ordem.flatMap((o) => {
+    const pontos = semPontaComum(o, p) ? rotas.get(o.id) : undefined;
+    return pontos ? pontos.slice(1).map((b, i) => [pontos[i], b] as const) : [];
+  });
+  const tracar = (p: PedidoRota, ocupados: readonly Trecho[]) => {
+    const outros = [...todos.filter(([id]) => id !== p.source && id !== p.target).map(([, c]) => c), ...rotulos];
+    return rotaOrtogonal(p.origem, p.ladoOrigem, p.destino, p.ladoDestino, obstaculosProximos(outros, p.origem, p.destino), cards.get(p.source), cards.get(p.target), ocupados);
+  };
+  for (const p of ordem) rotas.set(p.id, tracar(p, ocupadosPara(p)));
+  // Segunda passada: quem ainda ficou perto de uma linha traçada depois dela tenta de novo, vendo todas.
+  for (const p of ordem) {
+    const ocupados = ocupadosPara(p);
+    const antes = conflitos(rotas.get(p.id)!, ocupados);
+    if (!antes) continue;
+    const nova = tracar(p, ocupados);
+    if (conflitos(nova, ocupados) < antes) rotas.set(p.id, nova);
   }
   return rotas;
 }
