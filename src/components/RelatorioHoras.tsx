@@ -108,14 +108,14 @@ export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca, compar
           </tbody>
         </table>
       </div>
-      {fluxo.premissas.trim() && (<><h2 className="mt-10 text-lg font-semibold">Premissas</h2><p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{fluxo.premissas}</p></>)}
+      {fluxo.premissas.trim() && (<><h2 className="mt-10 text-lg font-semibold">Premissas</h2><p className="premissas-relatorio mt-2 whitespace-pre-wrap text-sm text-slate-700">{fluxo.premissas}</p></>)}
       {comMarca && (
         <div data-testid="capa-marca" className="mt-8 border-t border-slate-200 pt-4 text-sm text-slate-600">
           <span className="text-xs uppercase tracking-wider text-slate-500">Preparado por </span>
           {[comMarca.nome, comMarca.empresa, comMarca.contato].filter(Boolean).join(" · ")}
         </div>
       )}
-      <footer className="mt-10 border-t pt-3 text-xs text-slate-500">
+      <footer className="rodape-relatorio mt-10 border-t pt-3 text-xs text-slate-500">
         <NotaTiposInferidos atual={fluxo.atual} proposto={fluxo.proposto} />
         Feito com Expert Flow · {compartilhado ? "Visão compartilhada somente leitura, sem valores em R$." : "Relatório sem valores em R$."}
       </footer>

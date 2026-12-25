@@ -3,7 +3,7 @@
 import { memo } from "react";
 import { BaseEdge, internalsSymbol, useStore, type EdgeProps, type ReactFlowState } from "reactflow";
 import { fonteRotuloElemento } from "@/lib/lod";
-import { caixaRotuloElemento, caminhoArredondado, obstaculosProximos, posicaoRotulo, rotaOrtogonal, rotasDoFluxo, type Caixa, type Lado, type PedidoRota, type Ponto } from "@/lib/rotaAresta";
+import { caixaRotuloElemento, caminhoArredondado, obstaculosProximos, posicaoRotulo, posicoesDosRotulos, rotaOrtogonal, rotasDoFluxo, type Caixa, type Lado, type PedidoRota, type Ponto } from "@/lib/rotaAresta";
 
 type CardCaixa = Caixa & { id: string };
 
@@ -47,12 +47,13 @@ function caixasDosRotulos(s: ReactFlowState): CardCaixa[] {
 }
 
 // Uma conta só por mudança do desenho, compartilhada por todas as ligações (zoom e arrasto da tela não recalculam).
-const calculadas = new WeakMap<ReactFlowState["nodeInternals"], { edges: ReactFlowState["edges"]; fonte: number; rotas: Map<string, Ponto[]> }>();
-function rotasDaLoja(s: ReactFlowState): Map<string, Ponto[]> {
+type Tracado = { edges: ReactFlowState["edges"]; fonte: number; rotas: Map<string, Ponto[]>; rotulos: Map<string, Ponto> };
+const calculadas = new WeakMap<ReactFlowState["nodeInternals"], Tracado>();
+function tracadoDaLoja(s: ReactFlowState): Tracado {
   const pronta = calculadas.get(s.nodeInternals);
   // O nome fora da forma muda de tamanho com o zoom: o traçado acompanha.
   const fonte = fonteRotuloElemento(s.transform[2]);
-  if (pronta?.edges === s.edges && pronta.fonte === fonte) return pronta.rotas;
+  if (pronta?.edges === s.edges && pronta.fonte === fonte) return pronta;
   const pedidos: PedidoRota[] = [];
   for (const e of s.edges) {
     if (e.hidden) continue;
@@ -60,16 +61,24 @@ function rotasDaLoja(s: ReactFlowState): Map<string, Ponto[]> {
     if (!a || !b) continue;
     pedidos.push({ id: e.id, source: e.source, target: e.target, retorno: e.data?.tipo === "retorno", origem: a.ponto, ladoOrigem: a.lado, destino: b.ponto, ladoDestino: b.lado });
   }
-  const rotas = rotasDoFluxo(pedidos, new Map(caixasDosCards(s).map((c) => [c.id, c])), caixasDosRotulos(s));
-  calculadas.set(s.nodeInternals, { edges: s.edges, fonte, rotas });
-  return rotas;
+  const cards = caixasDosCards(s);
+  const nomes = caixasDosRotulos(s);
+  const rotas = rotasDoFluxo(pedidos, new Map(cards.map((c) => [c.id, c])), nomes);
+  const comRotulo = s.edges.flatMap((e) => !e.hidden && e.label ? [{ id: e.id, largura: larguraRotulo(e.label), altura: 24 }] : []);
+  const tracado = { edges: s.edges, fonte, rotas, rotulos: posicoesDosRotulos(comRotulo, rotas, [...cards, ...nomes]) };
+  calculadas.set(s.nodeInternals, tracado);
+  return tracado;
 }
+const mesmoPonto = (a?: Ponto, b?: Ponto) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y);
 const mesmaRota = (a?: Ponto[], b?: Ponto[]) =>
   a === b || (!!a && !!b && a.length === b.length && a.every((p, i) => p.x === b[i].x && p.y === b[i].y));
 
 /** Largura aproximada do rótulo (px), para achar um trecho da linha onde ele não cubra card. */
 function larguraRotulo(label: EdgeProps["label"]) {
-  return typeof label === "string" ? label.length * 8 + 16 : 30;
+  // Passagem entre cargos: o rótulo é um <tspan> cujo aria-label começa pelo texto exibido.
+  const texto = typeof label === "string" ? label
+    : (label as { props?: { "aria-label"?: string } } | null)?.props?.["aria-label"]?.split(" — ")[0];
+  return texto ? texto.length * 8 + 16 : 30;
 }
 
 /**
@@ -82,7 +91,8 @@ function ArestaRota({
   style, markerEnd, markerStart, interactionWidth, pathOptions,
 }: EdgeProps & { pathOptions?: { borderRadius?: number } }) {
   const cards = useStore(caixasDosCards, mesmaLista);
-  const calculada = useStore((s) => rotasDaLoja(s).get(id), mesmaRota);
+  const calculada = useStore((s) => tracadoDaLoja(s).rotas.get(id), mesmaRota);
+  const lugarRotulo = useStore((s) => tracadoDaLoja(s).rotulos.get(id), mesmoPonto);
   const rotulos = useStore(caixasDosRotulos, mesmaLista);
   const caixaOrigem = cards.find((c) => c.id === source);
   const caixaDestino = cards.find((c) => c.id === target);
@@ -92,7 +102,7 @@ function ArestaRota({
   // Sem as medidas das alças (primeiro quadro), traça sozinha a partir das pontas recebidas.
   const pontos = calculada ?? rotaOrtogonal(origem, sourcePosition as Lado, destino, targetPosition as Lado, outros, caixaOrigem, caixaDestino);
   const caminho = caminhoArredondado(pontos, pathOptions?.borderRadius ?? 10);
-  const rotulo = label ? posicaoRotulo(pontos, [...cards, ...rotulos], larguraRotulo(label), 24) : { x: 0, y: 0 };
+  const rotulo = label ? lugarRotulo ?? posicaoRotulo(pontos, [...cards, ...rotulos], larguraRotulo(label), 24) : { x: 0, y: 0 };
   return (
     <BaseEdge
       id={id}

@@ -1,5 +1,6 @@
 import { HANDLE_DECISAO_NAO, HANDLE_ENTRADA_TOPO, HANDLE_SAIDA_BAIXO, tamanhoNo, tipoDoNo } from "./elementos.ts";
 import { passagensPorAresta, rotuloPassagem } from "./handoffs.ts";
+import { colisoes, conflitos, obstaculosProximos, rotaOrtogonal as rotaSeparada, trechosProximos, type Caixa, type Lado } from "./rotaAresta.ts";
 import type { Cargo, Cenario, EtapaNode, TipoNo } from "./tipos.ts";
 
 // Geometria do desenho estático do fluxo (relatório). Parte das posições e tamanhos do
@@ -251,6 +252,44 @@ export function rotaOrtogonal(a: Forma, b: Forma, handleSaida?: string | null, h
   return pts.filter((p, i) => i === 0 || p.x !== pts[i - 1].x || p.y !== pts[i - 1].y);
 }
 
+/** Até onde, em volta da linha, formas e trechos entram no retraçado. */
+const VIZINHANCA = 160;
+
+type Rota = { a: Forma; b: Forma; pts: Ponto[]; saida?: string | null; entrada?: string | null };
+
+const caixaDaForma = (f: Forma): Caixa => ({ left: f.x, top: f.y, right: f.x + f.largura, bottom: f.y + f.altura });
+const ladoDe = (dir: Ponto, papel: "saida" | "entrada"): Lado =>
+  dir.x ? (papel === "saida" ? "right" : "left") : papel === "saida" ? "bottom" : "top";
+
+/**
+ * Mesma regra do canvas: ligações sem origem nem destino em comum não correm coladas. Só quem está perto de
+ * outra é retraçado (pelo roteador do canvas), e a troca só vale se afasta sem atravessar nenhuma forma.
+ */
+function separarRotas(rotas: Rota[], formas: readonly Forma[]) {
+  const solidas = formas.filter((f) => f.tipo !== "raia");
+  // Segunda volta: quem foi retraçado muda o que estava livre para os anteriores.
+  for (let volta = 0; volta < 2; volta++) {
+    for (const r of rotas) {
+      const alheias = rotas.filter((o) => o.a !== r.a && o.b !== r.b);
+      const cruzamentos = (pts: Ponto[]) => alheias.filter((o) => tracadosSeCruzam(pts, o.pts)).length;
+      const ocupados = alheias
+        .flatMap((o) => o.pts.slice(1).map((q, i) => [o.pts[i], q] as const));
+      const antes = conflitos(r.pts, ocupados);
+      if (!antes) continue;
+      const s = ancora(r.a, r.saida, "saida"), t = ancora(r.b, r.entrada, "entrada");
+      const outras = solidas.filter((f) => f !== r.a && f !== r.b).map(caixaDaForma);
+      const origem = caixaDaForma(r.a), destino = caixaDaForma(r.b);
+      // O roteador só recebe a vizinhança da linha atual (o custo dele cresce rápido com o total do desenho);
+      // a conferência abaixo continua valendo contra todas as formas e ligações.
+      const xs = r.pts.map((p) => p.x), ys = r.pts.map((p) => p.y);
+      const de = { x: Math.min(...xs), y: Math.min(...ys) }, ate = { x: Math.max(...xs), y: Math.max(...ys) };
+      const nova = rotaSeparada(s.p, ladoDe(s.dir, "saida"), t.p, ladoDe(t.dir, "entrada"),
+        obstaculosProximos(outras, de, ate, VIZINHANCA), origem, destino, trechosProximos(ocupados, r.pts, VIZINHANCA));
+      if (conflitos(nova, ocupados) < antes && cruzamentos(nova) <= cruzamentos(r.pts) && !colisoes(nova, outras, origem, destino)) r.pts = nova;
+    }
+  }
+}
+
 function meioDoTracado(pontos: Ponto[]): Ponto {
   const trechos = pontos.slice(1).map((fim, i) => {
     const inicio = pontos[i];
@@ -361,7 +400,7 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = [], c
   const rotas = cenario.edges.flatMap((e) => {
     const a = semRecuo.get(e.source);
     const b = semRecuo.get(e.target);
-    return a && b ? [{ e, a, b, pts: rotaOrtogonal(a, b, e.sourceHandle, e.targetHandle) }] : [];
+    return a && b ? [{ e, a, b, saida: e.sourceHandle, entrada: e.targetHandle, pts: rotaOrtogonal(a, b, e.sourceHandle, e.targetHandle) }] : [];
   });
   for (const r of rotas) {
     const padrao = [r.e.sourceHandle, r.e.targetHandle].every((h) => h !== HANDLE_DECISAO_NAO && h !== HANDLE_SAIDA_BAIXO && h !== HANDLE_ENTRADA_TOPO);
@@ -369,6 +408,7 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = [], c
     const chegadas = rotas.filter((o) => o !== r && o.b === r.a).map((o) => o.pts);
     if (chegadas.some((c) => tracadosSeCruzam(r.pts, c))) r.pts = voltaPorFora(r.a, r.b, chegadas, formas) ?? r.pts;
   }
+  separarRotas(rotas, formas);
   posicionarLegendas(formas, rotas.map((r) => r.pts));
   const recuo = MARGEM - Math.min(MARGEM, ...formas.map(f => f.legenda?.x ?? f.x));
   const recuoTopo = MARGEM - Math.min(MARGEM, ...formas.map(f => f.legenda?.y ?? f.y));
@@ -396,7 +436,11 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = [], c
       maxX = Math.max(maxX, p.x);
       maxY = Math.max(maxY, p.y);
     }
-    const [p0, p1] = pts;
+    // O rótulo ancora a no máximo TOCO da saída: a linha retraçada pode não ter o ponto intermediário ali.
+    const [p0, canto] = pts;
+    const dist = Math.abs(canto.x - p0.x) + Math.abs(canto.y - p0.y);
+    const f = dist > 0 ? Math.min(1, TOCO / dist) : 1;
+    const p1 = { x: p0.x + (canto.x - p0.x) * f, y: p0.y + (canto.y - p0.y) * f };
     const rotulo = rotuloPassagem(e.data?.rotulo, passagens.get(e.id));
     const posicaoRotulo = rotulo.soIcone ? meioDoTracado(pts) : {
       x: p1.x + (p1.x === p0.x ? 6 : 2),

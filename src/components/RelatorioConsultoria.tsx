@@ -390,7 +390,8 @@ export default function RelatorioConsultoria({
 
         {ver("premissas") && (
         <Secao n={num()} titulo="Premissas e metodologia">
-          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+          <div className="premissas-relatorio">
+          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700 print:space-y-0">
             <li>{REGRA_PESSOAS}</li>
             <li>{REGRA_SISTEMAS}</li>
             <li>{REGRA_EQUIPAMENTOS}</li>
@@ -416,10 +417,11 @@ export default function RelatorioConsultoria({
               <p data-testid="premissas-consultor" className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{fluxo.premissas}</p>
             </div>
           )}
+          </div>
         </Secao>
         )}
 
-        <footer className="border-t border-slate-200 pt-3 text-xs text-slate-500">
+        <footer className="rodape-relatorio border-t border-slate-200 pt-3 text-xs text-slate-500">
           <NotaTiposInferidos
             atual={ver("sumario") || ver("fluxoAtual") || ver("custosAtual") ? fluxo.atual : undefined}
             proposto={ver("sumario") || ver("fluxoProposto") || ver("custosProposto") ? fluxo.proposto : undefined}

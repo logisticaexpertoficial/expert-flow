@@ -47,6 +47,17 @@ export function conflitos(pontos: Ponto[], ocupados: readonly Trecho[]): number 
   return total;
 }
 
+/** Só os trechos ocupados perto da linha: a `margem` de algum trecho dela, os mais próximos primeiro até o `limite`. */
+export function trechosProximos(ocupados: readonly Trecho[], linha: Ponto[], margem: number, limite = 60): Trecho[] {
+  const daLinha = linha.slice(1).map((b, i) => [linha[i], b] as const);
+  return ocupados
+    .map((trecho) => ({ trecho, distancia: Math.min(...daLinha.map((t) => distanciaTrechos(t, trecho))) }))
+    .filter((o) => o.distancia <= margem)
+    .sort((m, n) => m.distancia - n.distancia)
+    .slice(0, limite)
+    .map((o) => o.trecho);
+}
+
 /** Largura máxima do nome fora do círculo ou do losango (a mesma da caixa de texto no canvas). */
 const LARGURA_NOME_ELEMENTO = 140;
 
@@ -272,6 +283,72 @@ export function posicaoRotulo(pontos: Ponto[], cards: Caixa[], largura: number, 
   });
   const escolhido = livre ?? [...trechos].sort((m, n) => n.tamanho - m.tamanho)[0];
   return { x: (escolhido.a.x + escolhido.b.x) / 2, y: (escolhido.a.y + escolhido.b.y) / 2 };
+}
+
+export type TamanhoRotulo = { id: string; largura: number; altura: number };
+
+/** Respiro entre a caixa de um rótulo e a linha ou seta de outra ligação (unidades do desenho). */
+const FOLGA_ROTULO = 4;
+/** Meia largura da ponta de seta, que passa do traço nos últimos trechos da ligação. */
+const PONTA_SETA = 9;
+
+export function caixaNoPonto(p: Ponto, largura: number, altura: number): Caixa {
+  return { left: p.x - largura / 2, right: p.x + largura / 2, top: p.y - altura / 2, bottom: p.y + altura / 2 };
+}
+
+/**
+ * Posição de cada rótulo ("SIM", "NÃO", condição, passagem), vendo todas as ligações juntas: fica na posição
+ * de sempre quando ela está livre; senão anda pela própria linha (ou logo ao lado) até um ponto sem card,
+ * sem outro rótulo e sem linha ou seta de outra ligação.
+ */
+export function posicoesDosRotulos(
+  itens: readonly TamanhoRotulo[], rotas: ReadonlyMap<string, Ponto[]>, fixas: readonly Caixa[],
+): Map<string, Ponto> {
+  const posicoes = new Map<string, Ponto>();
+  const postas: Caixa[] = [];
+  const sobrepoe = (a: Caixa, b: Caixa) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  for (const { id, largura, altura } of itens) {
+    const pontos = rotas.get(id);
+    if (!pontos) continue;
+    const alheias = [...rotas].flatMap(([outra, linha]) => outra === id ? [] : linha.slice(1).map((b, i) => ({
+      a: linha[i], b, folga: i === linha.length - 2 ? PONTA_SETA : FOLGA_ROTULO,
+    })));
+    // Cobrir card ou nome de elemento esconde o rótulo: pesa muito mais do que passar por cima de linha.
+    const choques = (p: Ponto) => {
+      const caixa = caixaNoPonto(p, largura, altura);
+      return alheias.filter((t) => cortaCaixa(t.a, t.b, caixa, t.folga)).length * 10 +
+        postas.filter((c) => sobrepoe(caixa, c)).length * 10 +
+        fixas.filter((c) => sobrepoe(caixa, c)).length * 100;
+    };
+    const preferida = posicaoRotulo(pontos, [...fixas], largura, altura);
+    const trechos = pontos.slice(1).map((b, i) => {
+      const a = pontos[i];
+      return { a, b, tamanho: Math.abs(b.x - a.x) + Math.abs(b.y - a.y), horizontal: a.y === b.y };
+    }).sort((m, n) => Number(n.horizontal) - Number(m.horizontal) || n.tamanho - m.tamanho);
+    // Ao longo da linha, do meio de cada trecho para as pontas; depois, encostado de um lado ou do outro.
+    const candidatas = [preferida];
+    for (const afastamento of [0, 1, -1]) {
+      for (const { a, b, tamanho, horizontal } of trechos) {
+        const dx = horizontal ? 0 : afastamento * (largura / 2 + FOLGA_ROTULO);
+        const dy = horizontal ? afastamento * (altura / 2 + FOLGA_ROTULO) : 0;
+        for (let d = 0; d <= tamanho / 2; d += 8) {
+          for (const lado of d ? [-1, 1] : [1]) {
+            const t = tamanho ? 0.5 + (lado * d) / tamanho : 0.5;
+            candidatas.push({ x: a.x + (b.x - a.x) * t + dx, y: a.y + (b.y - a.y) * t + dy });
+          }
+        }
+      }
+    }
+    let melhor = { ponto: preferida, nota: choques(preferida) };
+    for (const ponto of candidatas) {
+      if (!melhor.nota) break;
+      const nota = choques(ponto);
+      if (nota < melhor.nota) melhor = { ponto, nota };
+    }
+    posicoes.set(id, melhor.ponto);
+    postas.push(caixaNoPonto(melhor.ponto, largura, altura));
+  }
+  return posicoes;
 }
 
 /** Só os cards perto da linha entram na conta (o desenho pode ter centenas). */

@@ -188,11 +188,26 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true }: 
   );
 }
 
+/** Valores de 6 e 7 dígitos usam letra menor para caber no quadro (tela e A4). */
+const tamanhoValor = (valor: string) => (valor.length > 16 ? "text-sm" : valor.length > 13 ? "text-base" : "text-lg");
+
+/** Se ainda faltar largura, a quebra é entre o prefixo (seta e "R$") e o número, nunca no meio dele. */
+function partesValor(valor: string) {
+  const corte = valor.indexOf("R$\u00a0");
+  if (corte < 0) return valor;
+  return (
+    <>
+      <span className="inline-block whitespace-nowrap">{valor.slice(0, corte + 2)}</span>{" "}
+      <span className="inline-block whitespace-nowrap">{valor.slice(corte + 3)}</span>
+    </>
+  );
+}
+
 function Bloco({ rotulo, valor, classe }: { rotulo: string; valor: string; classe: string }) {
   return (
-    <div className="rounded-lg border bg-white p-3">
+    <div className="min-w-0 rounded-lg border bg-white p-3" data-testid="quadro-comparativo">
       <div className="text-xs text-gray-500">{rotulo}</div>
-      <div className={`text-lg font-semibold ${classe}`}>{valor}</div>
+      <div className={`${tamanhoValor(valor)} font-semibold tabular-nums ${classe}`} data-testid="valor-quadro">{partesValor(valor)}</div>
     </div>
   );
 }

@@ -124,6 +124,28 @@
   .relatorio .secao-custos .mt-6 {
     margin-top: 2mm;
   }
+  /* v0.12.2 — Premissas mais compactas no papel: evita a página extra só com o fim do texto e o rodapé. */
+  .relatorio .premissas-relatorio :is(ul, p),
+  .relatorio p.premissas-relatorio {
+    font-size: 9pt;
+    line-height: 1.3;
+  }
+  /* v0.12.2 — O rodapé nunca vai sozinho para uma página nova: ocupa menos e segue junto do último bloco. */
+  .relatorio .rodape-relatorio {
+    margin-top: 2mm;
+    padding-top: 1mm;
+    line-height: 1.3;
+    break-before: avoid;
+    break-inside: avoid;
+  }
+  /* v0.12.2 — Tabela de horas: nome e números na mesma linha. O alinhamento por linha de base se perde na
+     paginação, então todas as células começam no topo, com o mesmo respiro e a mesma altura de linha. */
+  .relatorio [data-testid="tabela-horas"] tbody td {
+    vertical-align: top;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    line-height: 1.25rem;
+  }
 }
 
 /* Espaço + arrastar: o desenho inteiro vira "mão" (cards e conectores não capturam o arrasto). */

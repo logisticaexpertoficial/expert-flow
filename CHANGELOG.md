@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## [0.12.2] - 2026-12-25
+
+Entrega sem surpresas.
+
+- No comparativo, valores de 6 e 7 dígitos cabem dentro do quadro, na tela e no PDF.
+- O rodapé do PDF não vai mais sozinho para uma página extra.
+- No desenho do PDF, conectores sem origem nem destino em comum não correm mais colados.
+- Na tabela de horas do PDF, o nome da atividade e os números ficam na mesma linha.
+- No link compartilhado aberto no celular, ampliar mantém o começo do fluxo na tela, e o aviso "Este é o começo do fluxo" só aparece enquanto o começo está visível.
+- O cabeçalho da fase não usa letra ilegível: a linha que não couber fica oculta e a diferença contra o Atual continua na dica.
+- Os rótulos "SIM" e "NÃO" mudam de lugar quando outra linha ou seta passaria por cima deles.
+
 ## [0.12.1] - 2026-12-25
 
 Acabamento sem colisões.

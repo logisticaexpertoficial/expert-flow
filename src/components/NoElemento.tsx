@@ -19,6 +19,10 @@ import { RAIA_MINIMA } from "@/lib/raias";
 
 /** Respiro (px na tela) entre o último texto do cabeçalho da fase e a divisa de baixo. */
 const FOLGA_DIVISA = 8;
+/** Menor letra (px na tela) no cabeçalho da fase: linha que não cabe com isso some e fica na dica. */
+const LETRA_MINIMA_TELA = 7;
+/** Ordem em que as linhas secundárias cedem o lugar quando falta altura. */
+const LINHAS_DISPENSAVEIS = ["delta-raia", "rotulo-custo-raia", "ciclo-raia", "rollup-raia-sem-dados", "rollup-raia"];
 
 function calcularCalha(cenarioAberto: Cenario | undefined, id: string) {
   if (!cenarioAberto) return larguraCalhaRaia(null);
@@ -88,6 +92,22 @@ function NoElemento({
   const cor = selected ? "#2563eb" : foco === "destaque" ? "#2563eb" : "#64748b";
   const rollup = raia ? rollupRaias.get(id) : undefined;
   const delta = raia ? deltaRaias.get(id) : undefined;
+  // Dica do cabeçalho: repete tudo o que as linhas mostram, porque linha escondida por falta de espaço leva a própria dica junto.
+  const incompletas = rollup?.incompletas
+    ? `⚠ ${rollup.incompletas === 1 ? "1 atividade com custo incompleto" : `${rollup.incompletas} atividades com custo incompleto`}: valor subestimado.`
+    : null;
+  const dicaFase = rollup || delta !== undefined
+    ? [
+        data.label,
+        rollup && rollup.mensal > 0 ? `Custo direto da fase: ${formatarBRL(rollup.mensal, "mês")}` : null,
+        rollup && rollup.atividades > 0 && rollup.mensal <= 0 ? "Custo direto da fase: sem dados" : null,
+        incompletas,
+        rollup && rollup.cicloMinutos > 0 ? `Ciclo: ${formatarDuracao(rollup.cicloMinutos)}` : null,
+        delta !== undefined && Math.abs(delta) >= 0.005
+          ? `${delta < 0 ? "↓ economia de" : "↑ aumento de"} ${formatarBRL(Math.abs(delta), "mês")} vs Atual`
+          : null,
+      ].filter(Boolean).join("\n")
+    : undefined;
   // Calha do nome da fase (nó raia): 232 px no desenho, mas nunca por baixo do 1º elemento da raia (fluxos importados).
   const calha = useBlueprint((s) => {
     if (!raia) return 0;
@@ -97,21 +117,69 @@ function NoElemento({
 
   // O cabeçalho (nome em 2 linhas + valores) nunca encosta na divisa: se passa da altura da fase, encolhe junto.
   const cabecalho = useRef<HTMLDivElement>(null);
+  // Zoom sem arredondar: a letra mínima é medida em px de tela.
+  const zoomReal = useStore((s) => (type === "raia" ? s.transform[2] : 1));
   useLayoutEffect(() => {
     const el = cabecalho.current;
     const moldura = el?.parentElement;
     if (!el || !moldura) return;
     const ajustar = () => {
-      const util = moldura.clientHeight - FOLGA_DIVISA / zoom;
-      // A escala não muda o layout (offsetHeight continua o mesmo): não há laço de redimensionamento.
-      el.style.transform = distante && util > 0 && el.offsetHeight > util ? `scale(${util / el.offsetHeight})` : "";
+      const linhas = [...el.querySelectorAll<HTMLElement>(":scope > [data-testid]")];
+      // Volta ao tamanho calculado na renderização antes de medir de novo.
+      for (const linha of linhas) {
+        linha.style.display = "";
+        linha.style.fontSize = linha.dataset.fonte ? `${linha.dataset.fonte}px` : "";
+      }
+      el.style.transform = "";
+      // O nome tem a fonte escrita pelo TituloCanvas: só desfaz o que foi encolhido aqui.
+      const nome = el.querySelector<HTMLElement>('[data-testid="nome-raia"]');
+      if (nome?.dataset.encolhida) {
+        if (nome.style.fontSize === nome.dataset.encolhida) nome.style.fontSize = nome.dataset.antes ?? "";
+        delete nome.dataset.encolhida;
+      }
+      if (!distante) return;
+      const minima = Math.ceil((LETRA_MINIMA_TELA / zoomReal) * 10) / 10;
+      for (const linha of linhas) {
+        if (parseFloat(getComputedStyle(linha).fontSize) >= minima) continue;
+        linha.style.fontSize = `${minima}px`;
+        if (linha.scrollWidth > el.clientWidth - 12) linha.style.display = "none";
+      }
+      const util = moldura.clientHeight - FOLGA_DIVISA / zoomReal;
+      if (util <= 0) return;
+      // Antes de sumir com a diferença contra o Atual: reduz as letras, no máximo até a mínima, e vê se tudo cabe.
+      const encolherAteCaber = () => {
+        const textos = [...linhas.filter((l) => l !== nome && l.style.display !== "none"), ...(nome ? [nome] : [])];
+        const antes = textos.map((t) => t.style.fontSize);
+        const cheias = textos.map((t) => parseFloat(getComputedStyle(t).fontSize));
+        if (nome) nome.dataset.antes = nome.style.fontSize;
+        for (let parte = 9; parte >= 0; parte--) {
+          textos.forEach((t, i) => { t.style.fontSize = `${Math.max(minima, minima + ((cheias[i] - minima) * parte) / 10)}px`; });
+          if (el.offsetHeight <= util) {
+            if (nome) nome.dataset.encolhida = nome.style.fontSize;
+            return true;
+          }
+        }
+        textos.forEach((t, i) => { t.style.fontSize = antes[i]; });
+        return false;
+      };
+      for (const id of LINHAS_DISPENSAVEIS) {
+        if (el.offsetHeight <= util) return;
+        const linha = linhas.find((l) => l.dataset.testid === id);
+        if (!linha) continue;
+        if (id === "delta-raia" && linha.style.display !== "none" && encolherAteCaber()) return;
+        linha.style.display = "none";
+      }
+      // Sobrou só o nome e ainda passa: encolhe, mas nunca abaixo da letra mínima.
+      if (el.offsetHeight <= util) return;
+      const piso = nome ? minima / parseFloat(getComputedStyle(nome).fontSize) : 1;
+      el.style.transform = `scale(${Math.min(1, Math.max(piso, util / el.offsetHeight))})`;
     };
     ajustar();
     const observador = new ResizeObserver(ajustar);
     observador.observe(el);
     observador.observe(moldura);
     return () => observador.disconnect();
-  }, [distante, zoom, raia]);
+  });
 
   return (
     <div
@@ -166,6 +234,7 @@ function NoElemento({
             className={`raia-pega w-fit origin-top-left rounded-br bg-white/80 ${previa ? "" : "cursor-move"} ${distante ? "flex flex-col gap-0.5 px-1.5 py-1" : "flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-2 py-1.5"}`}
             style={distante ? { width: calha, maxWidth: "100%" } : { maxWidth: "100%" }}
             data-testid="cabecalho-raia"
+            title={dicaFase}
             data-recolhida={recolhida ? "sim" : undefined}
           >
             <span className="flex min-w-0 max-w-full items-start gap-1.5">
@@ -176,7 +245,7 @@ function NoElemento({
                 aria-expanded={!recolhida}
                 title={recolhida ? "Expandir fase" : "Recolher fase (só neste navegador)"}
                 data-testid="recolher-fase"
-                style={distante ? { fontSize: Math.min(16, fonte * 0.8) } : undefined}
+                style={distante ? { fontSize: Math.max(Math.min(16, fonte * 0.8), Math.ceil(LETRA_MINIMA_TELA / zoomReal)) } : undefined}
                 onPointerDown={(e) => e.stopPropagation()}
                 onMouseDown={(e) => e.stopPropagation()}
                 onDoubleClick={(e) => e.stopPropagation()}
@@ -194,7 +263,7 @@ function NoElemento({
               )}
             </span>
             {rollup && rollup.atividades > 0 && rollup.mensal <= 0 && (
-              <span className="text-cartao italic text-gray-500" style={distante ? { fontSize: Math.max(13, fonte * 0.65) } : undefined} data-testid="rollup-raia-sem-dados">
+              <span className="text-cartao italic text-gray-500" style={distante ? { fontSize: Math.max(13, fonte * 0.65) } : undefined} data-fonte={distante ? Math.max(13, fonte * 0.65) : undefined} data-testid="rollup-raia-sem-dados">
                 sem dados <span className="font-medium not-italic">custo direto</span>
                 {rollup.incompletas > 0 && <span className="ml-1 text-amber-700">⚠</span>}
               </span>
@@ -205,6 +274,7 @@ function NoElemento({
                 data-testid="rollup-raia"
                 title={`Custo direto da fase: ${formatarBRL(rollup.mensal, "mês")}\nSoma dos cards desta fase: pessoas + uso de sistemas.\nEquipamentos e mensalidade dos sistemas contam 1× no fluxo, fora da fase. Subprocessos aparecem no consolidado do fluxo.${rollup.incompletas > 0 ? `\n⚠ ${rollup.incompletas === 1 ? "1 atividade com custo incompleto" : `${rollup.incompletas} atividades com custo incompleto`}: valor subestimado.` : ""}`}
                 style={distante ? { fontSize: fonteQueCabe(`${formatarBRLCanvas(rollup.mensal, "mês")}${rollup.incompletas > 0 ? " ⚠" : ""}`, calha - 12, fonte * 0.8, true) } : undefined}
+                data-fonte={distante ? fonteQueCabe(`${formatarBRLCanvas(rollup.mensal, "mês")}${rollup.incompletas > 0 ? " ⚠" : ""}`, calha - 12, fonte * 0.8, true) : undefined}
               >
                 {/* Bloco 1 — rótulo "custo direto" legível sem tooltip: perto, ao lado do valor; de longe, linha curta abaixo. */}
                 {formatarBRLCanvas(rollup.mensal, "mês")}
@@ -218,6 +288,7 @@ function NoElemento({
               <span
                 className="-mt-0.5 whitespace-nowrap font-medium leading-none text-gray-600"
                 style={{ fontSize: fonteQueCabe("custo direto", calha - 12, fonte * 0.55, true) }}
+                data-fonte={distante ? fonteQueCabe("custo direto", calha - 12, fonte * 0.55, true) : undefined}
                 data-testid="rotulo-custo-raia"
                 aria-hidden
               >
@@ -228,6 +299,7 @@ function NoElemento({
               <span
                 className={`whitespace-nowrap text-gray-700 tabular-nums ${distante ? "" : "text-sm"}`}
                 style={distante ? { fontSize: fonteQueCabe(`ciclo ${formatarDuracao(rollup.cicloMinutos)}`, calha - 12, fonte * 0.6, true) } : undefined}
+                data-fonte={distante ? fonteQueCabe(`ciclo ${formatarDuracao(rollup.cicloMinutos)}`, calha - 12, fonte * 0.6, true) : undefined}
                 data-testid="ciclo-raia"
                 title="Tempo do ciclo: soma do tempo por execução das atividades da fase"
               >
@@ -238,6 +310,7 @@ function NoElemento({
               <span
                 className={`whitespace-nowrap font-semibold tabular-nums ${distante ? "" : "text-sm"} ${delta < 0 ? "text-economia" : "text-red-700"}`}
                 style={distante ? { fontSize: fonteQueCabe(`↓ ${formatarBRLCanvas(Math.abs(delta), "mês")} vs atual`, calha - 12, fonte * 0.6, true) } : undefined}
+                data-fonte={distante ? fonteQueCabe(`↓ ${formatarBRLCanvas(Math.abs(delta), "mês")} vs atual`, calha - 12, fonte * 0.6, true) : undefined}
                 data-testid="delta-raia"
                 title={`Diferença do custo direto desta fase vs. o Atual: ${delta < 0 ? "↓ economia de" : "↑ aumento de"} ${formatarBRL(Math.abs(delta), "mês")}`}
               >

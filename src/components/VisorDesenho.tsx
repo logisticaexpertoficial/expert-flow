@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { limitarZoom } from "@/lib/zoom";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { deslocamentoAoAmpliar, inicioNaTela, limitarZoom } from "@/lib/zoom";
 
 export const Compartilhado = createContext(false);
 const origem = { x: 0, y: 0 };
@@ -39,6 +39,8 @@ function alturaVisor(altura: number, zoom: number) {
   return Math.max(altura, 280, Math.min((altura * zoom) / 100 + 16, teto));
 }
 
+const elementoInicio = (visor: HTMLElement | null) => visor?.querySelector('svg[aria-label="Desenho do processo"] g[data-forma=inicio] ellipse');
+
 export default function VisorDesenho({ children }: { children: ReactNode }) {
   const compartilhado = useContext(Compartilhado);
   const [zoom, definirZoom] = useState(100);
@@ -59,6 +61,19 @@ export default function VisorDesenho({ children }: { children: ReactNode }) {
   const [continua, definirContinua] = useState(false);
   /** Depois que a pessoa mexe no zoom ou arrasta, a abertura não é mais recalculada. */
   const mexeu = useRef(false);
+  /** O evento de início está inteiro dentro do visor (sem evento de início, vale a borda esquerda do desenho). */
+  const [inicioVisivel, definirInicioVisivel] = useState(true);
+  useLayoutEffect(() => {
+    const visor = quadro.current;
+    const svg = visor?.querySelector('svg[aria-label="Desenho do processo"]');
+    if (!visor || !svg) return;
+    const area = visor.getBoundingClientRect();
+    const marca = elementoInicio(visor);
+    if (marca) return definirInicioVisivel(inicioNaTela(area, marca.getBoundingClientRect()));
+    // Sem evento de início, a referência é a borda esquerda do desenho (1 px de folga do arredondamento).
+    const { left } = svg.getBoundingClientRect();
+    definirInicioVisivel(left >= area.left - 1 && left <= area.right);
+  }, [zoom, posicao, largura, cheia, continua]);
   useEffect(() => {
     const el = quadro.current;
     const svg = el?.querySelector<SVGSVGElement>('svg[aria-label="Desenho do processo"]');
@@ -78,7 +93,21 @@ export default function VisorDesenho({ children }: { children: ReactNode }) {
     return () => observador.disconnect();
   }, [children, compartilhado]);
   if (!compartilhado) return children;
-  const ampliar = (valor: number) => { mexeu.current = true; definirZoom(limitarZoom(valor)); };
+  const ampliar = (valor: number) => {
+    mexeu.current = true;
+    const novo = limitarZoom(valor);
+    const visor = quadro.current;
+    if (visor && ehEstreita()) {
+      // O ponto de leitura fica parado: o evento de início, se estiver na tela; senão, o centro do visor.
+      const area = visor.getBoundingClientRect();
+      const marca = elementoInicio(visor)?.getBoundingClientRect();
+      const ancora = marca && inicioNaTela(area, marca)
+        ? { x: marca.left - area.left - area.width / 2, y: marca.top + marca.height / 2 - area.top - area.height / 2 }
+        : origem;
+      mover(deslocamentoAoAmpliar(posicao, ancora, novo / zoom));
+    }
+    definirZoom(novo);
+  };
   const ajustar = () => { mexeu.current = true; definirZoom(100); mover(origem); definirContinua(false); };
   const altura = !cheia && zoom > 100 && proporcao && largura ? alturaVisor(largura / proporcao, zoom) : null;
   const botao = "min-h-11 min-w-11 rounded-lg border bg-white px-2 hover:bg-blue-50 disabled:opacity-50";
@@ -106,7 +135,7 @@ export default function VisorDesenho({ children }: { children: ReactNode }) {
         onLostPointerCapture={() => { inicio.current = null; }}>
         <div className="h-full print:h-auto print:!transform-none" style={{ transform: `translate(${posicao.x}px, ${posicao.y}px) scale(${zoom / 100})` }}>{children}</div>
       </div>
-      {continua && !cheia && (
+      {continua && inicioVisivel && !cheia && (
         <p role="status" data-testid="aviso-continuidade-visor" className="mt-1 text-xs text-gray-600 print:hidden">
           Este é o começo do fluxo, que continua à direita: arraste para ver o resto ou toque em Ajustar para ver tudo.
         </p>
