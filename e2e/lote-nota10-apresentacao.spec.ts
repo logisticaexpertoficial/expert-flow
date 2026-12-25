@@ -53,7 +53,7 @@ test("armazém abre no Atual, exibe nomes completos e lembra o comparativo por f
 
   await comparativo.click();
   await conferirDecomposicao(page.getByTestId("decomposicao-economia"));
-  await page.getByRole("button", { name: "4. Separação (picking)", exact: true }).click();
+  await page.getByRole("button", { name: "4. Separação de pedidos", exact: true }).click();
   await expect(atual).toHaveAttribute("aria-pressed", "true");
   await recebimento.click();
   await expect(comparativo).toHaveAttribute("aria-pressed", "true");

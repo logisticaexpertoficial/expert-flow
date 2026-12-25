@@ -54,6 +54,7 @@ for (const cenario of ["Atual", "Proposto"] as const) {
         await page.touchscreen.tap(30, 295);
         await expect(folha).toHaveCount(0);
         await expect(page.getByRole("complementary", { name: "Painel lateral" })).toHaveCount(0);
+        await expect(page.locator(".react-flow__node.selected")).toHaveCount(0);
 
         // Barra inferior: uma linha, inteira na tela, sem tocar em Enquadrar nem na marca do React Flow.
         const barra = await caixa(page.getByTestId("barra-status"));

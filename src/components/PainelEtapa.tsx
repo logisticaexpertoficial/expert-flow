@@ -362,12 +362,14 @@ export default function PainelEtapa({
 
       <VinculosAtividade d={d} cliente={cliente} alterar={alterar} />
 
-      <label className="flex items-center gap-2 text-xs text-gray-700" title={`${infoTipo.descricao} Só classifica a atividade no desenho; a conta usa o modo de execução.`}>
-        <span className="shrink-0">Tipo da atividade <span className="text-gray-500">(desenho)</span></span>
-        <span className="flex min-w-0 flex-1 items-center gap-2">
+      {/* Rótulo em cima: ao lado, o seletor ficava estreito e cortava a opção ("Pessoa r"). */}
+      <label className="block text-xs text-gray-700" title={`${infoTipo.descricao} Só classifica a atividade no desenho; a conta usa o modo de execução.`}>
+        <span className="mb-1 block">Tipo da atividade <span className="text-gray-500">(desenho)</span></span>
+        <span className="flex min-w-0 items-center gap-2">
           <IconeTipoAtividade {...tipoAtividade} decorativo />
           <select
-            className="min-w-0 flex-1 rounded-md border bg-white px-2 py-1 text-xs"
+            data-testid="seletor-tipo"
+            className="w-full min-w-0 flex-1 rounded-md border bg-white px-2 py-1 text-xs"
             value={d.tipoAtividade ?? ""}
             onChange={(e) => {
               const valor = e.target.value;

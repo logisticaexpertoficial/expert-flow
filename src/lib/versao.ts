@@ -1,2 +1,2 @@
 /** Versão exibida na interface e no relatório (manter igual à primeira versão do CHANGELOG.md). */
-export const versaoApp = "0.11.2";
+export const versaoApp = "0.12.0";

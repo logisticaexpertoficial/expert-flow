@@ -5,6 +5,16 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { foco } from "@/lib/foco";
 
+/** Vale só para o gesto em curso: se ele virar arrasto (sem clique), o próximo toque desarma. */
+function engolirProximoClique() {
+  const engolir = (e: Event) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  window.addEventListener("click", engolir, { capture: true, once: true });
+  window.addEventListener("pointerdown", () => window.removeEventListener("click", engolir, true), { capture: true, once: true });
+}
+
 /**
  * Folha inferior do celular, com a mesma altura máxima da folha da atividade: o desenho continua à vista em cima.
  * Fecha no X, com Esc ou ao tocar fora.
@@ -15,7 +25,10 @@ export default function FolhaCelular({ titulo, testId, fechar, children }: { tit
     caixa.current?.focus({ preventScroll: true });
     const fora = (e: PointerEvent) => {
       const alvo = e.target as Element | null;
-      if (!caixa.current?.contains(alvo) && !alvo?.closest?.("[role=dialog], [aria-expanded=true]")) fechar();
+      if (caixa.current?.contains(alvo) || alvo?.closest?.("[role=dialog], [aria-expanded=true]")) return;
+      // Toque no desenho só fecha a folha: o clique que vem em seguida não pode selecionar o card atrás.
+      if (alvo?.closest?.(".react-flow__renderer")) engolirProximoClique();
+      fechar();
     };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && fechar();
     document.addEventListener("pointerdown", fora, true);

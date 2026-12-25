@@ -57,6 +57,17 @@ function quebrarTitulo(titulo: string, larguraEm: number): string[] {
   return linhas;
 }
 
+/**
+ * Cargo no card sem corte: uma linha a 11 px, depois a 9,5 px, depois duas linhas.
+ * Só um nome que não caiba nem em duas linhas termina em reticências.
+ */
+export function linhasCargo(nome: string, largura: number): { linhas: string[]; fonte: number } {
+  const fonte = larguraTexto(nome, 11) <= largura ? 11 : 9.5;
+  if (larguraTexto(nome, fonte) <= largura) return { linhas: [nome], fonte };
+  const linhas = quebrarTitulo(nome, largura / fonte);
+  return { linhas: linhas.length > 2 ? [linhas[0], linhas[1].slice(0, -1) + "…"] : linhas, fonte };
+}
+
 /** Fonte mínima do título no desenho do relatório: abaixo disso o texto pode passar da forma, mas não quebra palavra. */
 export const FONTE_MINIMA_TITULO = 9;
 /** Quanto a linha pode passar da largura útil (fração) para não partir uma palavra. */
@@ -165,6 +176,33 @@ function meioEntreFormas(a: Forma, b: Forma, s: Ponto, t: Ponto): Ponto[] {
     const pontos = [s, ...meio, t];
     return pontos.slice(1).every((q, i) => !cruzaForma(pontos[i], q, a) && !cruzaForma(pontos[i], q, b));
   }) ?? opcoes[0];
+}
+
+/** Verdadeiro se os dois traçados ortogonais se cruzam, se encostam ou correm um sobre o outro. */
+export function tracadosSeCruzam(a: Ponto[], b: Ponto[]): boolean {
+  const faixa = (p: number, q: number, r: number, s: number) => Math.max(p, q) >= Math.min(r, s) && Math.max(r, s) >= Math.min(p, q);
+  return a.slice(1).some((q, i) => b.slice(1).some((s, j) => faixa(a[i].x, q.x, b[j].x, s.x) && faixa(a[i].y, q.y, b[j].y, s.y)));
+}
+
+/**
+ * Volta para trás quando o traçado por baixo cortaria a chegada do card de origem (ex.: o ramo SIM):
+ * sobe (ou desce) pelo lado de fora e corre junto ao destino, por um corredor livre de formas e dessas chegadas.
+ */
+function voltaPorFora(a: Forma, b: Forma, chegadas: Ponto[][], formas: readonly Forma[]): Ponto[] | null {
+  const s = ancora(a, null, "saida").p, t = ancora(b, null, "entrada").p;
+  const faixas = [
+    a.y - (b.y + b.altura) > TOCO ? b.y + b.altura + TOCO : null,
+    b.y - (a.y + a.altura) > TOCO ? b.y - TOCO : null,
+  ].filter((y): y is number => y !== null);
+  for (const y of faixas) {
+    for (const x of [t.x - TOCO, t.x - TOCO / 2]) {
+      const pontos = [s, { x: s.x + TOCO, y: s.y }, { x: s.x + TOCO, y }, { x, y }, { x, y: t.y }, t];
+      const livre = !chegadas.some((c) => tracadosSeCruzam(pontos, c)) &&
+        !formas.some((f) => f.tipo !== "raia" && pontos.slice(1).some((q, i) => cruzaForma(pontos[i], q, f)));
+      if (livre) return pontos;
+    }
+  }
+  return null;
 }
 
 /** Rota ortogonal: sai reto e entra reto. Retornos pelos pontos padrão desviam por baixo. */
@@ -312,6 +350,12 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = []) {
     const b = semRecuo.get(e.target);
     return a && b ? [{ e, a, b, pts: rotaOrtogonal(a, b, e.sourceHandle, e.targetHandle) }] : [];
   });
+  for (const r of rotas) {
+    const padrao = [r.e.sourceHandle, r.e.targetHandle].every((h) => h !== HANDLE_DECISAO_NAO && h !== HANDLE_SAIDA_BAIXO && h !== HANDLE_ENTRADA_TOPO);
+    if (!padrao || r.b.x >= r.a.x + r.a.largura) continue;
+    const chegadas = rotas.filter((o) => o !== r && o.b === r.a).map((o) => o.pts);
+    if (chegadas.some((c) => tracadosSeCruzam(r.pts, c))) r.pts = voltaPorFora(r.a, r.b, chegadas, formas) ?? r.pts;
+  }
   posicionarLegendas(formas, rotas.map((r) => r.pts));
   const recuo = MARGEM - Math.min(MARGEM, ...formas.map(f => f.legenda?.x ?? f.x));
   const recuoTopo = MARGEM - Math.min(MARGEM, ...formas.map(f => f.legenda?.y ?? f.y));

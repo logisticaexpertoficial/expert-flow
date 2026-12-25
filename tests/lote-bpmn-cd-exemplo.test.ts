@@ -33,7 +33,7 @@ test("CD Exemplo: quatro fases na ordem, com Sim e Não convergindo na entrada",
   for (const cenario of cenarios) {
     const fases = cenario.nodes.filter((n) => tipoDoNo(n) === "raia").sort((a, b) => a.position.y - b.position.y);
     assert.deepEqual(fases.map((n) => n.data.label), [
-      "Portaria e agendamento", "Recebimento físico", "Entrada no sistema", "Armazenagem (putaway)",
+      "Portaria e agendamento", "Recebimento físico", "Entrada no sistema", "Armazenagem",
     ]);
     assert.ok(fases.every((n) => n.data.raiaTipo === "area"));
     const decisoes = cenario.nodes.filter((n) => tipoDoNo(n) === "decisao");

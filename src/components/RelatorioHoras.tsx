@@ -5,9 +5,10 @@ import DesenhoFluxo from "@/components/DesenhoFluxo";
 import IdentidadeConsultor from "@/components/MarcaConsultor";
 import ResumoTiposAtividade, { NotaTiposInferidos } from "@/components/ResumoTiposAtividade";
 import { ehAtividade } from "@/lib/elementos";
-import { formatarData, formatarDuracao, formatarHoras, formatarNumero, plural } from "@/lib/formato";
+import { formatarData, formatarDuracao, formatarHoras, formatarNumero } from "@/lib/formato";
 import { marcaPreenchida, type MarcaConsultor } from "@/lib/marca";
 import { resumoHoras } from "@/lib/relatorioHoras";
+import { pessoasEmTempoIntegral } from "@/lib/apresentacaoEconomia";
 import { INFO_TIPO_ATIVIDADE, tipoAtividadeEfetivo } from "@/lib/tipoAtividade";
 import type { Cenario, Cliente, Fluxo } from "@/lib/tipos";
 
@@ -54,7 +55,7 @@ export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca, compar
           <div className="rounded-lg border border-emerald-200 bg-economia-fundo p-4">
             <div className="text-xs uppercase tracking-wider text-economia-escuro">{h.horasLiberadasMes >= 0 ? "Horas liberadas/mês" : "Horas adicionais/mês"}</div>
             <div className="mt-1 text-2xl font-semibold tabular-nums">{formatarHoras(Math.abs(h.horasLiberadasMes))}</div>
-            {h.ftes !== null && h.horasLiberadasMes > 0 && <div className="text-xs text-emerald-900">≈ {plural(Math.round(h.ftes * 10) / 10, "pessoa", "pessoas")} em tempo integral</div>}
+            {h.ftes !== null && h.horasLiberadasMes > 0 && <div className="text-xs text-emerald-900">≈ {pessoasEmTempoIntegral(h.ftes)} em tempo integral</div>}
           </div>
         )}
       </section>

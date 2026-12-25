@@ -54,7 +54,7 @@ const LIGS_PUTAWAY: Lig[] = [
 function putawayProposto(): Cenario {
   const F = 2400; // 300 cargas × 8 paletes
   return montar(["Estoque", "Inventário"], [
-    { id: "ini", tipo: "inicio", label: "Palete no staging", raia: 0, col: 0 },
+    { id: "ini", tipo: "inicio", label: "Palete na área de espera", raia: 0, col: 0 },
     { id: "p1", label: "WMS dirige a tarefa no coletor (endereço por regra)", raia: 0, col: 1, min: 0.5, freq: F, cargo: C.empilhadeira, sis: [S.wms, S.rf], modo: "sistema" },
     { id: "p2", label: "Deslocar até o endereço dirigido", raia: 0, col: 2, min: 2.5, freq: F, cargo: C.empilhadeira, modo: "manual" },
     { id: "p3", label: "Bipar endereço + LPN no coletor", raia: 0, col: 3, min: 0.5, freq: F, cargo: C.empilhadeira, sis: [S.rf, S.wms], modo: "sistema" },

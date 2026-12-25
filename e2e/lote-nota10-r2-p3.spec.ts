@@ -65,7 +65,7 @@ test("relatório do Atual mostra o tipo efetivo em Oportunidades e no desenho", 
   await expect(relatorio).not.toContainText(/Proposto/i);
   await expect(relatorio.getByTestId("decomposicao-economia")).toHaveCount(0);
   await expect(relatorio.getByTestId("comparativo-rolagem")).toHaveCount(0);
-  await expect(relatorio.getByTestId("tabela-oportunidades").getByRole("cell", { name: "Divergência? · Regra / verificação", exact: true })).toBeVisible();
+  await expect(relatorio.getByTestId("tabela-oportunidades").getByRole("cell", { name: "Divergência? · Regra / verificação · Modo: Manual", exact: true })).toBeVisible();
   await expect(relatorio.getByRole("img", { name: "Desenho do processo" }).getByText("Regra / verificação")).toBeVisible();
 });
 

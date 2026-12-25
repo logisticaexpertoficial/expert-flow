@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getNodesBounds,getViewportForBounds, useNodesInitialized, useStoreApi, useReactFlow } from "reactflow";
+import { getNodesBounds,getViewportForBounds, useNodesInitialized, useStoreApi, useReactFlow, type Node } from "reactflow";
 
 import { useBlueprint } from "@/lib/store";
 import { tamanhoNo } from "@/lib/elementos";
-import { enquadramentoAbertura, enquadramentoLivre, MARGEM_CONSOLIDADO, ALTURA_PALETA, MARGEM_PALETA, ZOOM_ABERTURA_MINIMO_CELULAR, ZOOM_MINIMO } from "@/lib/lod";
+import { areasSemCantos, cobreElemento, enquadramentoAbertura, enquadramentoInicio, enquadramentoLivre,MARGEM_CONSOLIDADO, ALTURA_PALETA, MARGEM_PALETA, ZOOM_ABERTURA_MINIMO_CELULAR, ZOOM_MINIMO } from "@/lib/lod";
 import { ehCelular, ehRolagemDeTrackpad, usePreferencias } from "@/lib/preferencias";
 import { dimensoesValidas, viewportValido, areaAcimaDaFolha, deslocamentoParaLiberar, EVENTO_RECOLHER_CONSOLIDADO, deslocamentoParaVisivel, grupoQueCabe, projetarNo, type Retangulo } from "@/lib/visibilidade";
 import type { EtapaNode } from "@/lib/tipos";
@@ -46,9 +46,6 @@ function areasLivres(desenho: HTMLElement | null) {
   const base = (legenda?.top ?? tela.height) - FOLGA_PAINEIS;
   const sobPaineis = Math.max(paleta?.bottom ?? 0, card?.bottom ?? 0, ferramentas?.bottom ?? 0) + FOLGA_PAINEIS;
   const esquerda = (paleta?.right ?? 0) + FOLGA_PAINEIS;
-  // Em telas até 1280 px, a área que usa a largura toda começa à direita dos controles de zoom (canto
-  // inferior esquerdo), para não cobrirem o texto da fase. Acima disso a reserva só encolheria o desenho.
-  const controles = window.innerWidth <= 1280 ? medir(".react-flow__controls") : null;
   const gaveta = document.querySelector("[data-painel-cadastro]")?.getBoundingClientRect();
   const direita = Math.min(tela.right, gaveta?.left ?? tela.right) - tela.left;
   const direitaCard = Math.min(card?.left ?? direita, direita);
@@ -57,8 +54,31 @@ function areasLivres(desenho: HTMLElement | null) {
     { esquerda, topo: FOLGA_PAINEIS, direita: Math.min(direitaCard, ferramentas?.left ?? tela.width) - FOLGA_PAINEIS, base },
     { esquerda, topo: (ferramentas?.bottom ?? 0) + FOLGA_PAINEIS, direita: direitaCard - FOLGA_PAINEIS, base },
     { esquerda, topo: Math.max(card?.bottom ?? 0, ferramentas?.bottom ?? 0) + FOLGA_PAINEIS, direita: direita - FOLGA_PAINEIS, base },
-    { esquerda: (controles?.right ?? 0) + FOLGA_PAINEIS, topo: sobPaineis, direita: direita - FOLGA_PAINEIS, base },
+    { esquerda: FOLGA_PAINEIS, topo: sobPaineis, direita: direita - FOLGA_PAINEIS, base },
   ];
+}
+
+/** Controles de zoom (canto inferior esquerdo) e miniatura (inferior direito), relativos à tela do desenho. */
+function cantosOcupados(desenho: HTMLElement | null) {
+  const tela = desenho?.querySelector(".react-flow")?.getBoundingClientRect();
+  if (!desenho || !tela) return [];
+  return [".react-flow__controls", ".react-flow__minimap"].flatMap((seletor) => {
+    const r = desenho.querySelector(seletor)?.getBoundingClientRect();
+    return r && r.width > 0 && r.height > 0 ? [{ left: r.left - tela.left, right: r.right - tela.left, top: r.top - tela.top, bottom: r.bottom - tela.top }] : [];
+  });
+}
+
+/**
+ * Fluxo inteiro fora dos painéis. Controles e miniatura só entram na conta quando, sem isso,
+ * cobririam alguma fase ou card (em qualquer largura de tela).
+ */
+function enquadrarSemCobrir(limites: Parameters<typeof enquadramentoLivre>[0], nos: Node[], desenho: HTMLElement | null) {
+  const areas = areasLivres(desenho);
+  const vp = enquadramentoLivre(limites, areas, ZOOM_MINIMO);
+  const cantos = cantosOcupados(desenho);
+  if (vp && !cobreElemento(vp, nos.map((n) => getNodesBounds([n])), cantos)) return vp;
+  const largura = desenho?.querySelector(".react-flow")?.getBoundingClientRect().width ?? 0;
+  return enquadramentoLivre(limites, areasSemCantos(areas, cantos, largura, FOLGA_PAINEIS / 2), ZOOM_MINIMO) ?? vp;
 }
 
 /** Folga (px na tela) entre o nó selecionado e a borda do canvas. */
@@ -103,6 +123,15 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
   const [montagem, setMontagem] = useState(0);
   const ajustada = useRef<{ montagem: number; canvas: Element } | null>(null);
   const espaco = useEspacoPressionado();
+  /** Celular: o desenho abriu só no começo; some no primeiro toque. */
+  const [continua, definirContinua] = useState(false);
+  useEffect(() => {
+    const el = areaDesenho.current;
+    if (!continua || !el) return;
+    const tocar = () => definirContinua(false);
+    el.addEventListener("pointerdown", tocar, { capture: true });
+    return () => el.removeEventListener("pointerdown", tocar, { capture: true });
+  }, [continua]);
   const etapaSelecionadaId = useBlueprint((s) => s.etapaSelecionadaId);
   const cadastro = useBlueprint((s) => s.cadastro);
   const painel = usePreferencias((s) => s.painel);
@@ -129,11 +158,16 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
       if (!dimensoesValidas(limites) || !Number.isFinite(limites.x) || !Number.isFinite(limites.y)) return;
       // Mesmo algoritmo do botão Enquadrar: "mostrar tudo" pelos limites dos nós e depois abertura
       // legível. Não parte do viewport atual (o fitView pode ter ficado fora do lugar, com zoom ≥ 0,5).
-      const livre = ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current), ZOOM_MINIMO);
-      const vp = livre ?? enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo());
+      const livre = ehCelular() ? null : enquadrarSemCobrir(limites, nos, areaDesenho.current);
+      let vp = livre ?? enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo());
       // No celular o consolidado fica sobre o canto superior: começa o desenho abaixo dele.
       const ferramentas = areaDesenho.current?.querySelector<HTMLElement>(".react-flow__panel.top.right");
-      if (vp && ehCelular() && ferramentas) vp.y = Math.max(vp.y, ferramentas.offsetTop + ferramentas.offsetHeight + 16 - limites.y * vp.zoom);
+      const abaixo = ferramentas ? ferramentas.offsetTop + ferramentas.offsetHeight + 16 : 16;
+      if (vp && ehCelular() && ferramentas) vp.y = Math.max(vp.y, abaixo - limites.y * vp.zoom);
+      // Celular: fluxo largo abre no começo, em tamanho de leitura, e avisa que continua ao arrastar.
+      const trecho = ehCelular() ? enquadramentoInicio(nos.filter((n) => n.type !== "raia" && !n.hidden).map((n) => getNodesBounds([n])), limites, width, abaixo) : null;
+      if (trecho) vp = trecho;
+      definirContinua(!!trecho);
       if (!vp || !viewportValido(vp) || !canvas.isConnected) return;
       setViewport(ehCelular() || livre ? vp : abaixoDasFerramentas(vp, limites, areaDesenho.current));
       ajustada.current = { montagem, canvas };
@@ -147,7 +181,8 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     const { width, height } = lojaFluxo.getState();
     const limites = getNodesBounds(nos);
     if (!dimensoesValidas({ width, height }) || !dimensoesValidas(limites) || !Number.isFinite(limites.x) || !Number.isFinite(limites.y)) return;
-    const livre = ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current), ZOOM_MINIMO);
+    const livre = ehCelular() ? null : enquadrarSemCobrir(limites, nos, areaDesenho.current);
+    definirContinua(false);
     const vp = livre
       ?? enquadramentoAbertura(limites, width, height, undefined, ehCelular() ? 0 : MARGEM_CONSOLIDADO, aberturaDoDispositivo())
       ?? getViewportForBounds(limites, width, height, ZOOM_MINIMO, ENQUADRAR.maxZoom, ENQUADRAR.padding);
@@ -188,7 +223,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
         if (ehCelular() || ajustada.current?.canvas !== tela || !tela.isConnected) return;
         const nos = getNodes();
         if (!nos.length) return;
-        const vp = enquadramentoLivre(getNodesBounds(nos),areasLivres(desenho), ZOOM_MINIMO);
+        const vp = enquadrarSemCobrir(getNodesBounds(nos), nos, desenho);
         if (vp) setViewport(vp);
       });
     });
@@ -322,5 +357,5 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etapaSelecionadaId, editandoId, visao, quantosNos, fluxo?.id]);
 
-  return { areaDesenho, painelLateral, setMontagem, enquadrar, espaco, centralizar };
+  return { areaDesenho, painelLateral, setMontagem, enquadrar, espaco, centralizar, continua };
 }

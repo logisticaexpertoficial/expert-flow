@@ -221,6 +221,56 @@ export function enquadramentoLivre(limites: Caixa, areas: readonly AreaTela[], p
   return melhor;
 }
 
+/** Retângulos flutuantes nos cantos (controles, miniatura), em px relativos à tela do desenho. */
+type Canto = { left: number; top: number; right: number; bottom: number };
+
+/** Verdadeiro se, neste enquadramento, algum elemento (fase ou card) fica por baixo de um dos cantos. */
+export function cobreElemento(vp: { x: number; y: number; zoom: number }, elementos: readonly Caixa[], cantos: readonly Canto[]): boolean {
+  return elementos.some((e) => {
+    const left = vp.x + e.x * vp.zoom, top = vp.y + e.y * vp.zoom;
+    const right = left + e.width * vp.zoom, bottom = top + e.height * vp.zoom;
+    return cantos.some((c) => left < c.right && right > c.left && top < c.bottom && bottom > c.top);
+  });
+}
+
+/** Para cada área que um canto invade, as duas saídas: ao lado dele ou acima dele. */
+export function areasSemCantos(areas: readonly AreaTela[], cantos: readonly Canto[], larguraTela: number, folga: number): AreaTela[] {
+  return cantos.reduce<AreaTela[]>((lista, c) => lista.flatMap((a) => {
+    if (!(c.left < a.direita && c.right > a.esquerda && c.top < a.base && c.bottom > a.topo)) return [a];
+    const aoLado = c.left + c.right < larguraTela
+      ? { ...a, esquerda: Math.max(a.esquerda, c.right + folga) }
+      : { ...a, direita: Math.min(a.direita, c.left - folga) };
+    return [aoLado, { ...a, base: Math.min(a.base, c.top - folga) }];
+  }), [...areas]);
+}
+
+/** Faixa de zoom em que o resumo dos cards se lê bem na tela do celular. */
+const ZOOM_TRECHO_MINIMO = 0.45;
+const ZOOM_TRECHO_MAXIMO = 0.8;
+
+/**
+ * Celular: quando o fluxo inteiro ficaria ilegível, abre no começo dele, com o maior trecho de colunas
+ * inteiras que ainda se lê. A borda direita da tela cai no vão entre colunas, sem card pela metade.
+ * `null` = o fluxo inteiro já cabe legível.
+ */
+export function enquadramentoInicio(
+  cards: readonly Caixa[], limites: Caixa, largura: number, topo: number, margem = 8,
+): { x: number; y: number; zoom: number } | null {
+  if (!cards.length || !(largura > 2 * margem && limites.width > 0)) return null;
+  if ((largura - 2 * margem) / limites.width >= ZOOM_TRECHO_MINIMO) return null;
+  const direitas = [...new Set(cards.map((c) => c.x + c.width))].sort((a, b) => a - b);
+  let zoom: number | null = null;
+  for (const direita of direitas) {
+    const depois = cards.filter((c) => c.x + c.width > direita);
+    const proximo = depois.length ? Math.min(...depois.map((c) => c.x)) : direita + 2 * margem;
+    if (proximo < direita) continue;
+    const z = (largura - margem) / ((direita + proximo) / 2 - limites.x);
+    if (z >= ZOOM_TRECHO_MINIMO && z <= ZOOM_TRECHO_MAXIMO) zoom = z;
+  }
+  const escolhido = zoom ?? ZOOM_TRECHO_MINIMO;
+  return { x: margem - limites.x * escolhido, y: topo - limites.y * escolhido, zoom: escolhido };
+}
+
 /** Largura média de um caractere (em "em") de texto semibold sem serifa — estimativa conservadora. */
 const LARGURA_CARACTERE_EM = 0.62;
 

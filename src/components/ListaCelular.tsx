@@ -1,5 +1,5 @@
 import { formatarBRL, formatarNumero } from "@/lib/formato";
-import { ordemDoFluxo } from "@/lib/listaCelular";
+import { condicoesDoFluxo, ordemDoFluxo } from "@/lib/listaCelular";
 import { INFO_MODO } from "@/lib/modos";
 import { INFO_TIPO_ATIVIDADE } from "@/lib/tipoAtividade";
 import { linhasTabela } from "@/lib/tabela";
@@ -10,6 +10,7 @@ export default function ListaCelular({ cliente, fluxo, aberto, selecionar }: {
 }) {
   const cenario = fluxo[aberto] ?? fluxo.atual;
   const ordem = ordemDoFluxo(cenario);
+  const condicoes = condicoesDoFluxo(cenario);
   const tempos = new Map(cenario.nodes.map(n => [n.id, n.data.tempoMinutos]));
   const linhas = linhasTabela(fluxo, aberto, cliente).sort((a, b) => ordem.get(a.id)! - ordem.get(b.id)!);
   return (
@@ -27,6 +28,7 @@ export default function ListaCelular({ cliente, fluxo, aberto, selecionar }: {
           return <li key={l.id}>
             <button onClick={() => selecionar(l.id)} className="w-full rounded-xl border bg-white p-3 text-left text-sm shadow-sm active:bg-blue-50">
               <span className="block font-semibold text-gray-900"><span className="mr-2 text-blue-700">{i + 1}.</span>{l.nome}</span>
+              {condicoes.has(l.id) && <span data-testid="condicao-decisao" className="mt-1 inline-block rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">{condicoes.get(l.id)}</span>}
               <span className="my-1 block text-gray-600">{tipo === modo ? modo : "Tipo: " + tipo + " · Modo: " + modo}{l.cargoNome && " · " + l.cargoNome}</span>
               <span className="flex flex-wrap justify-between gap-1 tabular-nums">
                 {formatarNumero(tempos.get(l.id) ?? 0)} min

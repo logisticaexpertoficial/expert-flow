@@ -76,7 +76,7 @@
           "custoHora": null,
           "custoMensal": 5500,
           "horasReferencia": 176,
-          "notas": "[MODELO] Locação por unidade. Mesmo rateio de uso para descarga e putaway nos dois cenários."
+          "notas": "[MODELO] Locação por unidade. Mesmo rateio de uso para descarga e armazenagem nos dois cenários."
         }
       ],
       "fluxos": [
@@ -170,7 +170,7 @@
                 },
                 "zIndex": -1,
                 "data": {
-                  "label": "Armazenagem (putaway)",
+                  "label": "Armazenagem",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -687,7 +687,7 @@
                 },
                 "zIndex": -1,
                 "data": {
-                  "label": "Armazenagem (putaway)",
+                  "label": "Armazenagem",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -952,7 +952,7 @@
                   "y": 816
                 },
                 "data": {
-                  "label": "Confirmar putaway: bipar endereço e etiqueta LPN",
+                  "label": "Confirmar armazenagem: bipar endereço e etiqueta LPN",
                   "tempoMinutos": 0.4,
                   "frequenciaMensal": 2112,
                   "cargoId": "car-cd-empilhadeira",
@@ -1132,7 +1132,7 @@
               }
             ]
           },
-          "premissas": "[MODELO] Valores de exemplo para demonstração — revisar antes de usar com cliente.\nCD de porte médio em SP: 22 dias úteis/mês × 12 cargas/dia = 264 cargas/mês. Em média, 8 paletes e 20 linhas de NF por carga. Frequências por carga, por palete (2112/mês) ou por exceção (32 cargas divergentes/mês nos dois cenários).\nTempos, volumes, salários e mensalidades são [MODELO]. O custo/hora vai de R$ 19 a R$ 35 com encargos CLT e benefícios. Os tempos representam esforço de trabalho. O tempo de espera na fila e o tempo de máquina nas integrações ficam fora do esforço de pessoal.\nProposto: o fornecedor reserva a janela no portal do WMS e envia o ASN (aviso eletrônico de embarque) antes da chegada. O conferente registra a contagem cega no coletor sem visualizar a quantidade esperada. O WMS compara com o ASN, encaminha divergências para o líder e integra a entrada aceita ao ERP com a NF.\nPutaway dirigido com confirmação por leitura do endereço e da etiqueta LPN (identificador do palete). ERP e empilhadeiras são compartilhados pelos dois cenários. O WMS inclui o portal, e os coletores RF são locados. O cálculo mensal exclui implantação e treinamento.\nReferência de boas práticas de armazenagem: receber, verificar e transferir o produto ao estoque.",
+          "premissas": "[MODELO] Valores de exemplo para demonstração — revisar antes de usar com cliente.\nCD de porte médio em SP: 22 dias úteis/mês × 12 cargas/dia = 264 cargas/mês. Em média, 8 paletes e 20 linhas de NF por carga. Frequências por carga, por palete (2112/mês) ou por exceção (32 cargas divergentes/mês nos dois cenários).\nTempos, volumes, salários e mensalidades são [MODELO]. O custo/hora vai de R$ 19 a R$ 35 com encargos CLT e benefícios. Os tempos representam esforço de trabalho. O tempo de espera na fila e o tempo de máquina nas integrações ficam fora do esforço de pessoal.\nProposto: o fornecedor reserva a janela no portal do WMS e envia o ASN (aviso eletrônico de embarque) antes da chegada. O conferente registra a contagem cega no coletor sem visualizar a quantidade esperada. O WMS compara com o ASN, encaminha divergências para o líder e integra a entrada aceita ao ERP com a NF.\nArmazenagem dirigida com confirmação por leitura do endereço e da etiqueta LPN (identificador do palete). ERP e empilhadeiras são compartilhados pelos dois cenários. O WMS inclui o portal, e os coletores RF são locados. O cálculo mensal exclui implantação e treinamento.\nReferência de boas práticas de armazenagem: receber, verificar e transferir o produto ao estoque.",
           "criadoEm": "2026-11-23T02:51:53.436Z",
           "atualizadoEm": "2026-11-23T02:51:53.436Z"
         }

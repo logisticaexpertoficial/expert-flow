@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## [0.12.0] - 2026-12-25
+
+Entrega compacta e fluxo completo.
+
+- Conectores sem origem nem destino em comum não correm mais colados um no outro.
+- Controles de zoom e miniatura têm espaço reservado em qualquer largura, quando cobririam o desenho.
+- Relatório com custos mais compacto: valores do "Custo por modo" na própria legenda, tabelas de custo menores na impressão e sem margem extra após quebra de página.
+- As oportunidades mostram o modo de execução de cada atividade.
+- No desenho do PDF, a volta não cruza o ramo "SIM" do card de onde sai.
+- No celular, a lista mostra a condição da decisão e o mapa abre no começo do fluxo, em tamanho de leitura.
+- O link compartilhado ajusta a altura do visor ao desenho e põe fluxo e cliente no título da página.
+- Cargos inteiros nos cards do desenho, seletor de tipo sem corte, "pessoa" e "pessoas" concordando com o número e modelos prontos sem termos em inglês.
+
 ## [0.11.2] - 2026-12-25
 
 Leitura sem ambiguidade.

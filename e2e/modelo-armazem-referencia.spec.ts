@@ -47,7 +47,7 @@ test("modelo de referência de armazém: carregar pela sidebar e navegar nos flu
   await page.getByRole("button", { name: "Atual × Proposto", exact: true }).click();
   await foto(page, "3-recebimento-comparativo");
 
-  await abrirFluxo(page, "4. Separação (picking)");
+  await abrirFluxo(page, "4. Separação de pedidos");
   await page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Atual", exact: true }).click();
   await page.getByRole("button", { name: "Enquadrar fluxo", exact: true }).click();
   await page.waitForTimeout(400);

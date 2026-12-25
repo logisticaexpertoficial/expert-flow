@@ -12,6 +12,31 @@ export const SAIDA = 20;
 const FOLGA = 16;
 /** Folga usada só para detectar que a linha encosta num card. */
 const TOQUE = 4;
+/** Menor distância aceita entre trechos paralelos de ligações sem origem nem destino em comum. */
+export const SEPARACAO_MINIMA = 8;
+/** Distância procurada ao abrir uma faixa nova ao lado de um trecho já ocupado. */
+const SEPARACAO = 12;
+
+export type Trecho = readonly [Ponto, Ponto];
+
+/**
+ * Quantos pares (trecho da linha, trecho ocupado) correm paralelos a menos de SEPARACAO_MINIMA um do outro.
+ * Pontas quase encostadas na mesma faixa também contam: na tela parecem uma linha só.
+ */
+export function conflitos(pontos: Ponto[], ocupados: readonly Trecho[]): number {
+  let total = 0;
+  for (let i = 1; i < pontos.length; i++) {
+    const a = pontos[i - 1], b = pontos[i];
+    const deitado = a.y === b.y;
+    const eixo = deitado ? "x" : "y", faixa = deitado ? "y" : "x";
+    for (const [c, d] of ocupados) {
+      if ((c.y === d.y) !== deitado || Math.abs(a[faixa] - c[faixa]) >= SEPARACAO_MINIMA) continue;
+      const comum = Math.min(Math.max(a[eixo], b[eixo]), Math.max(c[eixo], d[eixo])) - Math.max(Math.min(a[eixo], b[eixo]), Math.min(c[eixo], d[eixo]));
+      if (comum > -SEPARACAO_MINIMA) total++;
+    }
+  }
+  return total;
+}
 
 const DIRECAO: Record<Lado, Ponto> = {
   left: { x: -1, y: 0 },
@@ -84,7 +109,7 @@ export function colisoes(pontos: Ponto[], obstaculos: Caixa[], origem?: Caixa, d
  */
 export function rotaOrtogonal(
   origem: Ponto, ladoOrigem: Lado, destino: Ponto, ladoDestino: Lado,
-  obstaculos: Caixa[], caixaOrigem?: Caixa, caixaDestino?: Caixa,
+  obstaculos: Caixa[], caixaOrigem?: Caixa, caixaDestino?: Caixa, ocupados: readonly Trecho[] = [],
 ): Ponto[] {
   const ds = DIRECAO[ladoOrigem], dt = DIRECAO[ladoDestino];
   // Alças de frente uma para a outra e muito próximas: o trecho reto usa meio vão, senão entraria nos cards.
@@ -108,17 +133,64 @@ export function rotaOrtogonal(
     faixas.add(c.top - FOLGA); faixas.add(c.bottom + FOLGA);
   }
   let melhor: { pontos: Ponto[]; nota: number } | null = null;
+  let evitar: readonly Trecho[] = [];
   const avaliar = (meio: Ponto[], desvio: number) => {
     const pontos = limparPontos([origem, s1, ...meio, t1, destino]);
     const curvas = pontos.length - 2;
     // Cruzar card é proibido na prática; passar rente (a menos de FOLGA) só se não houver jeito melhor.
     const rentes = colisoes(pontos.slice(1, -1), obstaculos.map((c) => ({ left: c.left - FOLGA + TOQUE + 1, top: c.top - FOLGA + TOQUE + 1, right: c.right + FOLGA - TOQUE - 1, bottom: c.bottom + FOLGA - TOQUE - 1 })));
-    const nota = colisoes(pontos, obstaculos, caixaOrigem, caixaDestino) * 10000 + rentes * 400 + comprimento(pontos) + curvas * 30 + voltas(pontos) * 200 + desvio * 0.01;
+    const nota = colisoes(pontos, obstaculos, caixaOrigem, caixaDestino) * 10000 + rentes * 400 + comprimento(pontos) + curvas * 30 + voltas(pontos) * 200 + conflitos(pontos, evitar) * 3000 + desvio * 0.01;
     if (!melhor || nota < melhor.nota) melhor = { pontos, nota };
   };
   for (const x of colunas) avaliar([{ x, y: s1.y }, { x, y: t1.y }], Math.abs(x - meioX));
-  for (const y of faixas) avaliar([{ x: s1.x, y }, { x: t1.x, y }], Math.abs(y - meioY));
+  const testarTodas = () => {
+    for (const x of colunas) avaliar([{ x, y: s1.y }, { x, y: t1.y }], Math.abs(x - meioX));
+    for (const y of faixas) avaliar([{ x: s1.x, y }, { x: t1.x, y }], Math.abs(y - meioY));
+  };
+  testarTodas();
+  // O traçado sem vizinhas é o preferido: só muda quando corre em cima de outra ligação.
+  const base = melhor!.pontos;
+  if (!conflitos(base, ocupados)) return base;
+  evitar = ocupados;
+  melhor = null;
+  for (const [a, b] of ocupados) {
+    for (const d of [-SEPARACAO, SEPARACAO]) {
+      if (a.y === b.y) faixas.add(a.y + d);
+      else colunas.add(a.x + d);
+    }
+  }
+  testarTodas();
+  // Ainda em cima: o conflito é num trecho preso à saída ou à chegada. Testa colunas próprias nas duas pontas.
+  if (conflitos(melhor!.pontos, ocupados)) {
+    const vizinhas = (x: number) => [x, x - SEPARACAO, x + SEPARACAO, x - 2 * SEPARACAO, x + 2 * SEPARACAO];
+    for (const xa of vizinhas(s1.x)) for (const xb of vizinhas(t1.x)) for (const y of faixas) {
+      avaliar([{ x: xa, y: s1.y }, { x: xa, y }, { x: xb, y }, { x: xb, y: t1.y }], Math.abs(y - meioY));
+    }
+  }
   return melhor!.pontos;
+}
+
+export type PedidoRota = {
+  id: string; source: string; target: string; retorno?: boolean;
+  origem: Ponto; ladoOrigem: Lado; destino: Ponto; ladoDestino: Lado;
+};
+
+/**
+ * Traça todas as ligações numa ordem fixa (avanços primeiro, retornos depois). Cada uma se afasta das já
+ * traçadas que não têm a mesma origem nem o mesmo destino; as que compartilham uma ponta podem seguir juntas.
+ */
+export function rotasDoFluxo(pedidos: readonly PedidoRota[], cards: ReadonlyMap<string, Caixa>): Map<string, Ponto[]> {
+  const rotas = new Map<string, Ponto[]>();
+  const feitas: { source: string; target: string; trechos: Trecho[] }[] = [];
+  const todos = [...cards];
+  for (const p of [...pedidos].sort((a, b) => Number(!!a.retorno) - Number(!!b.retorno))) {
+    const outros = obstaculosProximos(todos.filter(([id]) => id !== p.source && id !== p.target).map(([, c]) => c), p.origem, p.destino);
+    const ocupados = feitas.filter((f) => f.source !== p.source && f.target !== p.target).flatMap((f) => f.trechos);
+    const pontos = rotaOrtogonal(p.origem, p.ladoOrigem, p.destino, p.ladoDestino, outros, cards.get(p.source), cards.get(p.target), ocupados);
+    rotas.set(p.id, pontos);
+    feitas.push({ source: p.source, target: p.target, trechos: pontos.slice(1).map((b, i) => [pontos[i], b] as const) });
+  }
+  return rotas;
 }
 
 /** Caminho SVG com cantos arredondados (raio limitado à metade do trecho mais curto da curva). */

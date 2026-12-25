@@ -68,20 +68,29 @@ test("UX-23: diagnóstico em 3 achados; o atalho seleciona o elemento; o resto f
   await expect(page.getByRole("complementary", { name: "Painel lateral" })).toContainText("Custo direto da atividade");
 });
 
-test("UX-26: no celular o fluxo abre inteiro na largura da tela", async ({ browser }) => {
+test("UX-26: no celular o fluxo abre no começo, legível, e avisa que continua", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.addInitScript(() => { try { localStorage.setItem("opsbp:dica-nav:v1", "1"); } catch {} });
   await page.goto("/");
   await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
-  await page.waitForTimeout(600);
-  const caixa = await page.evaluate(() => {
-    const r = [...document.querySelectorAll(".react-flow__node")].map((e) => e.getBoundingClientRect());
-    return { min: Math.min(...r.map((x) => x.left)), max: Math.max(...r.map((x) => x.right)), vw: innerWidth };
+  await expect(page.getByTestId("aviso-continuidade")).toBeVisible();
+  const medida = () => page.evaluate(() => {
+    const cards = [...document.querySelectorAll<HTMLElement>(".react-flow__node:not(.react-flow__node-raia)")];
+    const r = cards.map((e) => e.getBoundingClientRect());
+    return {
+      min: Math.min(...r.map((x) => x.left)),
+      inteiros: r.filter((x) => x.left >= 0 && x.right <= innerWidth).length,
+      cortados: r.filter((x) => x.left < innerWidth && x.right > innerWidth).length,
+      escala: Math.min(...cards.map((e, i) => r[i].width / e.offsetWidth)),
+    };
   });
-  expect(caixa.min).toBeGreaterThanOrEqual(-1);
-  expect(caixa.max).toBeLessThanOrEqual(caixa.vw + 1);
+  await expect.poll(async () => (await medida()).min).toBeGreaterThanOrEqual(0);
+  const m = await medida();
+  expect(m.inteiros).toBeGreaterThan(0);
+  expect(m.cortados).toBe(0);
+  expect(m.escala).toBeGreaterThanOrEqual(0.44);
   await ctx.close();
 });
 

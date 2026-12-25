@@ -24,7 +24,7 @@ test("modelo de referência de armazém: estrutura válida e nome oficial", () =
 
 test("modelo de referência de armazém: 8 fluxos essenciais + agregador, com premissas operacionais", () => {
   const nomes = cliente.fluxos.map((f) => f.nome);
-  for (const chave of ["Recebimento", "Putaway", "Reabastecimento", "Separação", "Embalagem", "Expedição", "Inventário cíclico", "Devoluções"]) {
+  for (const chave of ["Recebimento", "Armazenagem","Reabastecimento", "Separação", "Embalagem", "Expedição", "Inventário cíclico", "Devoluções"]) {
     assert.ok(nomes.some((n) => n.includes(chave)), `falta o fluxo ${chave}`);
   }
   assert.equal(cliente.fluxos.length, 9);

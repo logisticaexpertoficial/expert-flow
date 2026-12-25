@@ -18,6 +18,13 @@ export default function VisorDesenho({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", sair);
     return () => window.removeEventListener("keydown", sair);
   }, [cheia]);
+  // A altura do visor segue a proporção do desenho: sem faixas vazias em cima e embaixo.
+  const quadro = useRef<HTMLDivElement>(null);
+  const [proporcao, definirProporcao] = useState<number | null>(null);
+  useEffect(() => {
+    const vb = quadro.current?.querySelector<SVGSVGElement>('svg[aria-label="Desenho do processo"]')?.viewBox.baseVal;
+    if (vb && vb.width > 0 && vb.height > 0) definirProporcao(vb.width / vb.height);
+  }, [children, compartilhado]);
   if (!compartilhado) return children;
   const ajustar = () => { definirZoom(100); mover(origem); };
   const botao = "min-h-11 min-w-11 rounded-lg border bg-white px-2 hover:bg-blue-50 disabled:opacity-50";
@@ -30,7 +37,8 @@ export default function VisorDesenho({ children }: { children: ReactNode }) {
         <button className={botao} onClick={ajustar}>Ajustar</button>
         <button className={botao} aria-pressed={cheia} onClick={() => { ajustar(); expandir(!cheia); }}>{cheia ? "Sair da tela cheia" : "Tela cheia"}</button>
       </div>
-      <div className={`visor relative cursor-grab touch-none select-none overflow-hidden rounded-lg border bg-gray-50 active:cursor-grabbing print:h-auto print:overflow-visible print:border-0 ${cheia ? "min-h-0 flex-1" : "h-[min(55dvh,480px)]"}`}
+      <div ref={quadro} style={cheia || !proporcao ? undefined : { aspectRatio: proporcao }}
+        className={`visor relative cursor-grab touch-none select-none overflow-hidden rounded-lg border bg-gray-50 active:cursor-grabbing print:!aspect-auto print:h-auto print:max-h-none print:min-h-0 print:overflow-visible print:border-0 ${cheia ? "min-h-0 flex-1" : proporcao ? `max-h-[80dvh] w-full ${zoom > 100 ? "min-h-[120px]" : ""}` : "h-[min(55dvh,480px)]"}`}
         onPointerDown={e => {
           if (!e.isPrimary || e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);

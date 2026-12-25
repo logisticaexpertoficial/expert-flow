@@ -39,7 +39,15 @@ export default function PaginaCompartilhar() {
   }, []);
 
   useEffect(() => {
-    if (estado.tipo === "ok") document.title = `${estado.valor.fluxo.nome} — Expert Flow`;
+    if (estado.tipo !== "ok") return;
+    const { fluxo, cliente } = estado.valor;
+    const titulo = cliente.nome.trim() ? `${fluxo.nome} — ${cliente.nome.trim()} | Expert Flow` : `${fluxo.nome} — Expert Flow`;
+    // O Next pode reinserir o <title> padrão do layout depois deste efeito: reaplica quando o <head> mudar.
+    const aplicar = () => { if (document.title !== titulo) document.title = titulo; };
+    aplicar();
+    const observador = new MutationObserver(aplicar);
+    observador.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => observador.disconnect();
   }, [estado]);
 
   async function abrirArquivo(f: File | undefined) {

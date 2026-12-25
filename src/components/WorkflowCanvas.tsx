@@ -197,7 +197,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
   const aberto = fluxo?.proposto ? nomeCenario : "atual";
   const origemMarcada = modoConectar?.origemId;
   const origemConexao = origemMarcada && cenario?.nodes.some((n) => n.id === origemMarcada) ? origemMarcada : null;
-  const { areaDesenho, painelLateral, setMontagem, enquadrar, espaco, centralizar } = useNavegacaoCanvas(fluxo, cenario, arestaId);
+  const { areaDesenho, painelLateral, setMontagem, enquadrar, espaco, centralizar, continua } = useNavegacaoCanvas(fluxo, cenario, arestaId);
   const { nosCanvas, nosOriginais, recolhidas, arestaEmAtualizacao, onNodesChange, onEdgesChange, aoAtualizarAresta } =
     useMudancasCanvas(cenario, fluxo, aberto, conectando, origemConexao);
   /** Seleciona o elemento e centraliza o desenho nele (pendências da barra de status e achados do diagnóstico). */
@@ -680,6 +680,13 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
                 </div>
               </Panel>
               <ControlesCanvas enquadrar={enquadrar} nosNoMapa={nosNoMapa} />
+              {continua && (
+                <Panel position="bottom-center" className="pointer-events-none">
+                  <p role="status" data-testid="aviso-continuidade" className="whitespace-nowrap rounded-full border border-gray-200 bg-white/95 px-3 py-1 text-xs text-gray-600 shadow-sm">
+                    Arraste para ver o restante →
+                  </p>
+                </Panel>
+              )}
               {/* Auditoria N3: legenda e dica de navegação empilhadas na mesma coluna (antes se sobrepunham em 1366–1920 px). */}
               {/* Reteste de 23/12: com um card selecionado, legenda e dica cobriam cards do canto inferior.
                   O painel lateral já explica o card escolhido; as duas voltam ao desmarcar. */}

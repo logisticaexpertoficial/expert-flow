@@ -35,6 +35,7 @@ export type OportunidadeRelatorio = {
   id: string;
   nome: string;
   tipo: TipoAtividade;
+  modo: ModoExecucao;
   mensal: number;
   completo: boolean;
   frequenciaMensal: number;
@@ -138,7 +139,7 @@ export function resumoExecutivo(fluxo: Fluxo, cliente: Cliente): ResumoExecutivo
         noProposto = { situacao: "mantida", tipo: tipoAtividadeEfetivo(n.data).tipo, mensal: c.mensal, reducao: o.mensal - c.mensal };
       }
     }
-    return { id: o.id, nome: o.nome, tipo: o.tipo, mensal: o.mensal, completo: situacaoCusto(o).estado === "completo", frequenciaMensal: o.frequenciaMensal, pontuacao: o.pontuacao, noProposto };
+    return { id: o.id, nome: o.nome, tipo: o.tipo, modo: o.modo, mensal: o.mensal, completo: situacaoCusto(o).estado === "completo", frequenciaMensal: o.frequenciaMensal, pontuacao: o.pontuacao, noProposto };
   });
 
   const vistos = new Map<string, Sistema>();

@@ -21,6 +21,8 @@ import { secoesVisiveis, tituloCenariosRelatorio, TODAS_SECOES, type SecaoRelato
 import { marcaPreenchida, type MarcaConsultor } from "@/lib/marca";
 import { custoRecurso, recursosDosFluxos } from "@/lib/recursos";
 import { INFO_TIPO_ATIVIDADE } from "@/lib/tipoAtividade";
+import { INFO_MODO } from "@/lib/modos";
+import { pessoasEmTempoIntegral } from "@/lib/apresentacaoEconomia";
 import type { Cliente, Fluxo } from "@/lib/tipos";
 
 // Relatório de consultoria (F2). Componente puro: não lê nem grava o store. A página do
@@ -121,7 +123,7 @@ export default function RelatorioConsultoria({
               {!semDadosDeCusto && formatarBRL(r.manchete.valorMensal, "mês")}
               {r.horasLiberadasMes !== null && r.horasLiberadasMes > 0 && (
                 <>
-                  {" "}· {formatarHoras(r.horasLiberadasMes)}/mês liberadas (≈ {plural(Math.round(r.ftes! * 10) / 10, "pessoa", "pessoas")} em tempo integral)
+                  {" "}· {formatarHoras(r.horasLiberadasMes)}/mês liberadas (≈ {pessoasEmTempoIntegral(r.ftes!)} em tempo integral)
                 </>
               )}
             </div>
@@ -173,7 +175,7 @@ export default function RelatorioConsultoria({
       </section>
       )}
 
-      <div className="space-y-10 p-12 max-sm:p-5 print:p-0">
+      <div className="relatorio-corpo space-y-10 p-12 max-sm:p-5 print:space-y-6 print:p-0">
         {/* ---------- Sumário executivo ---------- */}
         {ver("sumario") && (
         <Secao n={num()} titulo="Sumário executivo">
@@ -221,7 +223,7 @@ export default function RelatorioConsultoria({
                   Resultado líquido do Proposto: <strong>{formatarBRL(comp.resultadoLiquidoMensal, "mês")}</strong> (<strong>{formatarBRL(comp.resultadoLiquidoAnual, "ano")}</strong>).
                 </li>
                 <li>
-                  {horas!.rotulo}: <strong>{formatarHoras(horas!.horas)}/mês</strong> ≈ {plural(Math.round(Math.abs(r.ftes!) * 10) / 10, "pessoa", "pessoas")} em tempo integral ({HORAS_FTE_MES} h/mês).
+                  {horas!.rotulo}: <strong>{formatarHoras(horas!.horas)}/mês</strong> ≈ {pessoasEmTempoIntegral(Math.abs(r.ftes!))} em tempo integral ({HORAS_FTE_MES} h/mês).
                 </li>
                 {(r.sistemasNovos.length > 0 || r.sistemasRemovidos.length > 0) && (
                   <li>
@@ -246,7 +248,7 @@ export default function RelatorioConsultoria({
               <table aria-label="Oportunidades por atividade" data-testid="tabela-oportunidades" className="w-full text-sm tabular-nums">
                 <thead>
                   <tr className="border-b-2 border-slate-800 text-left text-xs uppercase tracking-wider text-slate-500">
-                    <th scope="col" className="py-2 font-semibold">#</th>
+                    <th scope="col" className="w-8 py-2 pr-3 font-semibold">#</th>
                     <th scope="col" className="py-2 font-semibold">Atividade (Atual)</th>
                     <th scope="col" className="whitespace-nowrap px-3 py-2 text-right tabular-nums font-semibold">Custo/mês</th>
                     <th scope="col" className="whitespace-nowrap px-3 py-2 text-right tabular-nums font-semibold">Vezes/mês</th>
@@ -257,10 +259,10 @@ export default function RelatorioConsultoria({
                 <tbody>
                   {r.oportunidades.map((o, i) => (
                     <tr key={o.id} className="border-b border-slate-200 align-top">
-                      <td className="py-2 text-slate-500">{i + 1}</td>
+                      <td className="py-2 pr-3 text-slate-500">{i + 1}</td>
                       <td className="py-2">
                         {o.nome}{" "}
-                        <span className="text-xs text-slate-500">· {INFO_TIPO_ATIVIDADE[o.tipo].rotulo}</span>
+                        <span className="text-xs text-slate-500">· {INFO_TIPO_ATIVIDADE[o.tipo].rotulo} · <span data-testid="modo-oportunidade">Modo: {INFO_MODO[o.modo].rotulo}</span></span>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{o.completo ? formatarBRL(o.mensal) : <span className="text-amber-700">⚠ incompleto</span>}</td>
                       <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{formatarNumero(o.frequenciaMensal)}</td>
@@ -346,7 +348,7 @@ export default function RelatorioConsultoria({
         </Secao>
         )}
         {ver("custosAtual") && (
-        <Secao n={num()} titulo={fluxo.proposto ? "Custos — cenário atual" : "Custos"}>
+        <Secao n={num()} titulo={fluxo.proposto ? "Custos — cenário atual" : "Custos"} custos>
           <div className="overflow-x-auto print:overflow-visible">
             <TabelaCustos cenario={fluxo.atual} cliente={cliente} />
           </div>
@@ -364,7 +366,7 @@ export default function RelatorioConsultoria({
             </Secao>
         )}
             {ver("custosProposto") && (
-        <Secao n={num()} titulo="Custos — cenário proposto">
+        <Secao n={num()} titulo="Custos — cenário proposto" custos>
               <div className="overflow-x-auto print:overflow-visible">
                 <TabelaCustos cenario={fluxo.proposto} cliente={cliente} />
               </div>
@@ -425,9 +427,9 @@ export default function RelatorioConsultoria({
   );
 }
 
-function Secao({ n, titulo, children, quebraAntes = false, paisagem = false, semQuebra = false }: { n: number; titulo: string; children: ReactNode; quebraAntes?: boolean; paisagem?: boolean; semQuebra?: boolean }) {
+function Secao({ n, titulo, children, quebraAntes = false, paisagem = false, semQuebra = false, custos = false }: { n: number; titulo: string; children: ReactNode; quebraAntes?: boolean; paisagem?: boolean; semQuebra?: boolean; custos?: boolean }) {
   return (
-    <section className={`${quebraAntes ? "print:break-before-page" : ""} ${paisagem ? "secao-paisagem" : ""} ${semQuebra ? "print:break-inside-avoid" : ""}`}>
+    <section className={`${quebraAntes ? "quebra-antes print:break-before-page" : ""} ${custos ? "secao-custos" : ""} ${paisagem ? "secao-paisagem" : ""} ${semQuebra ? "print:break-inside-avoid" : ""}`}>
       <h2 className="mb-4 flex items-baseline gap-3 border-b border-slate-200 pb-2 text-lg font-semibold tracking-tight">
         <span className="text-sm font-semibold tabular-nums text-economia">{String(n).padStart(2, "0")}</span>
         {titulo}

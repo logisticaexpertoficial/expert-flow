@@ -100,6 +100,30 @@
   .relatorio details > summary {
     list-style: none;
   }
+  /* Depois de uma quebra de página (pedida ou pela troca retrato/paisagem) a seção começa no topo. */
+  .relatorio .relatorio-corpo > section.quebra-antes,
+  .relatorio .relatorio-corpo > section.secao-paisagem,
+  .relatorio .relatorio-corpo > section.secao-paisagem + section {
+    margin-top: 0;
+  }
+  /* Custos compactos: cada cenário cabe numa página, sem sobra com o "Custo por modo". */
+  .relatorio .secao-custos h2 {
+    margin-bottom: 2mm;
+  }
+  .relatorio .secao-custos table {
+    font-size: 7.5pt;
+    line-height: 1.25;
+  }
+  .relatorio .secao-custos :is(th, td) {
+    padding: 1px 3px;
+    font-size: inherit;
+  }
+  .relatorio .secao-custos .space-y-3 > * + * {
+    margin-top: 2mm;
+  }
+  .relatorio .secao-custos .mt-6 {
+    margin-top: 2mm;
+  }
 }
 
 /* Espaço + arrastar: o desenho inteiro vira "mão" (cards e conectores não capturam o arrasto). */

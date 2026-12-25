@@ -1,14 +1,12 @@
 import { useId } from "react";
 import { contarIncompletas, custoEtapa, resumoCenario, situacaoCusto } from "@/lib/custos";
-import { layoutDesenho, PASSO_TITULO, RECUO_TITULO } from "@/lib/desenho";
+import { layoutDesenho, linhasCargo, PASSO_TITULO, RECUO_TITULO } from "@/lib/desenho";
 import { COR_HANDOFF } from "@/lib/handoffs";
 import { formatarBRL, formatarDuracao } from "@/lib/formato";
 import LogoSistema from "./LogoSistema";
 import { resumirLogos } from "@/lib/logos-sistemas";
 import { INFO_TIPO_ATIVIDADE, tipoAtividadeEfetivo } from "@/lib/tipoAtividade";
 import type { Cenario, Cliente } from "@/lib/tipos";
-const corte = (s: string, n: number) =>
-  s.length > n ? s.slice(0, n - 1) + "…" : s;
 /** SVG vetorial imprimível, com as posições do canvas e espaço para os títulos completos. */
 export default function DesenhoFluxo({
   cenario,
@@ -90,11 +88,21 @@ export default function DesenhoFluxo({
         </text>
         {(atividade || sub) && (
           <>
-            <text x={10} y={(atividade ? 56 : 43) + deslocamento} fontSize={11} fill="#64748b">
-              {sub
-                ? (ref?.nome ?? "Referência inválida")
-                : corte(c.cargoNome ?? "Sem cargo", logos.visiveis.length ? 17 : 30)}
-            </text>
+            {sub ? (
+              <text x={10} y={(atividade ? 56 : 43) + deslocamento} fontSize={11} fill="#64748b">
+                {ref?.nome ?? "Referência inválida"}
+              </text>
+            ) : (() => {
+              // Largura livre: o card menos as margens e os logos, que dividem a mesma linha.
+              const larguraLogos = logos.visiveis.length * 22 + (logos.restantes.length ? 30 : 0);
+              const cargo = linhasCargo(c.cargoNome ?? "Sem cargo", w - 20 - (larguraLogos ? larguraLogos + 4 : 0));
+              const y = (cargo.linhas.length > 1 ? 52 : 56) + deslocamento;
+              return (
+                <text x={10} y={y} fontSize={cargo.fonte} fill="#64748b" data-cargo>
+                  {cargo.linhas.map((linha, i) => <tspan key={i} x={10} y={y + i * 10}>{linha}{i < cargo.linhas.length - 1 ? " " : ""}</tspan>)}
+                </text>
+              );
+            })()}
             {semCustos ? null : atividade && situacaoCusto(c).estado !== "completo" ? (
               <text x={10} y={h - 10} fontSize={11} fill="#b45309">
                 ⚠ {situacaoCusto(c).texto}

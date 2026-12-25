@@ -105,7 +105,7 @@ test("títulos do armazém mantêm palavras inteiras e a mesma fonte no editor e
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar" }).click();
   await page.getByRole("button", { name: "Recebimento e armazenagem", exact: true }).click();
   await enquadrar.click();
-  const fase = canvas.getByTestId("nome-raia").and(canvas.locator('[title="Armazenagem (putaway)"]'));
+  const fase = canvas.getByTestId("nome-raia").and(canvas.locator('[title="Armazenagem"]'));
   await expect(fase.locator("xpath=ancestor::*[@data-lod][1]")).toHaveAttribute("data-lod", "distante");
   await expect(fase).toContainText(/\bArmazenagem\b/);
   const medidaFase = await fase.evaluate((el) => {

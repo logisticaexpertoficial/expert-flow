@@ -65,11 +65,11 @@ function expedicaoProposto(): Cenario {
   return montar(["Expedição", "Qualidade"], [
     { id: "ini", tipo: "inicio", label: "Volumes embalados", raia: 0, col: 0 },
     { id: "x1", label: "WMS agrupa volumes por rota (onda de carga)", raia: 0, col: 1, min: 5, freq: F, cargo: C.confExp, sis: [S.wms, S.tms], modo: "sistema" },
-    { id: "x2", label: "Conferir volumes por scan × manifesto", raia: 0, col: 2, min: 10, freq: F, cargo: C.confExp, sis: [S.rf, S.wms], modo: "sistema" },
+    { id: "x2", label: "Conferir volumes por leitura × manifesto", raia: 0, col: 2, min: 10, freq: F, cargo: C.confExp, sis: [S.rf, S.wms], modo: "sistema" },
     { id: "d1", tipo: "decisao", label: "Falta ou avaria de volume?", raia: 0, col: 3 },
     { id: "x3", label: "Localizar volume ou reembalar", raia: 1, col: 4, min: 30, freq: 10, cargo: C.qualidade, sis: [S.wms], modo: "hibrida" },
     { id: "x4", label: "Carregar veículo na sequência de entrega", raia: 0, col: 4, min: 35, freq: F, cargo: C.empilhadeira, modo: "manual" },
-    { id: "x5", label: "Tracking e saída enviados ao TMS automaticamente", raia: 0, col: 5, min: 1, freq: F, cargo: C.confExp, sis: [S.tms, S.wms], modo: "automatica" },
+    { id: "x5", label: "Rastreio e saída enviados ao TMS automaticamente", raia: 0, col: 5, min: 1, freq: F, cargo: C.confExp, sis: [S.tms, S.wms], modo: "automatica" },
     { id: "x6", label: "Liberar caminhão (lacre e assinatura digital)", raia: 0, col: 6, min: 5, freq: F, cargo: C.supervisor, sis: [S.tms], modo: "sistema" },
     { id: "fim", tipo: "fim", label: "Caminhão liberado", raia: 0, col: 7 },
   ], LIGS_EXPEDICAO);
@@ -80,9 +80,9 @@ function devolucoesProposto(): Cenario {
   const F = 240;
   return montar(["Recebimento", "Qualidade", "Estoque"], [
     { id: "ini", tipo: "inicio", label: "Devolução chega (RMA)", raia: 0, col: 0 },
-    { id: "v1", label: "Intake por scan do RMA pré-aprovado", raia: 0, col: 1, min: 4, freq: F, cargo: C.confRec, sis: [S.erp, S.rf], modo: "sistema" },
+    { id: "v1", label: "Entrada por leitura do RMA pré-aprovado", raia: 0, col: 1, min: 4, freq: F, cargo: C.confRec, sis: [S.erp, S.rf], modo: "sistema" },
     { id: "v2", label: "Identificação automática pela etiqueta RMA", raia: 0, col: 2, min: 2, freq: F, cargo: C.qualidade, sis: [S.erp], modo: "automatica" },
-    { id: "v3", label: "Inspecionar com checklist no coletor", raia: 1, col: 3, min: 8, freq: F, cargo: C.qualidade, sis: [S.rf], modo: "hibrida" },
+    { id: "v3", label: "Inspecionar com roteiro no coletor", raia: 1, col: 3, min: 8, freq: F, cargo: C.qualidade, sis: [S.rf], modo: "hibrida" },
     { id: "d1", tipo: "decisao", label: "Vendável?", raia: 1, col: 4 },
     { id: "v4", label: "Reestocar com tarefa dirigida pelo WMS", raia: 2, col: 5, min: 6, freq: 150, cargo: C.empilhadeira, sis: [S.wms, S.rf], modo: "sistema" },
     { id: "v5", label: "Disposição sugerida por regra (motivo × condição)", raia: 1, col: 5, min: 5, freq: 90, cargo: C.qualidade, sis: [S.wms], modo: "hibrida" },
@@ -239,23 +239,23 @@ export const MODELOS: Modelo[] = [
     area: "Armazém",
     essencial: true,
     frente: "Armazenagem",
-    referencia: "Boas práticas de armazenagem — transferir o produto ao estoque (putaway dirigido, endereçamento)",
-    nome: "Armazenagem (putaway)",
-    descricao: "Lista impressa e baixa em lote → putaway dirigido no coletor e saldo em tempo real.",
+    referencia: "Boas práticas de armazenagem — transferir o produto ao estoque (armazenagem dirigida, endereçamento)",
+    nome: "Armazenagem",
+    descricao: "Lista impressa e baixa em lote → armazenagem dirigida no coletor e saldo em tempo real.",
     criar: () =>
-      clienteDeUmFluxo("Armazenagem — Armazém", "Armazenagem (putaway)", "armazenagem", "armaz", essencialArmazenagem(),
+      clienteDeUmFluxo("Armazenagem — Armazém", "Armazenagem", "armazenagem", "armaz", essencialArmazenagem(),
         PREMISSAS.putaway + "\nProposto: tarefa dirigida no coletor, bipagem de endereço + LPN e baixa em tempo real; endereços divergentes caem de 120 para 48/mês.", CARGOS, SISTEMAS),
   },
   {
     id: "picking",
     area: "Armazém",
     essencial: true,
-    frente: "Picking",
+    frente: "Separação",
     referencia: "Boas práticas de armazenagem — separar o produto (ondas, rota, conferência por exceção)",
-    nome: "Picking (separação)",
+    nome: "Separação de pedidos",
     descricao: "Lista em papel e conferência 100% → ondas no WMS, rota otimizada e conferência por exceção.",
     criar: () =>
-      clienteDeUmFluxo("Picking — Armazém", "Picking (separação)", "picking", "picking", essencialPicking(), PREMISSAS.separacao, CARGOS, SISTEMAS),
+      clienteDeUmFluxo("Separação — Armazém", "Separação de pedidos", "picking", "picking", essencialPicking(), PREMISSAS.separacao, CARGOS, SISTEMAS),
   },
   {
     id: "inventario",
@@ -274,10 +274,10 @@ export const MODELOS: Modelo[] = [
     frente: "Expedição",
     referencia: "Boas práticas de armazenagem — carregar, emitir documentos e expedir",
     nome: "Expedição",
-    descricao: "Conferência manual de romaneio → scan × manifesto e tracking automático no TMS.",
+    descricao: "Conferência manual de romaneio → leitura × manifesto e rastreio automático no TMS.",
     criar: () =>
       clienteDeUmFluxo("Expedição — Armazém", "Expedição", "expedicao", "exped", essencialExpedicao(expedicaoProposto()),
-        PREMISSAS.expedicao + "\nProposto: agrupamento por rota no WMS, conferência por scan e tracking automático; faltas/avarias caem de 24 para 10/mês.", CARGOS, SISTEMAS),
+        PREMISSAS.expedicao + "\nProposto: agrupamento por rota no WMS, conferência por leitura de código e rastreio automático; faltas/avarias caem de 24 para 10/mês.", CARGOS, SISTEMAS),
   },
   // ---------- Mais modelos ----------
   {
@@ -291,7 +291,7 @@ export const MODELOS: Modelo[] = [
     id: "devolucoes",
     area: "Armazém",
     nome: "Devoluções (logística reversa)",
-    descricao: "Intake e disposição manuais → RMA por scan, regras de disposição e estorno automático.",
+    descricao: "Entrada e disposição manuais → RMA por leitura de código, regras de disposição e estorno automático.",
     criar: () =>
       clienteDeUmFluxo("Devoluções — Logística reversa", "Devoluções (logística reversa)", "devolucoes", "devol", { atual: devolucoes(), proposto: devolucoesProposto() },
         PREMISSAS.devolucoes + "\nProposto: RMA pré-aprovado no portal, coletor na inspeção e disposição por regra.", CARGOS, SISTEMAS),
@@ -309,7 +309,7 @@ export const MODELOS: Modelo[] = [
     area: "Armazém",
     somenteClienteNovo: true,
     nome: "CD Exemplo — Recebimento e armazenagem",
-    descricao: "Fila, papel e planilha → janela de doca, ASN, conferência por coletor e putaway dirigido. Referência de boas práticas de armazenagem.",
+    descricao: "Fila, papel e planilha → janela de doca, ASN, conferência por coletor e armazenagem dirigida. Referência de boas práticas de armazenagem.",
     criar: () => clienteDeUmFluxo(
       NOME_CLIENTE_CD_EXEMPLO, NOME_FLUXO_CD_EXEMPLO, "cd-exemplo", "cd-exemplo", cenariosCdExemplo(),
       PREMISSAS_CD_EXEMPLO, CARGOS_CD_EXEMPLO, SISTEMAS_CD_EXEMPLO, RECURSOS_CD_EXEMPLO,

@@ -34,7 +34,7 @@ export const RECURSOS_CD_EXEMPLO: Recurso[] = [
   {
     id: EMPILHADEIRA, nome: "Empilhadeira", tipo: "empilhadeira",
     quantidade: 2, horasPrevistas: 130, modoCusto: "mensal", custoHora: null, custoMensal: 5500, horasReferencia: 176,
-    notas: "Locação por unidade. Mesmo rateio de uso para descarga e putaway nos dois cenários.",
+    notas: "Locação por unidade. Mesmo rateio de uso para descarga e armazenagem nos dois cenários.",
   },
 ];
 
@@ -51,11 +51,11 @@ export const PREMISSAS_CD_EXEMPLO = [
   `CD de porte médio em SP: ${DIAS_UTEIS} dias úteis/mês × ${CARGAS_DIA} cargas/dia = ${CARGAS} cargas/mês. Em média, ${PALETES_CARGA} paletes e ${LINHAS_NF_CARGA} linhas de NF por carga. Frequências por carga, por palete (${PALETES}/mês) ou por exceção (${DIVERGENCIAS} cargas divergentes/mês nos dois cenários).`,
   "Tempos, volumes, salários e mensalidades são valores de exemplo. O custo/hora vai de R$ 19 a R$ 35 com encargos CLT e benefícios. Os tempos representam esforço de trabalho. O tempo de espera na fila e o tempo de máquina nas integrações ficam fora do esforço de pessoal.",
   "Proposto: o fornecedor reserva a janela no portal do WMS e envia o ASN (aviso eletrônico de embarque) antes da chegada. O conferente registra a contagem cega no coletor sem visualizar a quantidade esperada. O WMS compara com o ASN, encaminha divergências para o líder e integra a entrada aceita ao ERP com a NF.",
-  "Putaway dirigido com confirmação por leitura do endereço e da etiqueta LPN (identificador do palete). ERP e empilhadeiras são compartilhados pelos dois cenários. O WMS inclui o portal, e os coletores RF são locados. O cálculo mensal exclui implantação e treinamento.",
+  "Armazenagem dirigida com confirmação por leitura do endereço e da etiqueta LPN (identificador do palete). ERP e empilhadeiras são compartilhados pelos dois cenários. O WMS inclui o portal, e os coletores RF são locados. O cálculo mensal exclui implantação e treinamento.",
   "Referência de boas práticas de armazenagem: receber, verificar e transferir o produto ao estoque.",
 ].join("\n");
 
-const FASES = ["Portaria e agendamento", "Recebimento físico", "Entrada no sistema", "Armazenagem (putaway)"];
+const FASES = ["Portaria e agendamento", "Recebimento físico", "Entrada no sistema", "Armazenagem"];
 
 type PassoCd =
   | (Passo & { tipo: "inicio" | "fim" | "decisao"; tipoAtividade?: never })
@@ -133,7 +133,7 @@ export function cenariosCdExemplo(): { atual: Cenario; proposto: Cenario } {
     { id: "entrada", label: "Dar entrada automática no WMS/ERP (ASN/NF)", raia: 2, col: 8, min: 0, freq: CARGAS, cargo: C.assistente, sis: [S.wms, S.erp], modo: "automatica", tipoAtividade: "automatica" },
     { id: "endereco", label: "WMS sugere endereço de armazenagem", raia: 3, col: 9, min: 0, freq: PALETES, cargo: C.empilhadeira, sis: [S.wms, S.rf], modo: "automatica", tipoAtividade: "automatica" },
     { id: "mover", label: "Mover palete com empilhadeira ao endereço sugerido", raia: 3, col: 10, min: 3.4, freq: PALETES, cargo: C.empilhadeira, sis: [], modo: "manual", tipoAtividade: "manual", rec: [EMPILHADEIRA] },
-    { id: "saldo", label: "Confirmar putaway: bipar endereço e etiqueta LPN", raia: 3, col: 11, min: 0.4, freq: PALETES, cargo: C.empilhadeira, sis: [S.wms, S.rf], modo: "sistema", tipoAtividade: "sistema" },
+    { id: "saldo", label: "Confirmar armazenagem: bipar endereço e etiqueta LPN", raia: 3, col: 11, min: 0.4, freq: PALETES, cargo: C.empilhadeira, sis: [S.wms, S.rf], modo: "sistema", tipoAtividade: "sistema" },
     fim,
   ], linha(["ini", "agenda", "asn", "chegada", "descarga", "contagem", "decisao"]));
 
