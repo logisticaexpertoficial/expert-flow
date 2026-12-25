@@ -27,7 +27,7 @@ export default function ListaCelular({ cliente, fluxo, aberto, selecionar }: {
           return <li key={l.id}>
             <button onClick={() => selecionar(l.id)} className="w-full rounded-xl border bg-white p-3 text-left text-sm shadow-sm active:bg-blue-50">
               <span className="block font-semibold text-gray-900"><span className="mr-2 text-blue-700">{i + 1}.</span>{l.nome}</span>
-              <span className="my-1 block text-gray-600">{tipo === modo ? modo : tipo + " · " + modo}{l.cargoNome && " · " + l.cargoNome}</span>
+              <span className="my-1 block text-gray-600">{tipo === modo ? modo : "Tipo: " + tipo + " · Modo: " + modo}{l.cargoNome && " · " + l.cargoNome}</span>
               <span className="flex flex-wrap justify-between gap-1 tabular-nums">
                 {formatarNumero(tempos.get(l.id) ?? 0)} min
                 <strong>{formatarBRL(l.mensal, "mês")}</strong>

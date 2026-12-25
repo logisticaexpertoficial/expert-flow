@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getRectOfNodes, getViewportForBounds, useNodesInitialized, useStoreApi, useReactFlow } from "reactflow";
+import { getNodesBounds,getViewportForBounds, useNodesInitialized, useStoreApi, useReactFlow } from "reactflow";
 
 import { useBlueprint } from "@/lib/store";
 import { tamanhoNo } from "@/lib/elementos";
@@ -46,6 +46,9 @@ function areasLivres(desenho: HTMLElement | null) {
   const base = (legenda?.top ?? tela.height) - FOLGA_PAINEIS;
   const sobPaineis = Math.max(paleta?.bottom ?? 0, card?.bottom ?? 0, ferramentas?.bottom ?? 0) + FOLGA_PAINEIS;
   const esquerda = (paleta?.right ?? 0) + FOLGA_PAINEIS;
+  // Em telas até 1280 px, a área que usa a largura toda começa à direita dos controles de zoom (canto
+  // inferior esquerdo), para não cobrirem o texto da fase. Acima disso a reserva só encolheria o desenho.
+  const controles = window.innerWidth <= 1280 ? medir(".react-flow__controls") : null;
   const gaveta = document.querySelector("[data-painel-cadastro]")?.getBoundingClientRect();
   const direita = Math.min(tela.right, gaveta?.left ?? tela.right) - tela.left;
   const direitaCard = Math.min(card?.left ?? direita, direita);
@@ -54,7 +57,7 @@ function areasLivres(desenho: HTMLElement | null) {
     { esquerda, topo: FOLGA_PAINEIS, direita: Math.min(direitaCard, ferramentas?.left ?? tela.width) - FOLGA_PAINEIS, base },
     { esquerda, topo: (ferramentas?.bottom ?? 0) + FOLGA_PAINEIS, direita: direitaCard - FOLGA_PAINEIS, base },
     { esquerda, topo: Math.max(card?.bottom ?? 0, ferramentas?.bottom ?? 0) + FOLGA_PAINEIS, direita: direita - FOLGA_PAINEIS, base },
-    { esquerda: FOLGA_PAINEIS, topo: sobPaineis, direita: direita - FOLGA_PAINEIS, base },
+    { esquerda: (controles?.right ?? 0) + FOLGA_PAINEIS, topo: sobPaineis, direita: direita - FOLGA_PAINEIS, base },
   ];
 }
 
@@ -122,7 +125,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
       const { width, height } = lojaFluxo.getState();
       const nos = getNodes();
       if (!nos.length || !dimensoesValidas({ width, height })) return;
-      const limites = getRectOfNodes(nos);
+      const limites = getNodesBounds(nos);
       if (!dimensoesValidas(limites) || !Number.isFinite(limites.x) || !Number.isFinite(limites.y)) return;
       // Mesmo algoritmo do botão Enquadrar: "mostrar tudo" pelos limites dos nós e depois abertura
       // legível. Não parte do viewport atual (o fitView pode ter ficado fora do lugar, com zoom ≥ 0,5).
@@ -142,7 +145,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
     const nos = getNodes();
     if (!nos.length) return;
     const { width, height } = lojaFluxo.getState();
-    const limites = getRectOfNodes(nos);
+    const limites = getNodesBounds(nos);
     if (!dimensoesValidas({ width, height }) || !dimensoesValidas(limites) || !Number.isFinite(limites.x) || !Number.isFinite(limites.y)) return;
     const livre = ehCelular() ? null : enquadramentoLivre(limites, areasLivres(areaDesenho.current), ZOOM_MINIMO);
     const vp = livre
@@ -185,7 +188,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
         if (ehCelular() || ajustada.current?.canvas !== tela || !tela.isConnected) return;
         const nos = getNodes();
         if (!nos.length) return;
-        const vp = enquadramentoLivre(getRectOfNodes(nos), areasLivres(desenho), ZOOM_MINIMO);
+        const vp = enquadramentoLivre(getNodesBounds(nos),areasLivres(desenho), ZOOM_MINIMO);
         if (vp) setViewport(vp);
       });
     });

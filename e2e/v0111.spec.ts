@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { versaoApp } from "../src/lib/versao";
 
 test("Expedição mantém eventos inteiros e SIM dentro dos detalhes nas duas entregas", async ({ page }) => {
   await page.addInitScript(() => {
@@ -6,7 +7,7 @@ test("Expedição mantém eventos inteiros e SIM dentro dos detalhes nas duas en
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
   await page.goto("/");
-  await expect(page.getByText(/Expert Flow · v0\.11\.1 ·/)).toBeVisible();
+  await expect(page.getByText(`Expert Flow · v${versaoApp} ·`)).toBeVisible();
   const botao = (name: string) => page.getByRole("button", { name, exact: true });
   await botao("Modelos por área").click();
   await botao("Criar em novo cliente: Expedição").click();

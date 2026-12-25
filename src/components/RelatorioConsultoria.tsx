@@ -240,7 +240,7 @@ export default function RelatorioConsultoria({
 
         {/* ---------- Oportunidades ---------- */}
         {ver("oportunidades") && (
-        <Secao n={num()} titulo="Oportunidades priorizadas">
+        <Secao n={num()} titulo="Oportunidades priorizadas" semQuebra={r.oportunidades.length <= 8}>
           {r.oportunidades.length ? (
             <div className="overflow-x-auto print:overflow-visible">
               <table aria-label="Oportunidades por atividade" data-testid="tabela-oportunidades" className="w-full text-sm tabular-nums">
@@ -248,9 +248,9 @@ export default function RelatorioConsultoria({
                   <tr className="border-b-2 border-slate-800 text-left text-xs uppercase tracking-wider text-slate-500">
                     <th scope="col" className="py-2 font-semibold">#</th>
                     <th scope="col" className="py-2 font-semibold">Atividade (Atual)</th>
-                    <th scope="col" className="py-2 text-right tabular-nums font-semibold">Custo/mês</th>
-                    <th scope="col" className="py-2 text-right tabular-nums font-semibold">Vezes/mês</th>
-                    <th scope="col" className="py-2 text-right tabular-nums font-semibold">Prioridade</th>
+                    <th scope="col" className="whitespace-nowrap px-3 py-2 text-right tabular-nums font-semibold">Custo/mês</th>
+                    <th scope="col" className="whitespace-nowrap px-3 py-2 text-right tabular-nums font-semibold">Vezes/mês</th>
+                    <th scope="col" className="whitespace-nowrap px-3 py-2 text-right tabular-nums font-semibold">Prioridade</th>
                     {comp && <th scope="col" className="py-2 pl-4 font-semibold">No Proposto</th>}
                   </tr>
                 </thead>
@@ -262,9 +262,9 @@ export default function RelatorioConsultoria({
                         {o.nome}{" "}
                         <span className="text-xs text-slate-500">· {INFO_TIPO_ATIVIDADE[o.tipo].rotulo}</span>
                       </td>
-                      <td className="py-2 text-right tabular-nums">{o.completo ? formatarBRL(o.mensal) : <span className="text-amber-700">⚠ incompleto</span>}</td>
-                      <td className="py-2 text-right tabular-nums">{formatarNumero(o.frequenciaMensal)}</td>
-                      <td className="py-2 text-right tabular-nums">{o.pontuacao}/100</td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{o.completo ? formatarBRL(o.mensal) : <span className="text-amber-700">⚠ incompleto</span>}</td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{formatarNumero(o.frequenciaMensal)}</td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{o.pontuacao}/100</td>
                       {comp && (
                         <td className="py-2 pl-4 text-slate-700">
                           {o.noProposto?.situacao === "removida" ? (
@@ -351,7 +351,7 @@ export default function RelatorioConsultoria({
             <TabelaCustos cenario={fluxo.atual} cliente={cliente} />
           </div>
           <div className="mt-6">
-            <AnaliseFluxo cenario={fluxo.atual} cliente={cliente} />
+            <AnaliseFluxo cenario={fluxo.atual} cliente={cliente} somenteCustoPorModo />
           </div>
         </Secao>
         )}
@@ -369,7 +369,7 @@ export default function RelatorioConsultoria({
                 <TabelaCustos cenario={fluxo.proposto} cliente={cliente} />
               </div>
               <div className="mt-6">
-                <AnaliseFluxo cenario={fluxo.proposto} cliente={cliente} />
+                <AnaliseFluxo cenario={fluxo.proposto} cliente={cliente} somenteCustoPorModo />
               </div>
             </Secao>
         )}
@@ -425,9 +425,9 @@ export default function RelatorioConsultoria({
   );
 }
 
-function Secao({ n, titulo, children, quebraAntes = false, paisagem = false }: { n: number; titulo: string; children: ReactNode; quebraAntes?: boolean; paisagem?: boolean }) {
+function Secao({ n, titulo, children, quebraAntes = false, paisagem = false, semQuebra = false }: { n: number; titulo: string; children: ReactNode; quebraAntes?: boolean; paisagem?: boolean; semQuebra?: boolean }) {
   return (
-    <section className={`${quebraAntes ? "print:break-before-page" : ""} ${paisagem ? "secao-paisagem" : ""}`}>
+    <section className={`${quebraAntes ? "print:break-before-page" : ""} ${paisagem ? "secao-paisagem" : ""} ${semQuebra ? "print:break-inside-avoid" : ""}`}>
       <h2 className="mb-4 flex items-baseline gap-3 border-b border-slate-200 pb-2 text-lg font-semibold tracking-tight">
         <span className="text-sm font-semibold tabular-nums text-economia">{String(n).padStart(2, "0")}</span>
         {titulo}

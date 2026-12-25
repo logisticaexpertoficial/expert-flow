@@ -5,7 +5,7 @@ Todos são JSON. Limite de entrada: 20 MB por arquivo (e 20 MB após descompress
 ## Backup (`blueprint-backup-AAAA-MM-DD.json`)
 
 ```
-{ "app": "ops-blueprint-br", "versao": 3, "appVersao": "0.11.1",
+{ "app": "ops-blueprint-br", "versao": 3, "appVersao": "0.11.2",
   "escopo": "tudo" | "cliente", "exportadoEm": "ISO-8601", "clientes": [ Cliente ] }
 ```
 

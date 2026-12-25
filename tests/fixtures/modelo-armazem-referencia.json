@@ -2965,7 +2965,7 @@
             ]
           },
           "proposto": null,
-          "premissas": "Boas práticas de expedição: ship agrupa por transportadora/rota, confere volumes × manifesto antes de carregar e registra o tracking no WMS/TMS; a liberação do veículo fecha a cadeia de custódia.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). 12 carregamentos/dia.",
+          "premissas": "Boas práticas de expedição: expedição agrupa por transportadora/rota, confere volumes × manifesto antes de carregar e registra o tracking no WMS/TMS; a liberação do veículo fecha a cadeia de custódia.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). 12 carregamentos/dia.",
           "criadoEm": "2026-11-23T02:51:53.059Z",
           "atualizadoEm": "2026-11-23T02:51:53.059Z"
         },

@@ -34,13 +34,13 @@ test("detalhes A4 eliminam grandes vazios sem cortar as atividades", () => {
   }
 });
 
-test("aviso usa Pessoa no sistema quando falta marcar o sistema", () => {
+test("aviso usa Assistida pelo sistema quando falta marcar o sistema", () => {
   const cliente = criarDadosExemplo().clientes[0];
   const etapa = cliente.fluxos[0].atual.nodes.find(n => n.type === "etapa")!;
   etapa.data.modo = "sistema";
   etapa.data.sistemaIds = [];
   const avisos = avisosDoCenario({ nodes: [etapa], edges: [] }, cliente);
-  assert.ok(avisos.some(a => a.elementoId === etapa.id && a.texto.includes("Pessoa no sistema, mas não tem sistema marcado.")));
+  assert.ok(avisos.some(a => a.elementoId === etapa.id && a.texto.includes("Assistida pelo sistema, mas não tem sistema marcado.")));
 });
 
 test("desenho pequeno já cabe legível em A4 sem blocos", () => {

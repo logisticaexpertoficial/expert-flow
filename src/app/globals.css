@@ -88,6 +88,15 @@
   .relatorio h2 {
     break-after: avoid;
   }
+  /* "Total / mês" sai uma única vez: sem isto o Chromium repete o <tfoot> em cada página da tabela. */
+  tfoot {
+    display: table-row-group;
+  }
+  /* Sem cabeçalho órfão: o título da tabela segue junto das 2 primeiras linhas. */
+  .relatorio [data-testid="tabela-oportunidades"] thead,
+  .relatorio [data-testid="tabela-oportunidades"] tbody tr:first-child {
+    break-after: avoid;
+  }
   .relatorio details > summary {
     list-style: none;
   }
@@ -352,12 +361,12 @@
 }
 
 /* As alças continuam disponíveis para o cálculo das arestas e para arrastar. */
-:is(.react-flow__node-etapa, .react-flow__node-inicio, .react-flow__node-fim) .react-flow__handle {
+:is(.react-flow__node-etapa, .react-flow__node-inicio, .react-flow__node-fim, .react-flow__node-decisao, .react-flow__node-subprocesso) .react-flow__handle {
   opacity: 0;
   transition: transform 0.1s, opacity 120ms ease;
 }
-:is(.react-flow__node-etapa, .react-flow__node-inicio, .react-flow__node-fim):is(:hover, .selected) .react-flow__handle,
-.modo-conectar :is(.react-flow__node-etapa, .react-flow__node-inicio, .react-flow__node-fim) .react-flow__handle {
+:is(.react-flow__node-etapa, .react-flow__node-inicio, .react-flow__node-fim, .react-flow__node-decisao, .react-flow__node-subprocesso):is(:hover, .selected) .react-flow__handle,
+.modo-conectar :is(.react-flow__node-etapa, .react-flow__node-inicio, .react-flow__node-fim, .react-flow__node-decisao, .react-flow__node-subprocesso) .react-flow__handle {
   opacity: 1;
 }
 

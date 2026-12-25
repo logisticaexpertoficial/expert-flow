@@ -519,7 +519,7 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
     page.getByRole("heading", { name: "Processo E2E", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Oportunidades de automação" }).first(),
+    page.getByRole("heading", { name: /Oportunidades priorizadas/ }),
   ).toBeVisible();
   await expect(page.locator('svg[aria-label="Desenho do processo"] [data-forma="raia"]')).toHaveCount(4);
   await expect(page.locator('svg[aria-label="Desenho do processo"] [data-forma="decisao"]')).toHaveCount(2);

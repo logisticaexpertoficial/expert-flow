@@ -51,6 +51,12 @@ function ConteudoRelatorio({ cliente, fluxo }: { cliente: Cliente; fluxo: Fluxo 
   const atualizarFluxo = useBlueprint((s) => s.atualizarFluxo);
   const salvamento = useBlueprint((s) => s.salvamento);
   const marca = useRegistros((s) => s.marca);
+  // O título vira o nome do PDF: identifica fluxo e cliente.
+  useEffect(() => {
+    const anterior = document.title;
+    document.title = [fluxo.nome, cliente.nome.trim()].filter(Boolean).join(" — ");
+    return () => { document.title = anterior; };
+  }, [fluxo.nome, cliente.nome]);
   const chave = `opsbp:relatorio:v1:${fluxo.id}`;
   const [escolha, setEscolha] = useState<EscolhaRelatorio>(ESCOLHA_PADRAO);
   useEffect(() => {
@@ -138,7 +144,7 @@ function ConteudoRelatorio({ cliente, fluxo }: { cliente: Cliente; fluxo: Fluxo 
       )}
       <EditorMarca />
       {semCustos ? (
-        <RelatorioHoras cliente={semCustos.cliente} fluxo={semCustos.fluxo} marca={marca} />
+        <RelatorioHoras compartilhado={false} cliente={semCustos.cliente} fluxo={semCustos.fluxo} marca={marca} />
       ) : (
       <RelatorioConsultoria
         secoes={secoesDoModelo(escolha.modelo, escolha.secoes)}

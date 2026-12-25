@@ -1,5 +1,19 @@
 # Histórico de versões
 
+## [0.11.2] - 2026-12-25
+
+Leitura sem ambiguidade.
+
+- As ligações do desenho não atravessam mais os cards, nem o de origem nem o de destino.
+- O modo de execução "Pessoa no sistema" passa a se chamar "Assistida pelo sistema"; "Pessoa no sistema" fica só para o tipo de atividade.
+- O indicador "Atividades com pessoa" passa a se chamar "Atividades manuais ou híbridas", com a mesma conta.
+- No PDF, o "Total / mês" do comparativo aparece uma única vez, e as oportunidades e a regra de pontuação não se repetem.
+- A tabela de oportunidades tem colunas espaçadas e não deixa cabeçalho solto no fim da página.
+- As alças de Decisão e Subprocesso ficam ocultas em repouso, como as demais.
+- O relatório sem valores aberto pelo consultor não se apresenta mais como versão compartilhada.
+- O PDF do relatório recebe no título o nome do fluxo e do cliente.
+- Sem avisos de função obsoleta no console, enquadramento com reserva para os controles de zoom e texto do modelo de expedição em português.
+
 ## [0.11.1] - 2026-12-24
 
 - Os eventos de início e fim exibem o nome abaixo do círculo, com quebra entre palavras.

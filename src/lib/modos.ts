@@ -18,7 +18,7 @@ export const INFO_MODO: Record<ModoExecucao, { rotulo: string; descricao: string
     fundo: "#ecfeff",
   },
   sistema: {
-    rotulo: "Pessoa no sistema",
+    rotulo: "Assistida pelo sistema",
     descricao: "Executada principalmente no sistema; a pessoa só dispara ou confere.",
     cor: "#2563eb",
     fundo: "#eff6ff",

@@ -74,9 +74,9 @@ test("F13: pessoas em tempo integral usam a mesma base de horas do custo/hora (2
   assert.equal(HORAS_FTE_MES, 220);
 });
 
-test("F07: tipo e modo usam Pessoa no sistema", () => {
-  assert.equal(INFO_MODO.sistema.rotulo, "Pessoa no sistema");
-  assert.equal(INFO_MODO.sistema.rotulo, INFO_TIPO_ATIVIDADE.sistema.rotulo);
+test("F07: tipo e modo têm nomes distintos", () => {
+  assert.equal(INFO_TIPO_ATIVIDADE.sistema.rotulo, "Pessoa no sistema");
+  assert.equal(INFO_MODO.sistema.rotulo, "Assistida pelo sistema");
 });
 
 test("F21: relatório lista avisos abertos e equipamento sem vínculo", () => {

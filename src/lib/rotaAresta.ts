@@ -30,13 +30,29 @@ function cortaCaixa(a: Ponto, b: Ponto, c: Caixa, folga = TOQUE): boolean {
   return a.x > left && a.x < right && y2 > top && y1 < bottom;
 }
 
-/** Junta pontos repetidos e retira os do meio de trechos retos. */
+/** O ponto de conexão trazido para a borda do card, no mesmo lado. */
+function naBorda(p: Ponto, lado: Lado, c: Caixa): Ponto {
+  return lado === "left" || lado === "right" ? { x: c[lado], y: p.y } : { x: p.x, y: c[lado] };
+}
+
+/** Produto escalar de a→p com p→b: positivo segue no mesmo sentido; negativo é meia-volta. */
+const sentido = (a: Ponto, p: Ponto, b: Ponto) => (p.x - a.x) * (b.x - p.x) + (p.y - a.y) * (b.y - p.y);
+
+/** Quantas vezes a linha dá meia-volta sobre si mesma. */
+const voltas = (pontos: Ponto[]) =>
+  pontos.filter((p, i) => i > 0 && i < pontos.length - 1 && sentido(pontos[i - 1], p, pontos[i + 1]) < 0).length;
+
+/**
+ * Junta pontos repetidos e retira os do meio de trechos retos que seguem no mesmo sentido.
+ * Se a linha inverte o sentido (volta sobre si mesma), o ponto fica: sem ele o trecho de ida sumiria da conta.
+ */
 export function limparPontos(pontos: Ponto[]): Ponto[] {
   const unicos = pontos.filter((p, i) => i === 0 || p.x !== pontos[i - 1].x || p.y !== pontos[i - 1].y);
   return unicos.filter((p, i) => {
     if (i === 0 || i === unicos.length - 1) return true;
     const a = unicos[i - 1], b = unicos[i + 1];
-    return !((a.x === p.x && p.x === b.x) || (a.y === p.y && p.y === b.y));
+    const reto = (a.x === p.x && p.x === b.x) || (a.y === p.y && p.y === b.y);
+    return !(reto && sentido(a, p, b) > 0);
   });
 }
 
@@ -46,15 +62,17 @@ function comprimento(pontos: Ponto[]) {
   return total;
 }
 
-/** Quantos cards a linha atravessa. O trecho de saída e o de chegada não contam contra os próprios cards. */
+/**
+ * Quantos cards a linha atravessa, em todos os trechos. Nos cards de origem e destino só conta entrar no
+ * interior (folga 0): sair da alça ou chegar nela, encostando na borda, é permitido.
+ */
 export function colisoes(pontos: Ponto[], obstaculos: Caixa[], origem?: Caixa, destino?: Caixa): number {
   let total = 0;
-  const n = pontos.length - 1;
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < pontos.length - 1; i++) {
     const a = pontos[i], b = pontos[i + 1];
     for (const c of obstaculos) if (cortaCaixa(a, b, c)) total++;
-    if (origem && i > 0 && cortaCaixa(a, b, origem, 0)) total++;
-    if (destino && i < n - 1 && cortaCaixa(a, b, destino, 0)) total++;
+    if (origem && cortaCaixa(a, b, origem, 0)) total++;
+    if (destino && cortaCaixa(a, b, destino, 0)) total++;
   }
   return total;
 }
@@ -69,8 +87,18 @@ export function rotaOrtogonal(
   obstaculos: Caixa[], caixaOrigem?: Caixa, caixaDestino?: Caixa,
 ): Ponto[] {
   const ds = DIRECAO[ladoOrigem], dt = DIRECAO[ladoDestino];
-  const s1 = { x: origem.x + ds.x * SAIDA, y: origem.y + ds.y * SAIDA };
-  const t1 = { x: destino.x + dt.x * SAIDA, y: destino.y + dt.y * SAIDA };
+  // Alças de frente uma para a outra e muito próximas: o trecho reto usa meio vão, senão entraria nos cards.
+  // Se as alças (que ficam fora dos cards) já se cruzaram, a linha vai de borda a borda dos cards.
+  const deFrente = ds.x === -dt.x && ds.y === -dt.y;
+  const distancia = (a: Ponto, b: Ponto) => (b.x - a.x) * ds.x + (b.y - a.y) * ds.y;
+  if (deFrente && caixaOrigem && caixaDestino && distancia(origem, destino) < TOQUE) {
+    const o = naBorda(origem, ladoOrigem, caixaOrigem), d = naBorda(destino, ladoDestino, caixaDestino);
+    if (distancia(o, d) > 0) { origem = o; destino = d; }
+  }
+  const vao = distancia(origem, destino);
+  const saida = deFrente && vao > 0 && vao < 2 * SAIDA ? vao / 2 : SAIDA;
+  const s1 = { x: origem.x + ds.x * saida, y: origem.y + ds.y * saida };
+  const t1 = { x: destino.x + dt.x * saida, y: destino.y + dt.y * saida };
   const todas = [...obstaculos, ...(caixaOrigem ? [caixaOrigem] : []), ...(caixaDestino ? [caixaDestino] : [])];
   const meioX = (s1.x + t1.x) / 2, meioY = (s1.y + t1.y) / 2;
   const colunas = new Set([meioX, s1.x, t1.x]);
@@ -85,7 +113,7 @@ export function rotaOrtogonal(
     const curvas = pontos.length - 2;
     // Cruzar card é proibido na prática; passar rente (a menos de FOLGA) só se não houver jeito melhor.
     const rentes = colisoes(pontos.slice(1, -1), obstaculos.map((c) => ({ left: c.left - FOLGA + TOQUE + 1, top: c.top - FOLGA + TOQUE + 1, right: c.right + FOLGA - TOQUE - 1, bottom: c.bottom + FOLGA - TOQUE - 1 })));
-    const nota = colisoes(pontos, obstaculos, caixaOrigem, caixaDestino) * 10000 + rentes * 400 + comprimento(pontos) + curvas * 30 + desvio * 0.01;
+    const nota = colisoes(pontos, obstaculos, caixaOrigem, caixaDestino) * 10000 + rentes * 400 + comprimento(pontos) + curvas * 30 + voltas(pontos) * 200 + desvio * 0.01;
     if (!melhor || nota < melhor.nota) melhor = { pontos, nota };
   };
   for (const x of colunas) avaliar([{ x, y: s1.y }, { x, y: t1.y }], Math.abs(x - meioX));

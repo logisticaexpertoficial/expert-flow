@@ -9,14 +9,17 @@ export default function AnaliseFluxo({
   cenario,
   cliente,
   compacto = false,
+  somenteCustoPorModo = false,
 }: {
   cenario: Cenario;
   cliente: Cliente;
   /** No relatório, mantém todas as informações abertas para impressão. */
   compacto?: boolean;
+  /** No relatório completo as oportunidades e a regra de pontuação ficam só na seção própria. */
+  somenteCustoPorModo?: boolean;
 }) {
   const r = resumoCenario(cenario, cliente);
-  const lista = oportunidades(cenario, cliente);
+  const lista = somenteCustoPorModo ? [] : oportunidades(cenario, cliente);
   const partes = composicaoCusto(r);
   const item = (e: (typeof lista)[number]) => (
     <li key={e.id} className="flex items-start justify-between gap-3">
@@ -36,7 +39,7 @@ export default function AnaliseFluxo({
   );
   return (
     <div className="space-y-4 text-sm">
-      <section>
+      {!somenteCustoPorModo && <section>
         <h3 className="font-medium text-gray-700">Oportunidades de automação</h3>
         {lista.length ? (
           <>
@@ -56,7 +59,7 @@ export default function AnaliseFluxo({
           <p className="mt-2">{REGRA_OPORTUNIDADES}</p>
           <p className="mt-2">As oportunidades são das atividades deste fluxo. Para analisar subprocessos, abra o fluxo referenciado.</p>
         </details>
-      </section>
+      </section>}
 
       <section className="border-t pt-3 text-xs text-gray-500">
         <h3 className="font-medium">Custo por modo de execução</h3>

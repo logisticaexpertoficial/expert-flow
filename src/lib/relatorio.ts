@@ -115,7 +115,7 @@ export function resumoExecutivo(fluxo: Fluxo, cliente: Cliente): ResumoExecutivo
     { ...linha(DETALHE_SUB, "brl", (r) => r.subprocessosMensal), informativa: true },
     linha("Total (R$/ano)", "brl", (r) => r.totalAnual, true),
     linha("Horas de trabalho / mês", "horas", (r) => r.horasMes),
-    linha("Atividades com pessoa (manual ou híbrida)", "numero", (r) => r.etapas.filter((e) => pessoas(e.modo)).length),
+    linha("Atividades manuais ou híbridas", "numero", (r) => r.etapas.filter((e) => pessoas(e.modo)).length),
   ].filter((l) => !OPCIONAIS.has(l.rotulo) || l.atual !== 0 || (l.proposto ?? 0) !== 0);
 
   const manchete: Manchete = comp

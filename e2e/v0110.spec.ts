@@ -5,10 +5,10 @@ async function abrir(page: Page) {
   await page.goto("/");
 }
 
-test("modo Pessoa no sistema altera a atividade", async ({ page }) => {
+test("modo Assistida pelo sistema altera a atividade", async ({ page }) => {
   await abrir(page);
   await page.locator(".react-flow__node-etapa").first().click();
-  const modo = page.getByRole("radio", { name: "Pessoa no sistema", exact: true });
+  const modo = page.getByRole("radio", { name: "Assistida pelo sistema", exact: true });
   await expect(modo).toBeVisible();
   await modo.click();
   await expect(modo).toBeChecked();
@@ -30,9 +30,9 @@ test.describe("celular", () => {
     await primeira.tap();
     const folha = page.getByRole("complementary", { name: "Painel lateral" });
     await expect(folha).toBeInViewport();
-    await folha.getByRole("radio", { name: "Pessoa no sistema" }).tap();
+    await folha.getByRole("radio", { name: "Assistida pelo sistema" }).tap();
     await botao("Fechar painel").tap();
-    await expect(primeira).toContainText("Pessoa no sistema");
+    await expect(primeira).toContainText("Assistida pelo sistema");
     await botao("Mapa").tap();
     await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
     await botao("Lista").tap();

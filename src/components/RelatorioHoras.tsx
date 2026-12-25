@@ -21,7 +21,14 @@ function rotulosTipos(cenario: Cenario) {
 }
 
 /** Visão compartilhável SEM valores em R$ (P2): fluxo, tempos e horas por mês. Nada aqui lê custo. */
-export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca }: { cliente: Cliente; fluxo: Fluxo; geradoEm?: string; marca?: MarcaConsultor | null }) {
+export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca, compartilhado = false }: {
+  cliente: Cliente;
+  fluxo: Fluxo;
+  geradoEm?: string;
+  marca?: MarcaConsultor | null;
+  /** true só em /compartilhar: o consultor em /relatorio não está vendo uma versão compartilhada. */
+  compartilhado?: boolean;
+}) {
   const h = resumoHoras(fluxo, cliente);
   const tiposAtual = rotulosTipos(fluxo.atual);
   const tiposProposto = fluxo.proposto ? rotulosTipos(fluxo.proposto) : null;
@@ -37,7 +44,7 @@ export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca }: { cl
       {(fluxo.exemplo || cliente.exemplo) && <div className="mt-2"><SeloExemplo /></div>}
       <div className="mt-2 text-slate-600">Cliente: <strong className="text-slate-800">{cliente.nome}</strong></div>
       <p data-testid="aviso-sem-custos" className="mt-4 rounded-md bg-slate-100 px-3 py-2 text-sm text-slate-700">
-        Versão compartilhada <strong>sem valores em R$</strong>: os custos não fazem parte deste arquivo. Aqui estão o fluxo, os tempos e as horas por mês.
+        {compartilhado ? "Versão compartilhada" : "Relatório"} <strong>sem valores em R$</strong>: os custos não fazem parte deste {compartilhado ? "arquivo" : "relatório"}. Aqui estão o fluxo, os tempos e as horas por mês.
       </p>
 
       <section data-testid="horas-resumo" className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -109,7 +116,7 @@ export default function RelatorioHoras({ cliente, fluxo, geradoEm, marca }: { cl
       )}
       <footer className="mt-10 border-t pt-3 text-xs text-slate-500">
         <NotaTiposInferidos atual={fluxo.atual} proposto={fluxo.proposto} />
-        Feito com Expert Flow · Visão compartilhada somente leitura, sem valores em R$.
+        Feito com Expert Flow · {compartilhado ? "Visão compartilhada somente leitura, sem valores em R$." : "Relatório sem valores em R$."}
       </footer>
     </article>
   );

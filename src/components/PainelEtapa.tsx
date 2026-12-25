@@ -532,7 +532,7 @@ function ResumoDaRaia({ raiaId, cenario, nome, cliente }: { raiaId: string; cena
   );
 }
 
-/** Barra fina com a proporção de atividades por modo (Manual/Híbrida/Pessoa no sistema/Automática) + legenda só dos modos presentes. */
+/** Barra fina com a proporção de atividades por modo (Manual/Híbrida/Assistida pelo sistema/Automática) + legenda só dos modos presentes. */
 function BarraModos({ modos, total }: { modos: Record<ModoExecucao, number>; total: number }) {
   if (total === 0) return null;
   const presentes = ORDEM_MODOS.filter((m) => modos[m] > 0);

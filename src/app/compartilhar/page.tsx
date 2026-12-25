@@ -102,7 +102,7 @@ export default function PaginaCompartilhar() {
       </div>
       <ContextoCompartilhado.Provider value>
       {pacote.semCustos ? (
-        <RelatorioHoras cliente={cliente} fluxo={fluxo} geradoEm={pacote.geradoEm} marca={pacote.consultor ?? null} />
+        <RelatorioHoras compartilhado cliente={cliente} fluxo={fluxo} geradoEm={pacote.geradoEm} marca={pacote.consultor ?? null} />
       ) : (
         <RelatorioConsultoria cliente={cliente} fluxo={fluxo} somenteLeitura geradoEm={pacote.geradoEm} marca={pacote.consultor ?? null} />
       )}

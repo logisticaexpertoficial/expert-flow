@@ -426,7 +426,7 @@ export const PREMISSAS = {
   embalagem:
     "Boas práticas de armazenagem: pack confere item × pedido antes de fechar o volume, etiqueta conforme a transportadora e emite documentos (NF-e). Não conformidade volta à separação e é registrada para análise de causa.\n" + BASE,
   expedicao:
-    "Boas práticas de expedição: ship agrupa por transportadora/rota, confere volumes × manifesto antes de carregar e registra o tracking no WMS/TMS; a liberação do veículo fecha a cadeia de custódia.\n" + BASE + " 12 carregamentos/dia.",
+    "Boas práticas de expedição: expedição agrupa por transportadora/rota, confere volumes × manifesto antes de carregar e registra o tracking no WMS/TMS; a liberação do veículo fecha a cadeia de custódia.\n" + BASE + " 12 carregamentos/dia.",
   inventario:
     "Boas práticas de inventário: inventário cíclico por curva ABC (A conta mais vezes) substitui o inventário geral. Divergência acima da tolerância exige análise de causa nas transações (receive / move / use / adjust) e ajuste com motivo e aprovação; mede-se a acurácia (IRA).\n" + BASE + " 50 posições/dia.",
   devolucoes:
