@@ -11,7 +11,7 @@ test("alterações na cópia do armazém fecham nas atividades, nos totais e no 
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: true }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Modelos por área" }).click();
   await page.getByRole("button", { name: /^Ver exemplo: Armazém de referência/ }).click();
   await page.getByRole("combobox", { name: "Fluxo", exact: true }).selectOption({ label: "1. Recebimento" });

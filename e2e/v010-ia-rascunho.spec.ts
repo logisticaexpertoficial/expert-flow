@@ -34,7 +34,7 @@ async function preparar(page: Page, { tamanho = [1440, 900], responder = async (
     if (url.pathname.endsWith("/auth/keys")) return rota.fulfill({ json: { key: "sk-or-teste" }, headers: cors });
     return rota.fulfill({ ...(await responder()), headers: cors });
   });
-  await page.goto("/");
+  await page.goto("/app");
   if ((page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   return { pedidos, erros };
@@ -119,7 +119,7 @@ test("cancelar durante o envio não troca o texto", async ({ page }) => {
 
 test("lembrar guarda a conexão; endereço com código de outra origem é ignorado", async ({ page }) => {
   const { pedidos } = await preparar(page);
-  await page.goto("/?code=intruso");
+  await page.goto("/app?code=intruso");
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(pedidos).toHaveLength(0);

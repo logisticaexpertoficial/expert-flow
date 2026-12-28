@@ -15,7 +15,7 @@ async function preferencias(page: Page) {
 
 async function criar(page: Page, modelo: string) {
   await preferencias(page);
-  await page.goto("/");
+  await page.goto("/app");
   await botao(page, "Modelos por área").click();
   await page.getByRole("button", { name: new RegExp("^Criar em novo cliente: " + modelo) }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();
@@ -39,7 +39,7 @@ async function semear(page: Page, cliente: Cliente) {
       };
     });
   }, { versao: VERSAO_DADOS, clientes: [cliente] });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
 }
 

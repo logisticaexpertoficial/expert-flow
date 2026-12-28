@@ -11,6 +11,7 @@ import { CADASTROS, contagemCadastro, type Cadastro, useBlueprint, useClienteAtu
 import ListaFluxos from "./ListaFluxos";
 import SeletorCliente from "./SeletorCliente";
 import { versaoApp } from "@/lib/versao";
+import Link from "next/link";
 import MarcaConsultor from "./MarcaConsultor";
 import { useRegistros } from "@/lib/registros";
 
@@ -125,7 +126,7 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
         >
           <LayoutTemplate size={15} aria-hidden="true" className="text-gray-500" /> Modelos por área
         </button>
-        <p className="px-2 pt-1 text-micro text-gray-600">Expert Flow · v{versaoApp} · PT-BR · BRL</p>
+        <p className="px-2 pt-1 text-micro text-gray-600"><Link href="/" title="Ir para a página inicial" className={`rounded-md hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center ${foco}`}>Expert Flow</Link> · v{versaoApp} · PT-BR · BRL</p>
       </div>
     </aside>
     </>

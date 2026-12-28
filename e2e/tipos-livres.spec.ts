@@ -25,7 +25,7 @@ test("tipos livres: novo tipo pelo select, renomear default, gerenciar lista, pe
   page.on("pageerror", (e) => erros.push(e.message));
   page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.getByTestId("topo-recursos").click();
   const itens = painel(page).getByTestId("item-recurso");

@@ -7,7 +7,7 @@ const DIR = ".smoke/f5";
 
 async function abrir(page: Page) {
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(300);
 }

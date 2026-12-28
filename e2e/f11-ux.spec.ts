@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 async function abrir(page: import("@playwright/test").Page, w = 1366, h = 768) {
   await page.setViewportSize({ width: w, height: h });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
 }
 
@@ -72,7 +72,7 @@ test("UX-26: no celular o fluxo abre no começo, legível, e avisa que continua"
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.addInitScript(() => { try { localStorage.setItem("opsbp:dica-nav:v1", "1"); } catch {} });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
   await expect(page.getByTestId("aviso-continuidade")).toBeVisible();

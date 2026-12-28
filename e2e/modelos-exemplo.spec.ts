@@ -16,7 +16,7 @@ function lerClientes(page: Page) {
 
 test("prévia das 5 frentes permite abrir ou criar outra cópia editável", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByRole("heading", { name: "Clínica Exemplo", exact: true })).toBeVisible();
   await expect.poll(async () => (await lerClientes(page))?.length).toBe(1);
   const salvo = page.getByRole("status").filter({ hasText: /^Salvo neste navegador$/ });
@@ -76,7 +76,7 @@ test("prévia das 5 frentes permite abrir ou criar outra cópia editável", asyn
   await expect(page.getByTestId("capa-manchete")).toBeVisible();
   await expect(page.getByText("Exemplo", { exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: /Voltar ao Expert Flow/ }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/app$/);
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Projeto logístico", exact: true })).toBeVisible();
@@ -118,7 +118,7 @@ test("prévia das 5 frentes permite abrir ou criar outra cópia editável", asyn
 test("o contador abre a análise no Proposto com o painel recolhido", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Mostrar navegação" }).click();
   await page.getByRole("button", { name: "Modelos por área" }).click();
   await page.getByRole("button", { name: "Criar em novo cliente: Armazém de referência — ciclo completo" }).click();

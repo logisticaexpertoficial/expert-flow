@@ -19,7 +19,7 @@ test("abaixo de 2xl (Tabela) e de xl (Entregar) viram só ícone sem perder o no
 });
 
 test("salvamento abaixo de 2xl: ponto de estado com title e último backup; erro segue escrito em linha própria", () => {
-  const pagina = ler("../src/app/page.tsx");
+  const pagina = ler("../src/app/app/page.tsx");
   assert.ok(pagina.includes("title={`${textoSalvamento}. ${regraBackup(ultimoBackup, false).titulo}`}"));
   assert.match(pagina, /<span className="sm:max-2xl:sr-only">\{textoSalvamento\}<\/span>/);
   assert.match(pagina, /\) : textoSalvamento\}/, "erro e 'Salvando…' não usam sr-only");

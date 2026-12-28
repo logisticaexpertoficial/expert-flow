@@ -71,7 +71,7 @@ test("relatório do Atual mostra o tipo efetivo em Oportunidades e no desenho", 
 
 test("prévia permite inspecionar, navegar, ler sugestões e abrir o relatório sem gravar", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  await page.goto("/");
+  await page.goto("/app");
   const salvo = page.getByRole("status").filter({ hasText: /^Salvo neste navegador$/ });
   await expect(salvo).toBeVisible();
   // Deixa uma atividade do fluxo salvo selecionada para exercitar o Delete com o modal aberto.

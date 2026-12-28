@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function abrir(page: Page) {
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  await page.goto("/");
+  await page.goto("/app");
 }
 
 test("modo Assistida pelo sistema altera a atividade", async ({ page }) => {

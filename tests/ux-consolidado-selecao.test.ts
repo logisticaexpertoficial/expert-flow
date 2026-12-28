@@ -11,7 +11,7 @@ test("consolidado não é renderizado com atividade selecionada e não tem mais 
 });
 
 test("boas-vindas só aparece em cliente sem fluxo desenhado, sem gravar a dispensa por isso", () => {
-  const pagina = ler("../src/app/page.tsx");
+  const pagina = ler("../src/app/app/page.tsx");
   assert.match(pagina, /boasVindas && !clienteTemFluxoDesenhado\(cliente\) && <BoasVindas/);
   assert.equal(pagina.match(/setItem\(CHAVE_BOAS_VINDAS/g)?.length, 1, "só o fechar grava");
 });

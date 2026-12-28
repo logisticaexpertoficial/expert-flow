@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("aud-07: dois arrastos preservam textos, desfazem por gesto e persistem ao recarregar", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   const no = page.locator(".react-flow__node-etapa").first();
   await expect(no).toBeVisible();
   await no.getByTestId("titulo-caixa").click();
@@ -55,7 +55,7 @@ test("aud-07: dois arrastos preservam textos, desfazem por gesto e persistem ao 
 test("aud-09: diálogos sob demanda abrem, fecham e reabrem sem erros", async ({ page }) => {
   const erros: string[] = [];
   page.on("pageerror", (erro) => erros.push(erro.message));
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Mostrar navegação", exact: true }).click();
   const modelos = page.getByRole("button", { name: "Modelos por área", exact: true });
   await modelos.focus();

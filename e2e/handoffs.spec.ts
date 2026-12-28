@@ -6,7 +6,7 @@ test("passagens exibem o ícone ou o texto no canvas, no relatório e no SVG", a
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: true }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Faturamento de convênios", exact: true }).click();
 
   const semTexto = "Passagem: Recepcionista → Analista de faturamento";

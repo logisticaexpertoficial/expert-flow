@@ -23,7 +23,7 @@ async function abrirDados(page: Page, cliente: Cliente) {
       };
     });
   }, { versao: VERSAO_DADOS, clientes: [cliente] });
-  await page.goto("/");
+  await page.goto("/app");
 }
 
 test("classifica uma atividade no painel, atualiza o ícone e desfaz a escolha", async ({ page }) => {

@@ -23,7 +23,7 @@ test("login completo: chave só na sessão por padrão, texto devolvido e pendê
     const a = armazens();
     const url = new URL(await prepararLogin(a, "https://flow.exemplo", "meu texto", lembrar));
     assert.equal(url.origin + url.pathname, "https://openrouter.ai/auth");
-    assert.equal(url.searchParams.get("callback_url"), "https://flow.exemplo/");
+    assert.equal(url.searchParams.get("callback_url"), "https://flow.exemplo/app");
     assert.doesNotMatch(url.toString(), /meu/);
     const volta = new URLSearchParams({ code: "abc", state: url.searchParams.get("state")! });
     const chamadas: [string, RequestInit][] = [];

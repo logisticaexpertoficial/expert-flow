@@ -24,7 +24,7 @@ async function abrirCom(page: Page, clientes: Cliente[]) {
       };
     });
   }, { versao: VERSAO_DADOS, clientes });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
 }
 
@@ -128,7 +128,7 @@ test("Expedição: relatório, título, PDF e versão sem valores", async ({ pag
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   const botao = (name: string) => page.getByRole("button", { name, exact: true });
   await botao("Modelos por área").click();
   await botao("Criar em novo cliente: Expedição").click();

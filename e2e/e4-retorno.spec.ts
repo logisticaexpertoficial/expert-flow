@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test("informar o investimento mostra o retorno em meses, não muda os totais e persiste ao recarregar", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   await page.getByRole("button", { name: "Atual × Proposto" }).click();
   await expect(page.getByTestId("comparativo-economia-total")).toContainText("R$ 8.980,00");
@@ -32,7 +32,7 @@ test("informar o investimento mostra o retorno em meses, não muda os totais e p
 
 test("excluir o Proposto também remove o campo de investimento", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   await page.getByRole("button", { name: "Proposto", exact: true }).click();
   await page.getByTestId("excluir-proposto").click();

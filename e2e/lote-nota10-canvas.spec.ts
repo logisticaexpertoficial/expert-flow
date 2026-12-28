@@ -8,7 +8,7 @@ async function centro(alvo: Locator) {
 
 test("monta e organiza um fluxo novo pelo canvas", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   await page.getByRole("button", { name: "Mostrar navegação" }).click();
   const nav = page.getByRole("complementary", { name: "Navegação" });

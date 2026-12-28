@@ -30,7 +30,7 @@ test("F0: badges, incompleto, ranking, zoom/pan, tooltips e SIM/NÃO", async ({ 
   page.on("pageerror", (e) => erros.push(e.message));
   page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
 
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Faturamento de convênios", exact: true }).click();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
 

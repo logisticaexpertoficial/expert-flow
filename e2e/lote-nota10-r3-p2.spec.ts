@@ -73,7 +73,7 @@ test("títulos do armazém mantêm palavras inteiras e a mesma fonte no editor e
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   const modelos = page.getByRole("button", { name: "Modelos por área" });
   await modelos.click();
   await page.getByRole("button", { name: `Ver exemplo: ${modelo.nome}` }).click();
@@ -129,7 +129,7 @@ test("Enquadrar fluxo preserva os títulos inteiros na cópia do armazém", asyn
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Modelos por área" }).click();
   await page.getByRole("button", { name: `Ver exemplo: ${modelo.nome}` }).click();
   await page.getByRole("combobox", { name: "Fluxo", exact: true }).selectOption({ label: recebimento.nome });

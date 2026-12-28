@@ -78,7 +78,7 @@ test("A7: lixeiras do topo/navegação viram menu ⋯ com confirmação + desfaz
 
 test("A7: títulos do topo usam a largura disponível e têm tooltip com o nome completo", () => {
   const barra = ler("components/BarraFluxo.tsx");
-  const page = ler("app/page.tsx");
+  const page = ler("app/app/page.tsx");
   assert.doesNotMatch(barra, /max-w-\[16rem\]/);
   assert.match(barra, /title=\{fluxo\.nome\}/);
   assert.match(page, /min-w-0 max-w-\[20rem\] max-xl:max-w-\[7rem\]/); // xl+: mais espaço; abaixo, teto que evita transbordo

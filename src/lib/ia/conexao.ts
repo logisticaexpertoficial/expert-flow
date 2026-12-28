@@ -58,7 +58,7 @@ export async function prepararLogin(a: Armazens, origem: string, texto: string, 
   const pendente: LoginPendente = { verificador: aleatorio(), estado: aleatorio(), lembrar, texto, em: Date.now() };
   a.sessao.setItem(CHAVE_PENDENTE, JSON.stringify(pendente));
   const url = new URL("/auth", ORIGEM_IA);
-  url.searchParams.set("callback_url", `${origem}/`);
+  url.searchParams.set("callback_url", `${origem}/app`);
   url.searchParams.set("code_challenge", await desafioPkce(pendente.verificador));
   url.searchParams.set("code_challenge_method", "S256");
   url.searchParams.set("key_label", "Expert Flow");

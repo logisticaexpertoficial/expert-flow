@@ -21,7 +21,7 @@ Next.js 15 (App Router, páginas estáticas), React 19, TypeScript 5.9, Tailwind
 | `src/lib/` | Modelo (`tipos.ts`), motor (`custos.ts`, `composicao.ts`, `comparativo.ts`, `consolidado.ts`), relatório (`relatorio.ts`, `relatorioHoras.ts`), oportunidades, subprocessos, raias, avisos, migração/validação/backup, compartilhamento (`compartilhar.ts`), armazenamento (`storage.ts`) e estado (`store.ts`) |
 | `src/lib/ia/` | IA opcional: conexão (PKCE), privacidade, pedido e conferência da resposta |
 | `src/components/` | Canvas (`WorkflowCanvas.tsx`), nós, painéis, cadastros (Gente, Equipamentos, Sistemas), relatório, desenho vetorial (`DesenhoFluxo.tsx`) e diálogos |
-| `src/app/` | `/` (aplicativo), `/relatorio` (A4 imprimível) e `/compartilhar` (visão somente leitura) |
+| `src/app/` | `/` (página inicial), `/app` (editor), `/relatorio` (A4 imprimível) e `/compartilhar` (visão somente leitura) |
 | `tests/` | Testes unitários (um arquivo por tema ou por correção) |
 | `e2e/` | Roteiros Playwright: criação de dados pela interface, canvas, relatório, compartilhamento |
 | `docs/` | Notas de versão, auditorias e decisões |

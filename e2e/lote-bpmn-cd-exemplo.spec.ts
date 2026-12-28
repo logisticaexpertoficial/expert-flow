@@ -11,7 +11,7 @@ test("CD Exemplo é adicional e gera relatório Atual × Proposto em PDF", async
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   const seletor = page.getByRole("button", { name: /trocar ou gerenciar clientes/ });
   await expect(seletor).toContainText("Clínica Exemplo");
   await expect(seletor).toContainText("1 cliente");

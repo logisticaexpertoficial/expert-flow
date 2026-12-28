@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## [0.13.0] - 2026-12-28
+
+Página inicial.
+
+- `/` agora é a página oficial do Expert Flow, com o que a ferramenta faz, os modelos prontos e a explicação sobre privacidade. O editor passou para `/app`.
+- `/app?modelo=<id>` abre um modelo pronto como cliente novo, sem alterar o que já está salvo; repetir o endereço reabre a mesma cópia enquanto ela não for editada nem renomeada; depois disso, entra uma cópia nova.
+- `/app?novo=1` abre um cliente em branco.
+- Quem já tem dados neste navegador vê "Continuar meu trabalho" na página inicial.
+- O login da IA passa a voltar para `/app`.
+
 ## [0.12.2] - 2026-12-25
 
 Entrega sem surpresas.

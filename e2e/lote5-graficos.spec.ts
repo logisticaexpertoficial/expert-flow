@@ -54,7 +54,7 @@ async function verificar(page: Page, lista: RegExp[][]) {
 }
 
 test("Comparativo e Visão do cliente em tela estreita", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   await page.getByRole("button", { name: "Atual × Proposto" }).click();
   await expect(page.getByRole("table", { name: "Comparativo por atividade" })).toContainText("R$ 40,00");

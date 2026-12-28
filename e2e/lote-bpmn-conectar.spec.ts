@@ -42,7 +42,7 @@ async function abrir(page: Page, tipoAresta?: "normal" | "retorno") {
       };
     });
   }, { versao: VERSAO_DADOS, clientes: [cliente] });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   for (const id of ["a", "b", "c"]) await expect(no(page, id)).toBeInViewport();
 }

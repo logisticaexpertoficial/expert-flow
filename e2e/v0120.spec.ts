@@ -9,7 +9,7 @@ async function criar(page: Page, modelo: string) {
     localStorage.setItem("opsbp:dica-nav:v1", "1");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   await botao(page, "Modelos por área").click();
   await page.getByRole("button", { name: new RegExp("^Criar em novo cliente: " + modelo) }).click();
   await page.getByRole("dialog", { name: "Definir nome" }).getByRole("button", { name: "Confirmar", exact: true }).click();

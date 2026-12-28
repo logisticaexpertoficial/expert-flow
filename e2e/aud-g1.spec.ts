@@ -20,7 +20,7 @@ async function semear(page: import("@playwright/test").Page, registro: unknown =
       };
     });
   }, { registro, chave });
-  await page.goto("/");
+  await page.goto("/app");
 }
 test("erro: download original exato e recuperação sem sobrescrever, com quarentena exportável", async ({ page }) => {
   await semear(page);
@@ -49,7 +49,7 @@ test("erro: download original exato e recuperação sem sobrescrever, com quaren
 });
 test("pendente é neutro; exportar backup elimina lembrete; compartilhar não mostra avisos", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Salvo neste navegador");
   await page.getByRole("button", { name: "Mostrar navegação" }).click();
@@ -119,7 +119,7 @@ test("persistência negada: avisa uma vez e mantém a dispensa após recarregar"
     Object.defineProperty(navigator.storage, "persisted", { value: async () => false, configurable: true });
     Object.defineProperty(navigator.storage, "persist", { value: async () => false, configurable: true });
   });
-  await page.goto("/");
+  await page.goto("/app");
   const aviso = page.getByRole("complementary", { name: "Proteção dos dados" });
   await expect(aviso).toHaveCount(1);
   await expect(aviso).toContainText("Seus dados ficam só neste navegador. Baixe uma cópia de segurança.");

@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Faturamento de convênios", exact: true }).click();
 });
 

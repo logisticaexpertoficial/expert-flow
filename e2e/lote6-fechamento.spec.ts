@@ -23,7 +23,7 @@ function exemplo(quantidade = 2, custo: number | null = 60) {
   return { cliente, fluxo };
 }
 
-async function abrir(page: Page, cliente: Cliente, caminho = "/") {
+async function abrir(page: Page, cliente: Cliente, caminho = "/app") {
   await page.goto("/compartilhar");
   await page.evaluate(async dados => {
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
@@ -41,8 +41,8 @@ async function abrir(page: Page, cliente: Cliente, caminho = "/") {
     });
   }, { versao: VERSAO_DADOS, clientes: [cliente] });
   await page.goto(caminho);
-  if (caminho === "/" && (page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
-  if (caminho === "/") await expect(page.locator(".react-flow__node").first()).toBeVisible();
+  if (caminho === "/app" && (page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
+  if (caminho === "/app") await expect(page.locator(".react-flow__node").first()).toBeVisible();
 }
 
 test("rascunho mantém contraste e Enter permite editar o rótulo da ligação", async ({ page }) => {

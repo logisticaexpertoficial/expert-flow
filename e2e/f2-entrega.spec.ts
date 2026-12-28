@@ -21,7 +21,7 @@ function vigiarErros(page: Page) {
 }
 
 async function abrir(page: Page) {
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(300);
 }

@@ -6,7 +6,7 @@ test("Expedição mantém eventos inteiros e SIM dentro dos detalhes nas duas en
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByText(`Expert Flow · v${versaoApp} ·`)).toBeVisible();
   const botao = (name: string) => page.getByRole("button", { name, exact: true });
   await botao("Modelos por área").click();

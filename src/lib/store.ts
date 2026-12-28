@@ -11,12 +11,13 @@ import {
   historicoVazio,
   refazer as refazerHistorico,
   registrar,
-  type Entrada,
+  type Entrada as EntradaHistorico,
   type Historico,
 } from "./historico.ts";
 import { agoraISO } from "./id.ts";
 import type { OrigemDados } from "./migracao.ts";
 import { carregarDados, guardarPendente, lerPendente, limparPendente, pedirArmazenamentoPersistente, salvarDados } from "./storage.ts";
+import { aplicarEntrada as aplicarAtalho, type Entrada } from "./entrada.ts";
 import { ehEstadoProposto } from "./estadoProposto.ts";
 import { marcarNovas } from "./novasNoAtual.ts";
 import { armazemLocal, gravarSessao, gravarVisaoFluxo, lerSessao, lerVisaoFluxo, resolverSessao } from "./sessao.ts";
@@ -83,7 +84,8 @@ type Estado = {
   /** Zera a pilha (ex.: dados trocados por inteiro). */
   limparHistorico: () => void;
 
-  carregar: () => Promise<void>;
+  /** `entrada`: atalho de /app (?modelo= / ?novo=1), aplicado depois de ler os dados. */
+  carregar: (entrada?: Entrada | null) => Promise<void>;
   selecionar: (
     p: Partial<Pick<Estado, "clienteId" | "fluxoId" | "cenario" | "cadastro" | "visao" | "etapaSelecionadaId" | "origemFluxos">>,
   ) => void;
@@ -222,7 +224,7 @@ export const useBlueprint = create<Estado>((set, get) => {
     }
   }
 
-  function aplicarEntrada(e: Entrada<Cliente[]>) {
+  function aplicarEntrada(e: EntradaHistorico<Cliente[]>) {
     const { dados, etapaSelecionadaId } = get();
     if (!dados) return;
     const clientes = e.valor;
@@ -267,6 +269,22 @@ export const useBlueprint = create<Estado>((set, get) => {
       }),
       op,
     );
+  }
+
+  function abrirAtalho(entrada: Entrada) {
+    const { dados } = get();
+    if (!dados) return;
+    const r = aplicarAtalho(dados.clientes, entrada);
+    if (r.clientes !== dados.clientes) {
+      // O atalho não vira um passo de Desfazer. O cliente novo entra também nos estados já guardados,
+      // para o Ctrl+Z desfazer edições anteriores sem remover o que acabou de ser aberto.
+      const novos = r.clientes.slice(dados.clientes.length);
+      const comNovos = (e: EntradaHistorico<Cliente[]>) => ({ ...e, valor: [...e.valor, ...novos] });
+      historico = { ...historico, passado: historico.passado.map(comNovos), futuro: historico.futuro.map(comNovos) };
+      set({ dados: { ...dados, clientes: r.clientes }, houveAlteracoes: true, recuperacaoSemEdicao: false });
+      agendarSalvamento();
+    }
+    get().selecionar({ clienteId: r.clienteId, fluxoId: r.fluxoId, cadastro: null, etapaSelecionadaId: null });
   }
 
   return {
@@ -324,9 +342,10 @@ export const useBlueprint = create<Estado>((set, get) => {
       set({ ...flags(), avisoHistorico: null });
     },
 
-    carregar: async () => {
+    carregar: async (entrada) => {
       // Idempotente: navegar entre páginas não recarrega por cima de um salvamento pendente.
-      if (get().dados || iniciado) return;
+      if (get().dados) { if (entrada) abrirAtalho(entrada); return; }
+      if (iniciado) return;
       iniciado = true;
       if (!canal && typeof BroadcastChannel !== "undefined") {
         canal = new BroadcastChannel("ops-blueprint-br");
@@ -339,12 +358,23 @@ export const useBlueprint = create<Estado>((set, get) => {
       try {
         let carga = await carregarDados();
         let falhou = false;
+        // Navegador zerado: o atalho ocupa o lugar do exemplo inicial (nada salvo é substituído).
+        // `noExemplo` = o que o atalho abriu no lugar do exemplo; null = ainda falta aplicar.
+        let noExemplo: ReturnType<typeof aplicarAtalho> | null = null;
+        if (entrada && carga.origem === "exemplo" && !carga.recuperado) {
+          noExemplo = aplicarAtalho([], entrada);
+          carga = { ...carga, dados: { ...carga.dados, clientes: noExemplo.clientes } };
+        }
         // Duas abas abertas juntas devem receber os mesmos IDs do exemplo ou da migração.
         // Inicializar o banco não é edição e não envia aviso às outras abas.
         if (carga.origem !== "v03" && !carga.recuperado) {
           const primeira = { ...carga.dados, revisao: carga.base + 1, aba: ID_ABA };
           const resultado = await salvarDados(primeira, carga.base);
-          if (resultado === "conflito") carga = await carregarDados();
+          if (resultado === "conflito") {
+            // Outra aba gravou primeiro: o atalho é reaplicado sobre os dados dela (sem duplicar).
+            carga = await carregarDados();
+            noExemplo = null;
+          }
           if (resultado === "salvo") carga = { ...carga, base: primeira.revisao, revisao: primeira.revisao };
           falhou = resultado === "erro";
         }
@@ -352,7 +382,8 @@ export const useBlueprint = create<Estado>((set, get) => {
         revisao = falhou ? base + 1 : carga.revisao;
         ultimoConteudo = falhou || recuperado ? undefined : JSON.stringify(dados);
         const armazem = armazemLocal();
-        const sessao = resolverSessao(dados.clientes, lerSessao(armazem));
+        const pedida = noExemplo && { clienteId: noExemplo.clienteId, fluxoId: noExemplo.fluxoId, cenario: "atual" as const, visao: "desenho" as const };
+        const sessao = resolverSessao(dados.clientes, pedida ?? lerSessao(armazem));
         set({
           dados,
           origem,
@@ -369,8 +400,11 @@ export const useBlueprint = create<Estado>((set, get) => {
           if (e.carregamento !== "ok") return;
           gravarSessao(armazem, { clienteId: e.clienteId, fluxoId: e.fluxoId, cenario: e.cenario, visao: e.visao });
         });
+        // Sem isto o F5 voltaria ao primeiro fluxo do modelo, e não ao que o atalho abriu.
+        if (pedida) gravarSessao(armazem, sessao);
         if (recuperado) agendarSalvamento();
         else if (falhou) reagendarAposErro();
+        if (entrada && !noExemplo) abrirAtalho(entrada);
         void pedirArmazenamentoPersistente().then((persistencia) => set({ persistencia }));
       } catch (e) {
         set({ carregamento: "erro", erroCarregamento: e instanceof Error ? e.message : String(e) });

@@ -21,7 +21,7 @@ test("PCP cabe com as gavetas e mantém o cabeçalho em uma linha", async ({ pag
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   const botao = (name: string) => page.getByRole("button", { name, exact: true });
   await botao("Modelos por área").click();
   await botao("Criar em novo cliente: PCP — do plano à ordem de produção").click();
@@ -60,7 +60,7 @@ test("PCP cabe com as gavetas e mantém o cabeçalho em uma linha", async ({ pag
 
 test("alças continuam montadas em repouso, no hover e ao conectar", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  await page.goto("/");
+  await page.goto("/app");
   const no = page.locator(".react-flow__node-etapa").first();
   const alcas = no.locator(".react-flow__handle");
   await expect(alcas).toHaveCount(4);

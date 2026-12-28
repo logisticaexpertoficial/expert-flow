@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test("Ctrl+K abre, filtra, Enter seleciona a atividade e Esc devolve o foco", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   await page.locator(".react-flow__pane").click({ position: { x: 5, y: 5 } });
   await page.keyboard.press("Control+k");
@@ -37,7 +37,7 @@ test("Ctrl+K abre, filtra, Enter seleciona a atividade e Esc devolve o foco", as
 
 test("o evento de abertura (menu do celular) abre a paleta; comandos abrem a tabela e o comparativo sem mexer nos totais", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("opsbp:paleta")));
   await page.getByTestId("paleta-campo").fill("tabela");
@@ -58,7 +58,7 @@ test("o evento de abertura (menu do celular) abre a paleta; comandos abrem a tab
 
 test("Ctrl+K não abre por cima de outro diálogo", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   await page.getByRole("button", { name: "Mostrar navegação" }).focus();
   await page.evaluate(() => { const d = document.createElement("div"); d.setAttribute("role", "dialog"); d.id = "falso"; document.body.appendChild(d); });

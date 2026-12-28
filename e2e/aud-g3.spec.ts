@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("aud-03: padrão neutro, predefinição opcional e marca persistida na navegação", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByRole("complementary", { name: "Navegação" }).getByTestId("marca-neutra")).toBeVisible();
   await page.getByRole("button", { name: "Entregar ao cliente" }).click();
   await page.getByRole("link", { name: "Relatório para o cliente" }).click();
@@ -23,14 +23,14 @@ test("aud-03: padrão neutro, predefinição opcional e marca persistida na nave
   await expect(editor.getByRole("status")).toContainText("Marca salva");
   await expect(page.getByTestId("capa-marca-topo")).toContainText("[TESTE] Consultoria");
   await expect(page.getByTestId("capa-marca-topo").locator("img")).toBeVisible();
-  await page.goto("/");
+  await page.goto("/app");
   const nav = page.getByRole("complementary", { name: "Navegação" });
   await expect(nav.getByTestId("marca-consultor")).toContainText("[TESTE] Consultoria");
   await expect(nav.getByTestId("marca-neutra")).toHaveCount(0);
 });
 
 test("aud-10: backup de app mais novo avisa e continua importável", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   const backup = JSON.parse(readFileSync("tests/fixtures/backup-v02.json", "utf8"));
   backup.appVersao = "99.0.0";
   backup.clientes[0].nome = "[TESTE] Importação futura";

@@ -36,7 +36,7 @@ const dentroDaTela = async (sel: ReturnType<Page["locator"]>) => {
 
 test("celular: navegação, cadastros, Modelos 80/20, card consolidado, painel e edição rápida", async ({ page }) => {
   const erros = vigiarErros(page);
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Mapa", exact: true }).tap();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(400);

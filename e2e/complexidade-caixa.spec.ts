@@ -26,7 +26,7 @@ test("selecionar caixa → bloco consolidado; vincular/remover atualiza contagem
   page.on("pageerror", (e) => erros.push(e.message));
   page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(300);
 
@@ -105,7 +105,7 @@ test("selecionar caixa → bloco consolidado; vincular/remover atualiza contagem
 
 test("caixa sem vínculos: as quatro linhas oferecem o próximo passo", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   const bloco = await selecionarCaixa(page);
   await bloco.getByTestId("linha-responsavel").getByRole("button", { expanded: false }).click();

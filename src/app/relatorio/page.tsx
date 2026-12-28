@@ -38,7 +38,7 @@ function Relatorio() {
     return (
       <div className="p-8">
         <p className="mb-4">Cliente ou fluxo não encontrado.</p>
-        <Link href="/" className="text-blue-600 hover:underline">
+        <Link href="/app" className="text-blue-600 hover:underline">
           ← Voltar
         </Link>
       </div>
@@ -87,7 +87,7 @@ function ConteudoRelatorio({ cliente, fluxo }: { cliente: Cliente; fluxo: Fluxo 
   return (
     <div className="min-h-screen bg-gray-100 pb-10 print:bg-white print:pb-0">
       <div className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-4 print:hidden">
-        <Link href="/" className="inline-flex min-h-6 max-sm:min-h-[44px] items-center whitespace-nowrap text-sm text-blue-600 hover:underline">
+        <Link href="/app" className="inline-flex min-h-6 max-sm:min-h-[44px] items-center whitespace-nowrap text-sm text-blue-600 hover:underline">
           ← Voltar ao Expert Flow
         </Link>
         <span className="mr-auto text-xs text-gray-500">

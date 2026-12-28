@@ -10,7 +10,7 @@ test("CSP ativa, compartilhamento e recusa de .obp maior que 20 MB", async ({ pa
   page.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
   page.on("pageerror", (e) => erros.push(e.message));
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  const resposta = await page.goto("/");
+  const resposta = await page.goto("/app");
   expect(resposta!.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(resposta!.headers()["x-powered-by"]).toBeUndefined();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
@@ -35,7 +35,7 @@ test("backup grande é recusado antes de importar", async ({ page }) => {
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByLabel("Arquivo de backup", { exact: true }).setInputFiles(arquivoGrande, { timeout: 30_000 });
   await expect(page.getByRole("dialog")).toContainText("limite de 20 MB");
 });
@@ -62,7 +62,7 @@ test("texto local acima do limite gera aviso e permanece no banco", async ({ pag
       };
     });
   });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByRole("status").filter({ hasText: "textos salvos acima" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("status").filter({ hasText: "textos salvos acima" })).toBeVisible();
@@ -83,7 +83,7 @@ test("pacote do consultor grande é recusado", async ({ page }) => {
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Modelos por área" }).click();
   const dialogo = page.getByRole("dialog", { name: "Modelos por área" });
   await dialogo.getByTestId("arquivo-pacote-consultor").setInputFiles(arquivoGrande, { timeout: 30_000 });

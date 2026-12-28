@@ -16,7 +16,7 @@ function vigiar(page: Page) {
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(etapa(page, "conferir")).toBeVisible();
   await page.waitForTimeout(300);
 });

@@ -65,7 +65,7 @@ test.describe("celular 390×844 com toque", () => {
 
   test("header em 1 linha, alvos ≥ 44 px, paleta e lente recolhidas, menu Mais ações", async ({ page }) => {
     const erros = vigiarErros(page);
-    await page.goto("/");
+    await page.goto("/app");
     await page.getByRole("button", { name: "Mapa", exact: true }).tap();
     await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
     await page.waitForTimeout(300);
@@ -157,7 +157,7 @@ test.describe("celular 390×844 com toque", () => {
 
   test("duplo toque rápido só seleciona; a folha traz a edição completa", async ({ page }) => {
     const erros = vigiarErros(page);
-    await page.goto("/");
+    await page.goto("/app");
     await abrirModelo(page, "recebimento", true);
     // O enquadramento legível no celular pode deixar as próximas colunas fora da tela.
     const no = page.locator(".react-flow__node-etapa").first();
@@ -184,7 +184,7 @@ test.describe("celular 390×844 com toque", () => {
 
   test("fluxos principais por toque: proposto pelo menu, comparativo e relatório cabem na tela", async ({ page }) => {
     const erros = vigiarErros(page);
-    await page.goto("/");
+    await page.goto("/app");
     await abrirModelo(page, "picking", true);
     // Comparativo: as 3 colunas de valores (Atual, Proposto, Diferença) cabem em 390 px.
     await page.getByRole("group", { name: "Cenário e comparação" }).getByRole("button", { name: "Comparar" }).tap();
@@ -235,7 +235,7 @@ test.describe("desktop 1440×900", () => {
 
   test("modelo enquadrado: resumo de longe sem sobrepor cards nem raias; header de 1 linha; lista conta atividades", async ({ page }) => {
     const erros = vigiarErros(page);
-    await page.goto("/");
+    await page.goto("/app");
     await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
     // Header do computador continua o mesmo: atalhos e "Salvo" no topo, sem menu do celular.
     await expect(page.getByTestId("topo-gente")).toBeVisible();
@@ -289,7 +289,7 @@ test.describe("desktop 1440×900", () => {
   });
 
   test("duplo clique do mouse renomeia no card e o painel oferece edição rápida", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/app");
     await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
     await page.locator(".react-flow__node-etapa").first().dblclick();
     await expect(page.getByRole("textbox", { name: "Nome da atividade no card" })).toBeFocused();

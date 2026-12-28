@@ -30,12 +30,12 @@ test.beforeEach(async ({ context }) => {
 for (const canal of [true, false]) {
   test(`duas abas preservam edições ${canal ? "com" : "sem"} canal de avisos`, async ({ page, context }) => {
     if (!canal) await context.addInitScript(() => { Reflect.deleteProperty(window, "BroadcastChannel"); });
-    await page.goto("/");
+    await page.goto("/app");
     await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
     await expect(page.getByText("Salvo neste navegador", { exact: true })).toBeVisible();
     const inicial = await registro(page);
     const outra = await context.newPage();
-    await outra.goto("/");
+    await outra.goto("/app");
     await outra.getByTestId("lista-fluxo-total").first().locator("..").locator("button").first().click();
     await outra.locator(".react-flow__node-etapa").first().click();
     await outra.locator(".react-flow__node-etapa").nth(1).click();
@@ -58,7 +58,7 @@ for (const canal of [true, false]) {
 }
 
 test("recuperação avisa e cota cheia não interrompe o IndexedDB", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByText("Salvo neste navegador", { exact: true })).toBeVisible();
   const inicial = await registro(page);
   await page.evaluate((dados) => {
@@ -88,7 +88,7 @@ test("recuperação avisa e cota cheia não interrompe o IndexedDB", async ({ pa
 
 test("duas primeiras aberturas simultâneas usam o mesmo exemplo sem bloqueio", async ({ page, context }) => {
   const outra = await context.newPage();
-  await Promise.all([page.goto("/"), outra.goto("/")]);
+  await Promise.all([page.goto("/app"), outra.goto("/app")]);
   for (const aba of [page, outra]) {
     await expect(aba.getByText("Salvo neste navegador", { exact: true })).toBeVisible();
   }

@@ -25,7 +25,7 @@ test("modelo de referência de armazém: carregar pela sidebar e navegar nos flu
   page.on("pageerror", (e) => erros.push(e.message));
   page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
 
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByText("Clínica Exemplo").first()).toBeVisible();
   await page.getByRole("button", { name: "Modelos por área" }).click();
   await page.getByRole("button", { name: "Criar em novo cliente: Armazém de referência — ciclo completo" }).click();

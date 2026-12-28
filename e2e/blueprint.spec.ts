@@ -95,7 +95,7 @@ test("dados da v0.2 no navegador migram para a v0.3 sem tocar no registro antigo
       }),
     gravado,
   );
-  await page.goto("/");
+  await page.goto("/app");
   await expect(
     page.getByText("Seus dados foram atualizados para a v0.3"),
   ).toBeVisible();
@@ -123,7 +123,7 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
   page,
 }) => {
   const erros = vigiarConsole(page);
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByText("Clínica Exemplo").first()).toBeVisible();
   // Exemplo: cards mostram o modo (cor + ícone) e a legenda abre sob demanda no canvas (F1).
   await page.getByRole("button", { name: "Legenda", exact: true }).click();

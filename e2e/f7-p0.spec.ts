@@ -7,7 +7,7 @@ import { VERSAO_DADOS } from "../src/lib/tipos";
 test.use({ viewport: { width: 1366, height: 768 } });
 async function abrirExemplo(page: Page) {
   await page.addInitScript(() => { try { localStorage.setItem("opsbp:dica-nav:v1", "1"); } catch {} });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
 }
 
@@ -64,7 +64,7 @@ test("UX-03: ponto de conexão tem alvo de captura de pelo menos 22 px", async (
       };
     });
   }, { versao: VERSAO_DADOS, clientes: [cliente] });
-  await page.goto("/");
+  await page.goto("/app");
 
   const card = page.getByTestId(`rf__node-${etapa.id}`);
   const noDecisao = page.getByTestId(`rf__node-${decisao.id}`);

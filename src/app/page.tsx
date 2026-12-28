@@ -1,269 +1,137 @@
-"use client";
+// Página inicial (v0.13.0). Server component: não carrega o editor nem grava nada no navegador.
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Github } from "lucide-react";
+import icone from "./icon.png";
+import AcoesHero from "@/components/landing/AcoesHero";
+import PreviaHero from "@/components/landing/PreviaHero";
+import RetornoLoginIA from "@/components/landing/RetornoLoginIA";
+import { foco } from "@/lib/foco";
+import { MODELOS } from "@/lib/modelos";
+import { versaoApp } from "@/lib/versao";
 
-import { gerarBackup } from "@/lib/backup";
-import { baixarJSON } from "@/lib/download";
-import SeloExemplo from "@/components/SeloExemplo";
-import { temTextoLongo } from "@/lib/limitesEntrada";
-import { useEffect, useMemo, useState } from "react";
-import AvisoBackup, { useUltimoBackup } from "@/components/AvisoBackup";
-import RecuperarDados, { ExportarQuarentena } from "@/components/RecuperarDados";
-import { regraBackup } from "@/lib/lembreteBackup";
-import Onboarding from "@/components/Onboarding";
-import BoasVindas, { CHAVE_BOAS_VINDAS } from "@/components/BoasVindas";
-import EstadoVazio from "@/components/EstadoVazio";
-import DialogosSobDemanda from "@/components/DialogosSobDemanda";
-import AvisoHistorico from "@/components/AvisoHistorico";
-import AvisoDesfazer from "@/components/AvisoDesfazer";
-import { acaoDoAtalho, ehCampoDeTexto } from "@/lib/historico";
-import { CHAVE_ONBOARDING, clienteTemFluxoDesenhado, estadoOnboarding, type RegistroOnboarding } from "@/lib/onboarding";
-import PainelCadastro from "@/components/PainelCadastro";
-import Sidebar from "@/components/Sidebar";
-import WorkflowCanvas from "@/components/WorkflowCanvas";
-import { NOME_CLIENTE_MIGRADO } from "@/lib/migracao";
-import { Menu } from "lucide-react";
-import BarraFluxo from "@/components/BarraFluxo";
-import AtalhosCadastro from "@/components/AtalhosCadastro";
-import MenuCelular from "@/components/MenuCelular";
-import { usePreferencias } from "@/lib/preferencias";
-import { useBlueprint, useClienteAtual, useFluxoAtual } from "@/lib/store";
-import { useIA } from "@/lib/ia/estado";
-import dynamic from "next/dynamic";
+export const metadata: Metadata = { title: "Expert Flow — processos Atual × Proposto, custos e relatório em PDF" };
 
-function Carregando() {
-  return <span role="status" className="p-2 text-sm text-gray-500">Carregando…</span>;
-}
+const GITHUB = "https://github.com/logisticaexpertoficial/expert-flow";
+const ANCORAS = [
+  ["#como-funciona", "Como funciona"],
+  ["#modelos", "Modelos"],
+  ["#privacidade", "Privacidade"],
+];
+const BLOCOS = [
+  ["Atual × Proposto lado a lado", "Desenhe fases, atividades, decisões, cargos e sistemas sem software pesado."],
+  ["Horas, custos e retorno automáticos", "Veja quanto cada etapa custa por mês, onde está o gargalo e a economia do proposto. Quando o foco é só operacional, os valores podem ficar ocultos."],
+  ["Relatório executivo em PDF e link pronto", "Entregue um PDF diagramado ou uma visualização limpa, compartilhada com clientes e diretoria."],
+  ["100% local, grátis e de código aberto (MIT)", "Nenhum dado sai do navegador. Para usar IA nas sugestões, conecte sua própria chave OpenRouter."],
+];
 
-const VisaoCliente = dynamic(() => import("@/components/VisaoCliente"), { loading: Carregando });
+const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
+const botao = `inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-semibold ${foco}`;
+const principal = `${botao} bg-blue-600 text-white shadow-sm hover:bg-blue-700`;
+const linkTexto = `rounded-md text-gray-700 hover:text-gray-900 hover:underline ${foco}`;
+const tituloSecao = "text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl";
+const secao = "scroll-mt-28 md:scroll-mt-16 border-t border-gray-200 py-14 sm:py-20";
 
-const TEXTO_SALVAMENTO = {
-  salvo: "Salvo neste navegador",
-  pendente: "Alterações pendentes…",
-  gravando: "Salvando…",
-  erro: "Erro ao salvar! Exporte um backup.",
-  "outra-aba": "Dados alterados em outra aba — recarregue esta página (F5). Edições aqui não serão salvas.",
-};
-
-export default function Home() {
-  const dados = useBlueprint((s) => s.dados);
-  const recuperado = useBlueprint((s) => s.recuperado);
-  const falhaCopia = useBlueprint((s) => s.falhaCopia);
-  const textoLongo = useMemo(() => temTextoLongo(dados), [dados]);
-  const ultimoBackup = useUltimoBackup();
-  const carregar = useBlueprint((s) => s.carregar);
-  const carregamento = useBlueprint((s) => s.carregamento);
-  const erro = useBlueprint((s) => s.erroCarregamento);
-  const origem = useBlueprint((s) => s.origem);
-  const salvamento = useBlueprint((s) => s.salvamento);
-  const [pedidoAnalise, setPedidoAnalise] = useState(0);
-  const [mostrarGravando, setMostrarGravando] = useState(false);
-  useEffect(() => {
-    if (salvamento !== "gravando") { setMostrarGravando(false); return; }
-    const timer = setTimeout(() => setMostrarGravando(true), 180);
-    return () => clearTimeout(timer);
-  }, [salvamento]);
-  const estadoSalvamento = salvamento === "gravando" && !mostrarGravando ? "pendente" : salvamento;
-  const textoSalvamento = TEXTO_SALVAMENTO[estadoSalvamento];
-  const cliente = useClienteAtual();
-  const fluxo = useFluxoAtual();
-  const nav = usePreferencias((s) => s.nav);
-  const carregarLayout = usePreferencias((s) => s.carregar);
-  const alternarLayout = usePreferencias((s) => s.alternar);
-
-  const [registroOnboarding, setRegistroOnboarding] = useState<RegistroOnboarding>(null);
-  const [preferenciaLida, setPreferenciaLida] = useState(false);
-  const [boasVindas, setBoasVindas] = useState(false);
-  useEffect(() => {
-    try {
-      const valor = localStorage.getItem(CHAVE_ONBOARDING);
-      if (valor === "dispensado" || valor === "concluido") setRegistroOnboarding(valor);
-      // Primeira visita: a história Atual × Proposto aparece uma vez (quem dispensou o onboarding não vê).
-      setBoasVindas(!localStorage.getItem(CHAVE_BOAS_VINDAS) && valor !== "dispensado");
-    } catch { /* Sem armazenamento, a preferência vale nesta sessão. */ }
-    setPreferenciaLida(true);
-  }, []);
-  const onboarding = estadoOnboarding(cliente, registroOnboarding);
-  const mostrarOnboarding = preferenciaLida && onboarding.visivel && !boasVindas;
-  const fecharBoasVindas = () => {
-    setBoasVindas(false);
-    try { localStorage.setItem(CHAVE_BOAS_VINDAS, "visto"); } catch { /* Só nesta sessão. */ }
-  };
-  const registrarOnboarding = (valor: Exclude<RegistroOnboarding, null>) => {
-    setRegistroOnboarding(valor);
-    try { localStorage.setItem(CHAVE_ONBOARDING, valor); } catch { /* Mantém a sessão funcional. */ }
-  };
-  useEffect(() => {
-    if (preferenciaLida && onboarding.completo && registroOnboarding === null) {
-      setRegistroOnboarding("concluido");
-      try { localStorage.setItem(CHAVE_ONBOARDING, "concluido"); } catch { /* Preferência apenas em memória. */ }
-    }
-  }, [preferenciaLida, onboarding.completo, registroOnboarding]);
-
-  useEffect(() => {
-    carregarLayout();
-    void carregar();
-  }, [carregar, carregarLayout]);
-
-  // Volta do login da IA (OpenRouter): conclui a conexão e reabre o Rascunho com o texto que estava lá.
-  useEffect(() => {
-    void useIA.getState().concluir().then((reabrir) => {
-      if (reabrir === "rascunho") usePreferencias.getState().abrirRascunho(true);
-      else if (reabrir === "janela") useIA.setState({ janela: true });
-    });
-    useIA.getState().atualizar();
-  }, []);
-
-  // Atalhos: [ = navegação, ] = painel (fora de campos de texto).
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t?.closest?.("input, textarea, select, [contenteditable=true]")) return;
-      if (e.key === "[") alternarLayout("nav");
-      else if (e.key === "]") alternarLayout("painel");
-    };
-    window.addEventListener("keydown", tecla);
-    return () => window.removeEventListener("keydown", tecla);
-  }, [alternarLayout]);
-
-  // Desfazer/Refazer global: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z ou Ctrl+Y. Em campos de texto vale o desfazer nativo;
-  // com uma janela (diálogo) aberta, nada muda por baixo dela.
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      const t = e.target as Element | null;
-      const acao = acaoDoAtalho({
-        key: e.key,
-        ctrlKey: e.ctrlKey,
-        metaKey: e.metaKey,
-        shiftKey: e.shiftKey,
-        altKey: e.altKey,
-        emCampoDeTexto: ehCampoDeTexto(t) || ehCampoDeTexto(document.activeElement),
-      });
-      if (!acao) return;
-      if (t?.closest?.("[role=dialog], [role=alertdialog]") || document.querySelector("[aria-modal=true]")) return;
-      e.preventDefault();
-      const s = useBlueprint.getState();
-      if (acao === "desfazer") s.desfazer();
-      else s.refazer();
-    };
-    window.addEventListener("keydown", tecla);
-    return () => window.removeEventListener("keydown", tecla);
-  }, []);
-
-  if (carregamento === "carregando") return <div className="p-8 text-gray-500">Carregando…</div>;
-  if (carregamento === "erro") {
-    return (
-      <div className="p-8 max-w-xl">
-        <h1 className="text-lg font-semibold text-red-700 mb-2">Não foi possível ler os dados salvos</h1>
-        <p className="text-sm text-gray-700 mb-2">
-          Para proteger seus dados, nada será gravado até o problema ser resolvido.
-        </p>
-        <pre className="text-xs bg-gray-100 p-3 rounded-md whitespace-pre-wrap">{erro}</pre>
-        <RecuperarDados />
-      </div>
-    );
-  }
-
+export default function PaginaInicial() {
   return (
-    <div className="relative flex h-dvh">
-      {nav && <Sidebar onboardingVisivel={mostrarOnboarding} />}
-      <main className="flex-1 flex flex-col min-w-0">
-        {textoLongo && <p role="status" className="bg-amber-50 px-3 text-sm">Há textos salvos acima de 10.000 caracteres. Foram preservados; exporte um backup antes de editar.</p>}
-        {/* Barra única: navegação ([), onde estou (cliente / fluxo), controles do fluxo e salvamento.
-            v0.7.0 — no celular, 1 linha: ☰ · fluxo · cenário · ⋯ (o resto mora no menu "Mais ações"). */}
-        <header className="border-b bg-white px-3 py-1.5 flex flex-wrap items-center gap-3 xl:max-2xl:gap-1 min-h-[44px] max-sm:gap-x-1.5 max-sm:gap-y-1 max-sm:px-1.5 max-sm:py-0">
-          <button
-            onClick={() => alternarLayout("nav")}
-            aria-pressed={nav}
-            aria-label={nav ? "Ocultar navegação" : "Mostrar navegação"}
-            title={`${nav ? "Ocultar" : "Mostrar"} navegação: clientes, fluxos e modelos (atalho: [)`}
-            className={`shrink-0 rounded-md p-1.5 max-sm:flex max-sm:h-11 max-sm:w-11 max-sm:items-center max-sm:justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${nav ? "bg-blue-50 text-blue-700" : "text-gray-600 hover:bg-gray-100"}`}
-          >
-            <Menu size={18} aria-hidden="true" />
-          </button>
-          <h1 className={`min-w-0 max-w-[20rem] max-xl:max-w-[7rem] shrink truncate text-sm font-semibold text-gray-500 ${cliente && fluxo && nav ? "sm:max-2xl:sr-only" : ""} ${cliente && fluxo && !nav ? "max-2xl:max-w-[11rem]" : ""} ${cliente && fluxo ? "max-sm:hidden" : "max-sm:flex-1"}`} title={cliente?.nome}>
-            {cliente ? <button title="Visão do cliente" onClick={() => useBlueprint.getState().selecionar({ fluxoId: null, etapaSelecionadaId: null })}>{cliente.nome}</button> : "Nenhum cliente selecionado"}
-          </h1>
-          {cliente?.exemplo && !fluxo && <SeloExemplo />}
-          {cliente && (
-            <div className="contents max-sm:hidden">
-              <AtalhosCadastro cliente={cliente} />
-            </div>
-          )}
-          <span aria-hidden="true" className="text-gray-500 max-sm:hidden">›</span>
-          {cliente && fluxo ? (
-            <BarraFluxo cliente={cliente} fluxo={fluxo} abrirAnalise={() => setPedidoAnalise((pedido) => pedido + 1)} />
-          ) : (
-            <span className="text-sm text-gray-500 max-sm:hidden">{cliente ? "Nenhum fluxo aberto" : ""}</span>
-          )}
-          {cliente && (
-            <MenuCelular
-              cliente={cliente}
-              fluxo={fluxo}
-              salvamento={salvamento}
-              textoSalvamento={textoSalvamento}
-              abrirAnalise={() => setPedidoAnalise((pedido) => pedido + 1)}
-            />
-          )}
-          <div
-            role={salvamento === "erro" || salvamento === "outra-aba" ? "alert" : "status"}
-            title={`${textoSalvamento}. ${regraBackup(ultimoBackup, false).titulo}`}
-            className={`relative shrink-0 text-xs ${cliente && fluxo ? "" : "ml-auto"} ${salvamento === "erro" || salvamento === "outra-aba" ? "text-red-600 font-semibold max-xl:basis-full max-sm:px-1.5 max-sm:pb-1" : `text-gray-500 ${cliente ? "max-sm:hidden" : ""}`}`}
-          >
-            {(estadoSalvamento === "salvo" || estadoSalvamento === "pendente") ? (
-              <>
-                <span aria-hidden="true" className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${estadoSalvamento === "salvo" ? "bg-economia" : "bg-gray-400"}`} />
-                {/* Abaixo de 2xl só o ponto de estado (title e leitor de tela mantêm o texto); erros seguem sempre escritos, em linha própria. */}
-                <span className="sm:max-2xl:sr-only">{textoSalvamento}</span>
-              </>
-            ) : textoSalvamento}
-            {salvamento === "outra-aba" && dados && (
-              <button className="ml-2 underline" onClick={() => baixarJSON("blueprint-esta-aba.json", gerarBackup(dados.clientes, "tudo"))}>
-                Exportar esta aba
-              </button>
-            )}
-          </div>
-        </header>
-
-        {(recuperado || falhaCopia) && (
-          <div role="status" className="bg-amber-50 px-6 py-2 text-sm text-amber-900">
-            {recuperado && <p>Recuperamos seus dados da cópia de emergência. Confira as últimas alterações.</p>}
-            {falhaCopia && <p>Não foi possível guardar a cópia de emergência. Confira o salvamento antes de fechar esta aba.</p>}
-          </div>
-        )}
-        <AvisoBackup />
-        <ExportarQuarentena />
-        {origem === "migrado-v01" && (
-          <div className="bg-amber-50 border-b border-amber-200 px-6 py-2 text-sm text-amber-900">
-            Seus dados da v0.1 foram migrados para o cliente &quot;{NOME_CLIENTE_MIGRADO}&quot;. O registro original
-            continua guardado no navegador.
-          </div>
-        )}
-        {origem === "migrado-v02" && (
-          <div className="bg-amber-50 border-b border-amber-200 px-6 py-2 text-sm text-amber-900">
-            Seus dados foram atualizados para a v0.3: &quot;Ferramentas&quot; agora se chamam &quot;Sistemas&quot; e as
-            etapas viraram atividades (Manual, ou Híbrida se já usavam sistema). Os dados da v0.2 continuam guardados no
-            navegador.
-          </div>
-        )}
-
-        {/* UX-nota: A (esconder com fluxo desenhado, sem gravar nada) em vez de B (manter até dispensar). */}
-        {preferenciaLida && boasVindas && !clienteTemFluxoDesenhado(cliente) && <BoasVindas fechar={fecharBoasVindas} />}
-        <Onboarding estado={{ ...onboarding, visivel: mostrarOnboarding }} dispensar={() => registrarOnboarding("dispensado")} />
-
-        {/* Workspace: o canvas nunca sai da tela; cadastros abrem num painel lateral por cima. */}
-        <div className="relative flex-1 flex min-h-0 overflow-hidden">
-          {!cliente && <EstadoVazio tipo="sem-cliente" />}
-          {cliente && (
-            <div className="flex-1 min-w-0">
-              {fluxo ? <WorkflowCanvas key={fluxo.id} pedidoAnalise={pedidoAnalise} /> : cliente.fluxos.length === 0 ? <EstadoVazio tipo="sem-fluxo" /> : <VisaoCliente cliente={cliente} />}
-            </div>
-          )}
-          <PainelCadastro />
+    <div className="min-h-dvh bg-white">
+      <RetornoLoginIA />
+      <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
+        <div className={`${container} flex flex-wrap items-center gap-x-3 sm:gap-x-6 md:h-16`}>
+          <Link href="/" className={`mr-auto flex items-center gap-2.5 max-md:h-16 rounded-md text-base font-semibold text-gray-900 ${foco}`}>
+            <Image src={icone} alt="" width={32} height={32} unoptimized className="rounded-md" />
+            <span className="whitespace-nowrap">Expert Flow</span>
+          </Link>
+          {/* Abaixo de 768 px as âncoras descem para uma segunda linha do cabeçalho. */}
+          <nav aria-label="Seções da página" className="flex gap-6 text-sm max-md:order-last max-md:w-full max-md:justify-between max-md:border-t max-md:border-gray-100">
+            {ANCORAS.map(([href, texto]) => <a key={href} href={href} className={`${linkTexto} max-md:inline-flex max-md:min-h-11 max-md:items-center`}>{texto}</a>)}
+          </nav>
+          <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="Código no GitHub" className={`flex h-11 w-11 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 ${foco}`}>
+            <Github size={18} aria-hidden="true" />
+          </a>
+          <Link href="/app" prefetch={false} className={`${principal} whitespace-nowrap`}>Abrir ferramenta</Link>
         </div>
+      </header>
+
+      <main>
+        <section aria-labelledby="titulo-hero" className={`${container} grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:gap-12`}>
+          <div className="min-w-0">
+            <h1 id="titulo-hero" className="text-balance text-3xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-4xl xl:text-[2.75rem] xl:leading-[1.15]">
+              Mapeie processos <span className="whitespace-nowrap">Atual × Proposto</span>, calcule custos reais e gere relatórios em PDF.
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-gray-600 sm:text-lg">
+              Nasceu na logística, mas funciona para qualquer processo com pessoas, sistemas e custos. 100% no seu navegador, gratuito e sem cadastro.
+            </p>
+            <AcoesHero />
+          </div>
+          <PreviaHero />
+        </section>
+
+        <section id="como-funciona" aria-labelledby="titulo-como" className={secao}>
+          <div className={container}>
+            <h2 id="titulo-como" className={tituloSecao}>O que você faz em minutos</h2>
+            <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {BLOCOS.map(([titulo, texto], i) => (
+                <li key={titulo} className="border-t-2 border-gray-900 pt-4">
+                  <span aria-hidden="true" className="text-sm font-semibold tabular-nums text-blue-700">0{i + 1}</span>
+                  <h3 className="mt-2 text-base font-semibold text-gray-900">{titulo}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-gray-600">{texto}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="modelos" aria-labelledby="titulo-modelos" className={`${secao} bg-gray-50`}>
+          <div className={container}>
+            <h2 id="titulo-modelos" className={tituloSecao}>Escolha um modelo pronto para testar</h2>
+            <p className="mt-3 text-sm text-gray-600">Cada modelo abre como um cliente novo, com valores de exemplo. O que você já salvou não muda.</p>
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {MODELOS.map((m) => (
+                <li key={m.id}>
+                  <Link href={`/app?modelo=${m.id}`} prefetch={false} data-testid={`landing-modelo-${m.id}`} className={`group flex h-full flex-col rounded-xl border border-gray-200 bg-white p-5 hover:border-blue-600 hover:shadow-sm ${foco}`}>
+                    <span className="text-xs font-medium text-gray-600">{m.frente ?? m.area}</span>
+                    <span className="mt-1 text-destaque font-semibold text-gray-900">{m.nome}</span>
+                    <span className="mt-2 text-sm leading-relaxed text-gray-600">{m.descricao}</span>
+                    <span className="mt-auto flex items-center gap-1 pt-4 text-sm font-medium text-blue-700">
+                      Abrir modelo <ArrowRight size={14} aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="privacidade" aria-labelledby="titulo-privacidade" className={secao}>
+          <div className={`${container} grid gap-4 lg:grid-cols-2 lg:gap-12`}>
+            <h2 id="titulo-privacidade" className={tituloSecao}>Seus dados ficam com você</h2>
+            <div className="space-y-3 text-base leading-relaxed text-gray-600">
+              <p>Não há servidor nem login: clientes, fluxos e custos são gravados apenas neste navegador. Exporte um backup de tempos em tempos.</p>
+              <p>A única exceção é opcional: ao conectar a IA com a sua chave OpenRouter, o texto que você confirmar é enviado para lá.</p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="titulo-final" className={`${secao} bg-gray-50 text-center`}>
+          <div className={container}>
+            <h2 id="titulo-final" className={tituloSecao}>Pronto para mapear seu primeiro processo?</h2>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link href="/app" prefetch={false} className={principal}>Abrir o Expert Flow</Link>
+              <Link href="/app?novo=1" prefetch={false} className={`${botao} border border-gray-300 bg-white text-gray-900 hover:bg-gray-100`}>Começar do zero</Link>
+            </div>
+          </div>
+        </section>
       </main>
-      <DialogosSobDemanda />
-      <AvisoHistorico />
-      <AvisoDesfazer />
+
+      <footer className="border-t border-gray-200 py-8 text-sm">
+        <div className={`${container} flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-600`}>
+          <span className="mr-auto">Expert Flow · v{versaoApp} · por LogisticaExpert</span>
+          <a href={`${GITHUB}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className={linkTexto}>Licença MIT</a>
+          <a href={GITHUB} target="_blank" rel="noreferrer" className={linkTexto}>GitHub</a>
+        </div>
+      </footer>
     </div>
   );
 }

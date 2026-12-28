@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 async function abrir(page: Page) {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
 }
 const dentro = (page: Page, sel: string) => page.evaluate((s) => !!document.activeElement?.closest(s), sel);

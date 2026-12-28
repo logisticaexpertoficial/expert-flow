@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test("o + aparece só no card selecionado; um clique cria atividade + ligação e Ctrl+Z desfaz os dois", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   await expect(page.getByTestId("proxima-atividade")).toHaveCount(0);
   const nos = page.locator(".react-flow__node-etapa");

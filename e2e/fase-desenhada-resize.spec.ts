@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("fase desenhada permite resize e persiste", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   const existentes = await page.locator(".react-flow__node-raia").evaluateAll((nos) => nos.map((n) => n.getAttribute("data-id")));
   await page.getByRole("button", { name: "Desenhar fase", exact: true }).click();
@@ -50,7 +50,7 @@ test("fase desenhada permite resize e persiste", async ({ page }) => {
 
 
 test("fase justa aos cards volta a ser selecionada pela borda e redimensionada", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   const cards = page.locator(".react-flow__node-etapa");
   await expect(cards.nth(1)).toBeVisible();
   const card1 = (await cards.nth(0).boundingBox())!;

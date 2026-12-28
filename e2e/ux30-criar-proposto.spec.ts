@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 async function abrirSemProposto(page: import("@playwright/test").Page) {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.locator(".react-flow")).toBeVisible();
   // exclui o Proposto do exemplo para voltar ao estado "sem proposto"
   await page.getByRole("button", { name: "Proposto", exact: true }).click();

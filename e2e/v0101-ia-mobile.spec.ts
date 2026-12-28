@@ -7,7 +7,7 @@ const foto = (page: Page, nome: string) => page.screenshot({ path: `.smoke/v0101
 async function abrir(page: Page, largura: number, altura: number) {
   await page.setViewportSize({ width: largura, height: altura });
   await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
-  await page.goto("/");
+  await page.goto("/app");
   if ((page.viewportSize()?.width ?? 0) <= 640) await page.getByRole("button", { name: "Mapa", exact: true }).click();
   await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
   await page.waitForTimeout(400);

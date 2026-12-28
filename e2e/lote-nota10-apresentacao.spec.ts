@@ -13,7 +13,7 @@ test("armazém abre no Atual, exibe nomes completos e lembra o comparativo por f
     localStorage.setItem("opsbp:onboarding:v1", "dispensado");
     localStorage.setItem("opsbp:layout:v1", JSON.stringify({ nav: true, painel: false }));
   });
-  await page.goto("/");
+  await page.goto("/app");
   const modelos = page.getByRole("button", { name: "Modelos por área" });
   await modelos.click();
 
