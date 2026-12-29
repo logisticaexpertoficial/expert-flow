@@ -53,6 +53,20 @@ export function tipoDoNo(node: Pick<EtapaNode, "type">): TipoNo {
   return TIPOS.includes(node.type as TipoNo) ? (node.type as TipoNo) : "etapa";
 }
 
+/** Nome falado do elemento (leitor de tela): o tipo e o rótulo, sem repetir o tipo ("Atividade 1"). */
+export function nomeDoElemento(node: Pick<EtapaNode, "type" | "data">): string {
+  const tipo = INFO_ELEMENTO[tipoDoNo(node)].rotulo;
+  const rotulo = node.data.label?.trim();
+  if (!rotulo) return tipo;
+  return rotulo === tipo || rotulo.startsWith(`${tipo} `) ? rotulo : `${tipo} ${rotulo}`;
+}
+
+/** Nome acessível das conexões (o padrão do React Flow é em inglês e usa ids). Só exibição: não vai para os dados. */
+export function nomeadorDeConexoes(nodes: readonly EtapaNode[]): (aresta: Pick<Aresta, "source" | "target">) => string {
+  const nomes = new Map(nodes.map((n) => [n.id, nomeDoElemento(n)]));
+  return (a) => `Conexão de ${nomes.get(a.source) ?? "elemento"} para ${nomes.get(a.target) ?? "elemento"}`;
+}
+
 export function ehAtividade(node: Pick<EtapaNode, "type">): boolean {
   return tipoDoNo(node) === "etapa";
 }

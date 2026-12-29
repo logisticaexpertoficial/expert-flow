@@ -13,11 +13,13 @@ const Modelos = dynamic(carregarModelos, { ssr: false, loading: Carregando });
 const CriarProposto = dynamic(() => import("./CriarPropostoDialog"), { ssr: false, loading: Carregando });
 const Rascunho = dynamic(carregarRascunho, { ssr: false, loading: Carregando });
 const ConectarIA = dynamic(() => import("./ConectarIADialog"), { ssr: false, loading: Carregando });
+const AjudaGuias = dynamic(() => import("./AjudaGuiasDialog"), { ssr: false, loading: Carregando });
 
 export default function DialogosSobDemanda() {
   const modelos = usePreferencias((s) => s.modelosAbertos);
   const rascunho = usePreferencias((s) => s.rascunhoAberto);
   const criarProposto = usePreferencias((s) => s.criarPropostoAberto);
+  const ajuda = usePreferencias((s) => s.ajudaAberta);
   const conectarIA = useIA((s) => s.janela);
-  return <>{modelos && <Modelos />}{rascunho && <Rascunho />}{criarProposto && <CriarProposto />}{conectarIA && <ConectarIA />}</>;
+  return <>{modelos && <Modelos />}{rascunho && <Rascunho />}{criarProposto && <CriarProposto />}{conectarIA && <ConectarIA />}{ajuda && <AjudaGuias />}</>;
 }

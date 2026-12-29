@@ -2,13 +2,15 @@
 import { foco } from "@/lib/foco";
 import { carregarModelos } from "./DialogosSobDemanda";
 
-import { useEffect } from "react";
-import { LayoutTemplate, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { HelpCircle, LayoutTemplate, X } from "lucide-react";
+import { useDevolverFoco } from "./useDevolverFoco";
 import { ICONE_CADASTRO as ICONE } from "./AtalhosCadastro";
 import { ehCelular, usePreferencias } from "@/lib/preferencias";
 import { estadoSetup } from "@/lib/setup";
 import { CADASTROS, contagemCadastro, type Cadastro, useBlueprint, useClienteAtual } from "@/lib/store";
 import ListaFluxos from "./ListaFluxos";
+import MenuMais from "./MenuMais";
 import SeletorCliente from "./SeletorCliente";
 import { versaoApp } from "@/lib/versao";
 import Link from "next/link";
@@ -28,6 +30,8 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
   const cadastro = useBlueprint((s) => s.cadastro);
   const selecionar = useBlueprint((s) => s.selecionar);
   const abrirModelos = usePreferencias((x) => x.abrirModelos);
+  const abrirAjuda = usePreferencias((x) => x.abrirAjuda);
+  const menuGeral = useRef<HTMLDivElement>(null);
   const definirLayout = usePreferencias((x) => x.definir);
   /** No celular a navegação é sobreposta: some ao abrir um cadastro para o painel ocupar a tela. */
   const abrirCadastro = (c: Cadastro | null) => {
@@ -47,6 +51,11 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
   }, [definirLayout]);
+  const fecharNav = useRef<HTMLButtonElement>(null);
+  useDevolverFoco();
+  useEffect(() => {
+    if (ehCelular()) fecharNav.current?.focus({ preventScroll: true });
+  }, []);
   const setup = cliente ? estadoSetup(cliente) : null;
   const contagem = (c: Cadastro) => (cliente ? contagemCadastro(cliente, c) : 0);
 
@@ -66,7 +75,25 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
         {/* Topo da navegação: marca do consultor à esquerda; no celular o X de fechar fica na mesma linha. */}
         <div className="mb-2 flex items-center justify-between px-2 pt-1">
           <MarcaConsultor marca={marca} />
+          {/* No celular com cliente, a ajuda fica no "Mais ações" do topo (MenuCelular). */}
+          <div ref={menuGeral} className={`ml-auto ${cliente ? "max-sm:hidden" : ""}`}>
+            <MenuMais
+              rotulo="Mais ações"
+              testId="menu-geral"
+              classeBotao="flex items-center justify-center rounded-md p-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 max-sm:h-11 max-sm:w-11"
+              itens={[{
+                rotulo: "Ajuda e guias",
+                icone: HelpCircle,
+                onClick: () => {
+                  // O item some com o menu: o foco volta ao botão "Mais ações" quando a ajuda fechar.
+                  menuGeral.current?.querySelector("button")?.focus();
+                  abrirAjuda(true);
+                },
+              }]}
+            />
+          </div>
           <button
+            ref={fecharNav}
             onClick={() => definirLayout({ nav: false })}
             aria-label="Fechar navegação"
             className={`rounded-md p-2 text-gray-600 hover:bg-gray-100 sm:hidden ${foco}`}

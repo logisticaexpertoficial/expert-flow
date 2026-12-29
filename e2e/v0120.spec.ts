@@ -92,7 +92,7 @@ test("celular 390 px: condição da decisão na lista, mapa no começo e seletor
   await page.reload();
   await expect(page.getByTestId("condicao-decisao")).toHaveText("Se SIM · Falta ou avaria de volume?");
 
-  await page.getByRole("region", { name: "Etapas do fluxo" }).getByRole("button").first().click();
+  await page.getByRole("region", { name: "Atividades do fluxo" }).getByRole("button").first().click();
   const seletor = page.getByTestId("seletor-tipo");
   await seletor.scrollIntoViewIfNeeded();
   const { texto, largura } = await seletor.evaluate((s: HTMLSelectElement) => {
@@ -106,7 +106,7 @@ test("celular 390 px: condição da decisão na lista, mapa no começo e seletor
 
   await page.getByRole("button", { name: /Mapa/ }).first().click();
   await expect(page.getByTestId("aviso-continuidade")).toBeVisible();
-  const cortados = await page.evaluate(() => [...document.querySelectorAll(".react-flow__node:not(.react-flow__node-raia)")]
-    .filter((e) => { const r = e.getBoundingClientRect(); return r.left < innerWidth && r.right > innerWidth; }).length);
-  expect(cortados).toBe(0);
+  // O mapa ainda se posiciona depois que o aviso aparece: espera assentar.
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll(".react-flow__node:not(.react-flow__node-raia)")]
+    .filter((e) => { const r = e.getBoundingClientRect(); return r.left < innerWidth && r.right > innerWidth; }).length)).toBe(0);
 });

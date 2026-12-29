@@ -9,11 +9,29 @@ import PreviaHero from "@/components/landing/PreviaHero";
 import RetornoLoginIA from "@/components/landing/RetornoLoginIA";
 import { foco } from "@/lib/foco";
 import { MODELOS } from "@/lib/modelos";
+import { GITHUB, GUIAS, SITE } from "@/lib/site";
 import { versaoApp } from "@/lib/versao";
 
-export const metadata: Metadata = { title: "Expert Flow — processos Atual × Proposto, custos e relatório em PDF" };
+const TITULO = "Expert Flow — processos Atual × Proposto, custos e relatório em PDF";
+const DESCRICAO = "Mapeie processos Atual × Proposto, calcule custos reais e gere relatórios em PDF. Gratuito, sem cadastro e 100% no seu navegador.";
 
-const GITHUB = "https://github.com/logisticaexpertoficial/expert-flow";
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  title: TITULO,
+  description: DESCRICAO,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: TITULO,
+    description: DESCRICAO,
+    url: "/",
+    siteName: "Expert Flow",
+    locale: "pt_BR",
+    type: "website",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: TITULO }],
+  },
+  twitter: { card: "summary_large_image", title: TITULO, description: DESCRICAO, images: ["/og-image.png"] },
+};
+
 const ANCORAS = [
   ["#como-funciona", "Como funciona"],
   ["#modelos", "Modelos"],
@@ -21,7 +39,7 @@ const ANCORAS = [
 ];
 const BLOCOS = [
   ["Atual × Proposto lado a lado", "Desenhe fases, atividades, decisões, cargos e sistemas sem software pesado."],
-  ["Horas, custos e retorno automáticos", "Veja quanto cada etapa custa por mês, onde está o gargalo e a economia do proposto. Quando o foco é só operacional, os valores podem ficar ocultos."],
+  ["Horas, custos e retorno automáticos", "Veja quanto cada atividade custa por mês, onde está o gargalo e a economia do proposto. Quando o foco é só operacional, os valores podem ficar ocultos."],
   ["Relatório executivo em PDF e link pronto", "Entregue um PDF diagramado ou uma visualização limpa, compartilhada com clientes e diretoria."],
   ["100% local, grátis e de código aberto (MIT)", "Nenhum dado sai do navegador. Para usar IA nas sugestões, conecte sua própria chave OpenRouter."],
 ];
@@ -38,23 +56,23 @@ export default function PaginaInicial() {
     <div className="min-h-dvh bg-white">
       <RetornoLoginIA />
       <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
-        <div className={`${container} flex flex-wrap items-center gap-x-3 sm:gap-x-6 md:h-16`}>
+        <div className={`${container} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 md:flex md:h-16 md:gap-x-6`}>
           <Link href="/" className={`mr-auto flex items-center gap-2.5 max-md:h-16 rounded-md text-base font-semibold text-gray-900 ${foco}`}>
             <Image src={icone} alt="" width={32} height={32} unoptimized className="rounded-md" />
             <span className="whitespace-nowrap">Expert Flow</span>
           </Link>
-          {/* Abaixo de 768 px as âncoras descem para uma segunda linha do cabeçalho. */}
-          <nav aria-label="Seções da página" className="flex gap-6 text-sm max-md:order-last max-md:w-full max-md:justify-between max-md:border-t max-md:border-gray-100">
+          {/* Abaixo de 768 px as âncoras ocupam a segunda linha. São sempre duas linhas, que cabem no scroll-mt-28 das seções. */}
+          <nav aria-label="Seções da página" className="flex gap-6 text-sm max-md:order-last max-md:col-span-2 max-md:justify-between max-md:border-t max-md:border-gray-100">
             {ANCORAS.map(([href, texto]) => <a key={href} href={href} className={`${linkTexto} max-md:inline-flex max-md:min-h-11 max-md:items-center`}>{texto}</a>)}
           </nav>
-          <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="Código no GitHub" className={`flex h-11 w-11 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 ${foco}`}>
+          <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="Código no GitHub" className={`hidden h-11 w-11 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 md:flex ${foco}`}>
             <Github size={18} aria-hidden="true" />
           </a>
           <Link href="/app" prefetch={false} className={`${principal} whitespace-nowrap`}>Abrir ferramenta</Link>
         </div>
       </header>
 
-      <main>
+      <main id="conteudo-principal" tabIndex={-1}>
         <section aria-labelledby="titulo-hero" className={`${container} grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:gap-12`}>
           <div className="min-w-0">
             <h1 id="titulo-hero" className="text-balance text-3xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-4xl xl:text-[2.75rem] xl:leading-[1.15]">
@@ -128,6 +146,7 @@ export default function PaginaInicial() {
       <footer className="border-t border-gray-200 py-8 text-sm">
         <div className={`${container} flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-600`}>
           <span className="mr-auto">Expert Flow · v{versaoApp} · por LogisticaExpert</span>
+          <a href={GUIAS} target="_blank" rel="noreferrer" className={linkTexto}>Guias de uso</a>
           <a href={`${GITHUB}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className={linkTexto}>Licença MIT</a>
           <a href={GITHUB} target="_blank" rel="noreferrer" className={linkTexto}>GitHub</a>
         </div>

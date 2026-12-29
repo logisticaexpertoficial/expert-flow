@@ -10,6 +10,8 @@ import AvisoNovasNoAtual from "./AvisoNovasNoAtual";
 import ListaCelular from "./ListaCelular";
 import CompartilharFluxo from "./CompartilharFluxo";
 import { useCelular } from "./useCelular";
+import AnunciosCanvas from "./AnunciosCanvas";
+import { duracaoAnimacao } from "@/lib/movimento";
 import EstadoVazio from "./EstadoVazio";
 
 import { memo, type ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -27,7 +29,7 @@ import ReactFlow, {
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { useBlueprint, useClienteAtual, useFluxoAtual } from "@/lib/store";
-import { criarElemento, INFO_ELEMENTO, tamanhoNo, tipoDoNo, validarLigacao } from "@/lib/elementos";
+import { criarElemento, INFO_ELEMENTO, nomeadorDeConexoes, tamanhoNo, tipoDoNo, validarLigacao } from "@/lib/elementos";
 import { cliqueParaConectar } from "@/lib/conectar";
 import { checarFluxo } from "@/lib/checarFluxo";
 import { novasSoNoAtual } from "@/lib/novasNoAtual";
@@ -82,6 +84,21 @@ const TabelaFluxo = dynamic(async () => {
 const PainelEtapa = dynamic(() => import("./PainelEtapa"), { loading: Carregando });
 const PainelFluxo = dynamic(() => import("./PainelFluxo"), { loading: Carregando });
 
+/** O React Flow 11 traz instruções para leitor de tela só em inglês e sem opção de tradução. */
+function traduzirAcessibilidade(area: HTMLElement | null) {
+  const escrever = (seletor: string, texto: string) => {
+    const el = area?.querySelector(seletor);
+    if (el) el.textContent = texto;
+  };
+  escrever('[id^="react-flow__node-desc"]', "Pressione Enter para selecionar. Com o elemento selecionado, use as setas para mover (com Shift, em passos maiores), Delete para excluir e Esc para desmarcar.");
+  escrever('[id^="react-flow__edge-desc"]', "Pressione Enter para abrir a conexão, Delete para excluir e Esc para desmarcar.");
+  // O aviso de movimento do React Flow é em inglês; quem anuncia é o AnunciosCanvas.
+  const aviso = area?.querySelector('[id^="react-flow__aria-live"]');
+  aviso?.setAttribute("aria-live", "off");
+  aviso?.setAttribute("aria-hidden", "true");
+  area?.querySelector(".react-flow__attribution a")?.setAttribute("aria-label", "Créditos do React Flow");
+}
+
 /** O React Flow 11 usa esse valor também para afastar a pega da área de captura do handle do card. */
 const RAIO_ATUALIZADOR_ARESTA = 25;
 
@@ -95,6 +112,7 @@ export default function WorkflowCanvas({ pedidoAnalise }: { pedidoAnalise: numbe
   return (
     <ReactFlowProvider>
       <div className="flex h-full flex-col">
+        <AnunciosCanvas />
         {celular && cliente && fluxo && (
           <div className="flex shrink-0 items-center gap-1 border-b bg-white px-3 py-1 text-sm">
             {["Lista", "Mapa"].map(nome => (
@@ -286,7 +304,11 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
     [valorCanvas.classes, calculos],
   );
 
-  const arestasCanvas = useMemo(() => cenario ? cenario.edges.map((e) => arestaVisual(e, destaqueAresta(e, arestaId, etapaSelecionadaId), handoffsVisuais?.get(e.id))) as unknown as Edge[] : [], [cenario, arestaId, etapaSelecionadaId, handoffsVisuais]);
+  const arestasCanvas = useMemo(() => {
+    if (!cenario) return [];
+    const nomear = nomeadorDeConexoes(cenario.nodes);
+    return cenario.edges.map((e) => ({ ...arestaVisual(e, destaqueAresta(e, arestaId, etapaSelecionadaId), handoffsVisuais?.get(e.id)), ariaLabel: nomear(e) })) as unknown as Edge[];
+  }, [cenario, arestaId, etapaSelecionadaId, handoffsVisuais]);
   // "Checar fluxo": avisos de sempre + checagens de estrutura (calculado uma vez por mudança, nunca por render).
   const problemasMemo = calculos?.problemas ?? [];
   if (!cliente || !fluxo || !cenario || !calculos) {
@@ -349,7 +371,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
         .map((e) => e.getBoundingClientRect())
         .filter((r) => r.width > 0 && r.height > 0);
       const aj = ajusteParaVisivel(no, area, paineis);
-      if (aj) setViewport({ x: vp.x + aj.dx, y: vp.y + aj.dy, zoom: vp.zoom }, { duration: 200 });
+      if (aj) setViewport({ x: vp.x + aj.dx, y: vp.y + aj.dy, zoom: vp.zoom }, { duration: duracaoAnimacao(200) });
     };
     setTimeout(garantir, 120);
     setTimeout(garantir, 600);
@@ -388,6 +410,10 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
         { historico: false },
       );
     selecionar({ etapaSelecionadaId: null });
+    // O botão "Fechar painel" sai da tela junto: o foco fica no desenho.
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) areaDesenho.current?.focus({ preventScroll: true });
+    });
   };
   const conectarNo = (id: string) => {
     const passo = cliqueParaConectar(cenario, origemConexao, id);
@@ -402,6 +428,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
   /** Ao abrir o desenho com uma atividade selecionada (ex.: vinda da tabela), centraliza nela. */
   const aoIniciar = (inst: ReactFlowInstance) => {
     setMontagem((m) => m + 1);
+    traduzirAcessibilidade(areaDesenho.current);
     if (!selecionada) return;
     const t = tamanhoNo(selecionada);
     inst.setCenter(selecionada.position.x + t.largura / 2, selecionada.position.y + t.altura / 2, { zoom: 1 });
@@ -571,6 +598,10 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
               onEdgeUpdateEnd={() => { arestaEmAtualizacao.current = null; }}
               reconnectRadius={RAIO_ATUALIZADOR_ARESTA}
               onInit={aoIniciar}
+              // Excluir pelo teclado remove o card focado: o foco fica no desenho, não se perde no <body>.
+              onNodesDelete={() => requestAnimationFrame(() => {
+                if (document.activeElement === document.body) areaDesenho.current?.focus({ preventScroll: true });
+              })}
               onDragOver={(e) => {
                 e.preventDefault();
                 e.dataTransfer.dropEffect = conectando ? "none" : "move";

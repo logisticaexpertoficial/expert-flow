@@ -8,11 +8,13 @@ import { taxaExibida } from "@/lib/edicaoRapida";
 import { foco } from "@/lib/foco";
 import { formatarBRL } from "@/lib/formato";
 import { MAXIMO } from "@/lib/limitesNumericos";
+import { duracaoAnimacao } from "@/lib/movimento";
 import { usePreferencias } from "@/lib/preferencias";
 import { atribuirRaias } from "@/lib/raias";
 import { useBlueprint } from "@/lib/store";
 import type { Cliente, EtapaData } from "@/lib/tipos";
 import CampoNumero from "./CampoNumero";
+import { useDevolverFoco } from "./useDevolverFoco";
 import VinculosAtividade from "./VinculosAtividade";
 
 /** Folga (px) entre a caixa e a borda do desenho; embaixo soma a faixa de estado. */
@@ -31,6 +33,8 @@ export default function EdicaoRapida({ id, data, cliente }: { id: string; data: 
   const custo = custoEtapa({ id, position: { x: 0, y: 0 }, data }, cliente);
   const situacao = situacaoCusto(custo);
   const taxa = taxaExibida(data, cliente.cargos);
+  // Ao fechar, o foco volta ao card editado.
+  useDevolverFoco(() => document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`));
 
   // Ao abrir e sempre que a caixa cresce (lista aberta), o desenho desliza para ela caber inteira na tela.
   useEffect(() => {
@@ -50,7 +54,7 @@ export default function EdicaoRapida({ id, data, cliente }: { id: string; data: 
       if ((!dx && !dy) || tentativas >= 5) return;
       tentativas += 1;
       const v = rf.getViewport();
-      rf.setViewport({ x: v.x + dx, y: v.y + dy, zoom: v.zoom }, { duration: 150 });
+      rf.setViewport({ x: v.x + dx, y: v.y + dy, zoom: v.zoom }, { duration: duracaoAnimacao(150) });
       // O painel lateral recolhe ao mesmo tempo e pode mover o desenho: confere de novo.
       espera = window.setTimeout(encaixar, 260);
     };

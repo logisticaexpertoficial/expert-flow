@@ -16,7 +16,7 @@ import type { Cliente, Fluxo } from "@/lib/tipos";
 
 export default function PaginaRelatorio() {
   return (
-    <Suspense fallback={<div className="p-8 text-gray-500">Carregando…</div>}>
+    <Suspense fallback={<main id="conteudo-principal" tabIndex={-1} className="p-8 text-gray-500">Carregando…</main>}>
       <Relatorio />
     </Suspense>
   );
@@ -33,15 +33,16 @@ function Relatorio() {
     void carregar();
   }, [carregar]);
 
-  if (carregamento === "carregando") return <div className="p-8 text-gray-500">Carregando…</div>;
+  if (carregamento === "carregando") return <main id="conteudo-principal" tabIndex={-1} className="p-8 text-gray-500">Carregando…</main>;
   if (!cliente || !fluxo) {
     return (
-      <div className="p-8">
+      <main id="conteudo-principal" tabIndex={-1} className="p-8">
+        <h1 className="mb-2 text-lg font-semibold">Relatório indisponível</h1>
         <p className="mb-4">Cliente ou fluxo não encontrado.</p>
-        <Link href="/app" className="text-blue-600 hover:underline">
+        <Link href="/app" className="inline-flex items-center text-blue-600 hover:underline max-sm:min-h-11">
           ← Voltar
         </Link>
-      </div>
+      </main>
     );
   }
   return <ConteudoRelatorio cliente={cliente} fluxo={fluxo} />;
@@ -86,18 +87,19 @@ function ConteudoRelatorio({ cliente, fluxo }: { cliente: Cliente; fluxo: Fluxo 
   };
   return (
     <div className="min-h-screen bg-gray-100 pb-10 print:bg-white print:pb-0">
-      <div className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-4 print:hidden">
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-4 px-4 py-4 print:hidden">
         <Link href="/app" className="inline-flex min-h-6 max-sm:min-h-[44px] items-center whitespace-nowrap text-sm text-blue-600 hover:underline">
           ← Voltar ao Expert Flow
         </Link>
-        <span className="mr-auto text-xs text-gray-500">
+        <span className="mr-auto text-xs text-gray-600">
           <span className="max-sm:hidden">Na janela de impressão escolha &quot;Salvar como PDF&quot; (A4, com gráficos de fundo).</span>
-          {salvamento === "outra-aba" && <span className="font-semibold text-red-600"> Atenção: dados alterados em outra aba — recarregue.</span>}
+          {salvamento === "outra-aba" && <span className="font-semibold text-red-700"> Atenção: dados alterados em outra aba — recarregue.</span>}
         </span>
         <button onClick={() => void imprimir()} className="whitespace-nowrap rounded-md bg-blue-600 px-4 py-2 text-sm text-white shadow">
           Imprimir / Salvar PDF
         </button>
       </div>
+      <main id="conteudo-principal" tabIndex={-1}>
       <div data-testid="modelos-relatorio" className="mx-auto mb-4 max-w-4xl rounded-lg border bg-white p-4 text-sm print:hidden">
         <div className="font-semibold text-gray-900">Modelo do relatório</div>
         <div role="radiogroup" aria-label="Modelo do relatório" className="mt-2 flex flex-wrap gap-2">
@@ -165,6 +167,7 @@ function ConteudoRelatorio({ cliente, fluxo }: { cliente: Cliente; fluxo: Fluxo 
         }
       />
       )}
+      </main>
     </div>
   );
 }

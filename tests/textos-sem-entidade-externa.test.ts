@@ -5,9 +5,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const raiz = fileURLToPath(new URL("../", import.meta.url));
-const ignorar = /^(?:node_modules|\.git|\.next.*|\.smoke|tunel|test-results|.*\.tsbuildinfo)$/;
+const ignorar = /^(?:node_modules|\.git|\.next.*|\.smoke|tunel|test-results|out|.*\.tsbuildinfo)$/;
 const termos = [[97, 112, 105, 99, 115], [97, 115, 99, 109]]
   .map((codigos) => String.fromCharCode(...codigos))
+  // A terceira sigla só vale como palavra inteira: as mesmas letras aparecem dentro de palavras comuns.
+  .concat(`\\b${String.fromCharCode(115, 99, 111, 114)}\\b`)
   .join("|");
 const padrao = new RegExp(termos, "i");
 const ocultar = new RegExp(termos, "gi");

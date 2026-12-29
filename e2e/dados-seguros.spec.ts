@@ -49,6 +49,7 @@ for (const canal of [true, false]) {
     await expect(exportar).toBeVisible();
     const download = page.waitForEvent("download");
     await exportar.click();
+    expect((await download).suggestedFilename()).toBe("expert-flow-esta-aba.json");
     const json = await readFile(await (await download).path(), "utf8");
     expect(JSON.parse(json).clientes).toBeTruthy();
     expect(json).not.toContain("Alteração da segunda aba");
@@ -95,4 +96,22 @@ test("duas primeiras aberturas simultâneas usam o mesmo exemplo sem bloqueio", 
   expect((await registro(page)).revisao).toBe(1);
   await renomear(outra, "Primeira edição");
   await expect(page.getByRole("button", { name: "Exportar esta aba" })).toBeVisible();
+});
+
+test("downloads usam expert-flow-* e um arquivo blueprint-*.json antigo continua importando", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page.getByText("Salvo neste navegador", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /trocar ou gerenciar clientes|Escolher ou criar cliente/ }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Exportar tudo (JSON)" }).click();
+  const arquivo = await download;
+  expect(arquivo.suggestedFilename()).toMatch(/^expert-flow-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  const conteudo = await readFile(await arquivo.path());
+  expect(JSON.parse(conteudo.toString("utf8")).app).toBe("ops-blueprint-br");
+
+  await page.getByLabel("Arquivo de backup").setInputFiles({ name: "blueprint-backup-2026-12-01.json", mimeType: "application/json", buffer: conteudo });
+  const dialogo = page.getByRole("dialog");
+  await expect(dialogo).toContainText("Importar");
+  await dialogo.getByRole("button", { name: "Confirmar", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(/importado/);
 });

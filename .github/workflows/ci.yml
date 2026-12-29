@@ -55,4 +55,6 @@ jobs:
         with:
           name: e2e-rastros
           path: .smoke/
+          # Pasta iniciada por ponto: sem isto o upload-artifact não encontra nenhum arquivo.
+          include-hidden-files: true
           retention-days: 7

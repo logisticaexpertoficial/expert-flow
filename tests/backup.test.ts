@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gerarBackup, lerBackup, mesclarClientes, nomeArquivoBackup } from "../src/lib/backup.ts";
+import { lerPacoteTexto } from "../src/lib/compartilhar.ts";
 import { criarDadosExemplo } from "../src/lib/exemplo.ts";
 import { criarCliente, criarFluxo, duplicarFluxo } from "../src/lib/operacoes.ts";
 
@@ -111,6 +112,37 @@ test("duplicar fluxo: cópia independente com id novo", () => {
 });
 
 test("nome do arquivo de backup sem acentos nem espaços", () => {
-  assert.match(nomeArquivoBackup("cliente", "[TESTE] Clínica São João"), /^blueprint-teste-clinica-sao-joao-\d{4}-\d{2}-\d{2}\.json$/);
-  assert.match(nomeArquivoBackup("tudo"), /^blueprint-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  assert.match(nomeArquivoBackup("cliente", "[TESTE] Clínica São João"), /^expert-flow-teste-clinica-sao-joao-\d{4}-\d{2}-\d{2}\.json$/);
+  assert.match(nomeArquivoBackup("tudo"), /^expert-flow-backup-\d{4}-\d{2}-\d{2}\.json$/);
+});
+
+// Os arquivos baixados mudaram de blueprint-* para expert-flow-*, mas o conteúdo não:
+// o campo "app" continua o mesmo e o que foi exportado antes precisa seguir importando.
+test("backup antigo (blueprint-*.json, campo app ops-blueprint-br) continua importando", () => {
+  const { clientes } = criarDadosExemplo();
+  const antigo = { app: "ops-blueprint-br", versao: 3, appVersao: "0.13.0", escopo: "tudo", exportadoEm: "2026-12-28T12:00:00.000Z", clientes };
+  const r = lerBackup(JSON.stringify(antigo));
+  assert.ok(r.ok, r.ok ? "" : r.erros.join("\n"));
+  assert.deepEqual(r.valor, clientes);
+  assert.equal(gerarBackup(r.valor, "tudo").app, "ops-blueprint-br");
+});
+
+test("fixtures de backup já existentes continuam importando", () => {
+  for (const nome of ["backup-v02.json", "modelo-armazem-referencia.json", "modelo-cd-exemplo.json"]) {
+    const r = lerBackup(readFileSync(new URL(`./fixtures/${nome}`, import.meta.url), "utf8"));
+    assert.ok(r.ok, r.ok ? "" : `${nome}: ${r.erros.join("\n")}`);
+  }
+});
+
+test("arquivo .obp antigo (campo app ops-blueprint-br) continua abrindo", () => {
+  const cliente = criarDadosExemplo().clientes[0];
+  const obp = { app: "ops-blueprint-br", tipo: "compartilhamento", versao: 3, geradoEm: "2026-12-28T12:00:00.000Z", fluxoId: cliente.fluxos[0].id, cliente };
+  const r = lerPacoteTexto(JSON.stringify(obp));
+  assert.ok(r.ok, r.ok ? "" : r.erros.join("\n"));
+});
+
+// A tela de erro só aparece quando o app quebra; por isso o nome é conferido no código.
+test("o download de resgate usa o nome expert-flow-resgate.json", () => {
+  const tela = readFileSync(new URL("../src/app/error.tsx", import.meta.url), "utf8");
+  assert.match(tela, /baixarJSON\("expert-flow-resgate\.json"/);
 });

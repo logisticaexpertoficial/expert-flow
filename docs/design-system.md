@@ -1,6 +1,6 @@
 # Design System — Expert Flow
 
-Regras curtas para manter a interface consistente. Nada aqui altera fórmulas financeiras.
+Regras curtas para manter a interface consistente, em todas as rotas (`/`, `/app`, `/relatorio` e `/compartilhar`). Nada aqui altera fórmulas financeiras.
 
 ## Tipografia
 | Token | Tamanho | Uso |

@@ -14,7 +14,7 @@ export default function ListaCelular({ cliente, fluxo, aberto, selecionar }: {
   const tempos = new Map(cenario.nodes.map(n => [n.id, n.data.tempoMinutos]));
   const linhas = linhasTabela(fluxo, aberto, cliente).sort((a, b) => ordem.get(a.id)! - ordem.get(b.id)!);
   return (
-    <section key={fluxo.id} aria-label="Etapas do fluxo" className="min-w-0 flex-1 overflow-y-auto bg-gray-50 p-3 [overflow-wrap:anywhere]">
+    <section key={fluxo.id} aria-label="Atividades do fluxo" className="min-w-0 flex-1 overflow-y-auto bg-gray-50 p-3 [overflow-wrap:anywhere]">
       <h2 className="mb-3 font-semibold text-gray-800">{fluxo.nome}</h2>
       {!linhas.length && <p>Abra o Mapa para adicionar atividades.</p>}
       <ol className="space-y-2">

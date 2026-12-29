@@ -435,7 +435,12 @@ function MenuAtividade({ excluir, className = "" }: { excluir: () => void; class
   useEffect(() => {
     if (!aberto) return;
     const fora = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setAberto(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && (e.stopPropagation(), setAberto(false));
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setAberto(false);
+      ref.current?.querySelector<HTMLElement>(":scope > button")?.focus();
+    };
     document.addEventListener("pointerdown", fora);
     document.addEventListener("keydown", esc, true);
     return () => {
@@ -465,7 +470,7 @@ function MenuAtividade({ excluir, className = "" }: { excluir: () => void; class
               setAberto(false);
               excluir();
             }}
-            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-red-700 hover:bg-red-50 focus:bg-red-50 focus:outline-none"
+            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-red-700 hover:bg-red-50 focus:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
           >
             <Trash2 size={14} aria-hidden="true" /> Excluir atividade
           </button>

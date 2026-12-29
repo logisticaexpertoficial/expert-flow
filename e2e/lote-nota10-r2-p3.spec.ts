@@ -96,7 +96,7 @@ test("prévia permite inspecionar, navegar, ler sugestões e abrir o relatório 
   await page.getByRole("button", { name: "Ver exemplo: as 5 frentes" }).click();
   const previa = page.getByRole("dialog", { name: "Armazém — Essenciais 80/20" });
   await expect(previa.getByText("Só visualização — nada é salvo")).toBeVisible();
-  await previa.getByLabel("Fluxo").selectOption({ label: "Expedição" });
+  await previa.getByRole("combobox", { name: "Fluxo" }).selectOption({ label: "Expedição" });
   const canvas = previa.getByTestId("previa-fluxo");
   const card = canvas.locator(".react-flow__node-etapa").first();
   await card.click();
@@ -106,7 +106,7 @@ test("prévia permite inspecionar, navegar, ler sugestões e abrir o relatório 
   await expect(painel.locator("input, textarea, select, [contenteditable=true]")).toHaveCount(0);
 
   const transformacao = await canvas.locator(".react-flow__viewport").getAttribute("style");
-  await canvas.locator(".react-flow__controls-zoomin").click();
+  await canvas.getByRole("button", { name: "Ampliar" }).click();
   await expect(canvas.locator(".react-flow__viewport")).not.toHaveAttribute("style", transformacao!);
   const posicao = await card.getAttribute("style");
   const area = await canvas.locator(".react-flow__pane").boundingBox();

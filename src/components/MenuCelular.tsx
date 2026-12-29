@@ -2,7 +2,7 @@
 
 import { foco } from "@/lib/foco";
 import { useEffect, useRef, useState } from "react";
-import { Lightbulb, MoreHorizontal, PanelRight, Plus, Search, Table2, Trash2 } from "lucide-react";
+import { HelpCircle, Lightbulb, MoreHorizontal, PanelRight, Plus, Search, Table2, Trash2 } from "lucide-react";
 import { removerProposto } from "@/lib/operacoes";
 import { usePreferencias } from "@/lib/preferencias";
 import { CADASTROS, contagemCadastro, type Cadastro, type EstadoSalvamento, useBlueprint } from "@/lib/store";
@@ -33,6 +33,7 @@ export default function MenuCelular({
 }) {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
+  const gatilho = useRef<HTMLButtonElement>(null);
   const { confirmar } = useDialogo();
   const cadastro = useBlueprint((s) => s.cadastro);
   const visao = useBlueprint((s) => s.visao);
@@ -50,7 +51,11 @@ export default function MenuCelular({
       if (caixa.current?.contains(alvo) || alvo?.closest?.("[role=dialog]")) return;
       setAberto(false);
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setAberto(false);
+      caixa.current?.querySelector<HTMLElement>(":scope > button")?.focus();
+    };
     document.addEventListener("pointerdown", fora);
     document.addEventListener("keydown", esc);
     return () => {
@@ -72,6 +77,7 @@ export default function MenuCelular({
   return (
     <div ref={caixa} className="relative shrink-0 sm:hidden" data-testid="menu-celular">
       <button
+        ref={gatilho}
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-label="Mais ações"
@@ -180,6 +186,20 @@ export default function MenuCelular({
               )}
             </div>
           )}
+          <div className="border-t py-1.5">
+            <button
+              role="menuitem"
+              onClick={fazer(() => {
+                // O item some com o menu: o foco volta ao botão "Mais ações" quando a ajuda fechar.
+                gatilho.current?.focus();
+                usePreferencias.getState().abrirAjuda(true);
+              })}
+              className={item}
+            >
+              <HelpCircle size={16} aria-hidden="true" className="text-gray-500" />
+              Ajuda e guias
+            </button>
+          </div>
           <p role="status" className={`border-t px-3 pt-1.5 text-xs ${problema ? "font-semibold text-red-600" : "text-gray-500"}`}>
             {!problema && <span aria-hidden="true" className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-economia" />}
             {textoSalvamento}

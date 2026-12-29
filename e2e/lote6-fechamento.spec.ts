@@ -193,14 +193,19 @@ test("relatório sinaliza atividade incompleta no subprocesso", async ({ page })
   await expect(page.getByTestId("relatorio-completo")).toHaveCount(0);
 });
 
-test("falha ao carregar a Visão do cliente oferece resgate dos dados", async ({ page }) => {
-  const { cliente } = exemplo();
-  await abrir(page, cliente);
-  await page.route("**/_next/static/chunks/*.js", rota => rota.abort());
-  await page.getByTitle("Visão do cliente").first().click();
-  await expect(page.getByRole("heading", { name: "Não foi possível exibir esta página" })).toBeVisible();
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Exportar dados brutos" }).click();
-  const bruto = JSON.parse(await readFile(await (await download).path(), "utf8"));
-  expect(bruto.banco.clientes[0].id).toBe(cliente.id);
+test.describe("sem service worker", () => {
+  // O cache offline entregaria o arquivo que este teste faz falhar.
+  test.use({ serviceWorkers: "block" });
+
+  test("falha ao carregar a Visão do cliente oferece resgate dos dados", async ({ page }) => {
+    const { cliente } = exemplo();
+    await abrir(page, cliente);
+    await page.route("**/_next/static/chunks/*.js", rota => rota.abort());
+    await page.getByTitle("Visão do cliente").first().click();
+    await expect(page.getByRole("heading", { name: "Não foi possível exibir esta página" })).toBeVisible();
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Exportar dados brutos" }).click();
+    const bruto = JSON.parse(await readFile(await (await download).path(), "utf8"));
+    expect(bruto.banco.clientes[0].id).toBe(cliente.id);
+  });
 });

@@ -396,12 +396,13 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
   }
   console.log("Elementos criados");
   await ligar("Início", "Receber pedido");
-  const receberId = await page.locator(".react-flow__node-etapa").filter({ hasText: "Receber pedido" }).getAttribute("data-id");
-  const decisaoId = await page.locator(".react-flow__node-decisao").filter({ hasText: "Aprovado?" }).getAttribute("data-id");
-  await expect(page.getByRole("button", { name: `Edge from ${receberId} to ${decisaoId}`, exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Conexão de Atividade Receber pedido para Decisão Aprovado?", exact: true })).toBeVisible();
   await ligar("Aprovado?", "Aprovar");
   await ligar("Aprovado?", "Revisar", true);
   await ligar("Aprovar", "Fim");
+  // Há dois "Fim" neste fluxo (nomes iguais): a ligação nova é achada pelo testid.
+  const idsDasArestas = () => page.locator(".react-flow__edge").evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!));
+  const antesDeRevisar = await idsDasArestas();
   await ligar("Revisar", "Fim");
   // A decisão entra na sequência e já recebe a ligação de entrada.
   await expect(page.locator(".react-flow__edge")).toHaveCount(10);
@@ -411,10 +412,8 @@ test("consultoria completa: cliente, cargo, sistema com logo, fluxo, proposto e 
   await expect(
     page.locator(".react-flow__edge-text").filter({ hasText: "NÃO" }),
   ).toBeVisible();
-  const revisado = page.getByRole("button", {
-    name: `Edge from ${await revisar.getAttribute("data-id")} to ${await page.getByTestId(fimNovo).getAttribute("data-id")}`,
-    exact: true,
-  });
+  const revisado = page.getByTestId((await idsDasArestas()).find((id) => !antesDeRevisar.includes(id))!);
+  await expect(revisado).toHaveAttribute("aria-label", "Conexão de Atividade Revisar para Fim");
   await revisado.dispatchEvent("click");
   await page.getByLabel("Rótulo do conector").fill("Revisado");
   await page.getByLabel("Retorno (retrabalho)").check();

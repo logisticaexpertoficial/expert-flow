@@ -63,11 +63,11 @@ export default function PaginaCompartilhar() {
     <input ref={arquivo} type="file" accept=".obp,.json,application/json" className="hidden" aria-label="Arquivo de compartilhamento" onChange={(e) => void abrirArquivo(e.target.files?.[0])} />
   );
 
-  if (estado.tipo === "carregando") return <div className="p-8 text-gray-500">Abrindo compartilhamento…</div>;
+  if (estado.tipo === "carregando") return <main id="conteudo-principal" tabIndex={-1} className="p-8 text-gray-500">Abrindo compartilhamento…</main>;
 
   if (estado.tipo !== "ok") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-100 p-6">
+      <main id="conteudo-principal" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-gray-100 p-6">
         <div className="max-w-md rounded-lg bg-white p-8 text-center shadow">
           <div className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">Expert Flow</div>
           <h1 className="mt-3 text-xl font-semibold">{estado.tipo === "erro" ? "Não foi possível abrir" : "Visão compartilhada"}</h1>
@@ -108,6 +108,7 @@ export default function PaginaCompartilhar() {
         </button>
         {seletor}
       </div>
+      <main id="conteudo-principal" tabIndex={-1}>
       <ContextoCompartilhado.Provider value>
       {pacote.semCustos ? (
         <RelatorioHoras compartilhado cliente={cliente} fluxo={fluxo} geradoEm={pacote.geradoEm} marca={pacote.consultor ?? null} />
@@ -115,6 +116,7 @@ export default function PaginaCompartilhar() {
         <RelatorioConsultoria cliente={cliente} fluxo={fluxo} somenteLeitura geradoEm={pacote.geradoEm} marca={pacote.consultor ?? null} />
       )}
       </ContextoCompartilhado.Provider>
+      </main>
     </div>
   );
 }

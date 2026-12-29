@@ -95,7 +95,7 @@ export default function MenuMais({
                   setAberto(false);
                   it.onClick();
                 }}
-                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs focus:outline-none ${it.perigo ? "text-red-700 hover:bg-red-50 focus:bg-red-50" : "text-gray-700 hover:bg-gray-100 focus:bg-gray-100"}`}
+                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${it.perigo ? "text-red-700 hover:bg-red-50 focus:bg-red-50" : "text-gray-700 hover:bg-gray-100 focus:bg-gray-100"}`}
               >
                 {Icone && <Icone size={14} aria-hidden="true" />} {it.rotulo}
               </button>

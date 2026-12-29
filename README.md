@@ -11,19 +11,61 @@ Nasceu na logística, mas funciona para qualquer processo com pessoas, sistemas 
 
 **Demo:** https://flow.logisticaexpert.com.br
 
+## Índice
+
+- [O problema](#o-problema)
+- [Telas e atalhos](#telas-e-atalhos)
+- [Guias de uso](#guias-de-uso)
+- [Funcionalidades](#funcionalidades)
+- [Privacidade: local-first](#privacidade-local-first)
+- [Backup e restauração](#backup-e-restauração)
+- [Como rodar](#como-rodar)
+- [Publicar na Vercel](#publicar-na-vercel)
+- [Arquitetura e stack](#arquitetura-e-stack)
+- [Testes](#testes)
+- [Roadmap](#roadmap)
+- [Contribuir e segurança](#contribuir-e-segurança)
+- [Licença](#licença)
+
 ## O problema
 
 Mapear o processo de um armazém quase sempre começa com uma visita, anotações, uma planilha e um desenho que ninguém atualiza depois. A dificuldade aparece na pergunta que decide o projeto: quanto custa hoje, quanto custaria depois e de onde vem a diferença?
 
 O Expert Flow junta o desenho do processo e o cálculo de custos no mesmo lugar, para que a comparação entre o jeito atual e o proposto seja feita com método e com números rastreáveis.
 
+## Telas e atalhos
+
+| Rota | O que é |
+|---|---|
+| `/` | Página inicial (landing page): apresentação, modelos prontos e privacidade. Não carrega o editor nem grava dados. |
+| `/app` | Editor completo: clientes, cadastros, desenho, tabela e Atual × Proposto. |
+| `/relatorio` | Relatório para imprimir ou salvar em PDF. |
+| `/compartilhar` | Visão somente leitura de um link ou arquivo `.obp`. |
+
+Atalhos do editor:
+
+- `/app?modelo=<id>` abre um modelo pronto como cliente de exemplo, por exemplo `/app?modelo=expedicao`. Uma cópia do mesmo modelo ainda não editada é reaberta, sem duplicar. A [lista de ids](docs/guias/visao-geral.md#atalhos-de-entrada) está no guia.
+- `/app?novo=1` abre um cliente em branco.
+
+Nenhum atalho apaga ou altera o que já está salvo.
+
+Na página inicial, o primeiro botão depende do navegador: quando há dados salvos, aparece **Continuar meu trabalho** (abre `/app`), ao lado de **Explorar exemplo pronto**, com **Começar do zero** logo abaixo. Sem dados salvos, aparecem **Explorar exemplo pronto** e **Começar do zero**.
+
+## Guias de uso
+
+1. [Visão geral](docs/guias/visao-geral.md): conceitos e telas.
+2. [Primeiros passos](docs/guias/primeiros-passos.md): do modelo à comparação de custos.
+3. [Backup e dados](docs/guias/backup-e-dados.md): exportar, importar, trocar de endereço e resgatar.
+4. [Relatório e compartilhamento](docs/guias/relatorio-e-compartilhamento.md): modelos, PDF, link e `.obp`.
+5. [Solução de problemas](docs/guias/solucao-de-problemas.md).
+
 ## Funcionalidades
 
 - **Clientes**: cada cliente tem seus cargos, sistemas, equipamentos e fluxos.
 - **Cargos e equipes**: cadastro de cargos com custo/hora.
 - **Sistemas com logo**: mensalidade e custo por uso opcionais.
-- **Desenho do fluxo**: Atividade, Início, Fim, Decisão, Subprocesso e Raia; atividades manuais, de sistema, híbridas ou automáticas.
-- **Raias** horizontais por área, cargo ou sistema.
+- **Desenho do fluxo**: Atividade, Início, Fim, Decisão, Subprocesso e Fase; atividades manuais, de sistema, híbridas ou automáticas.
+- **Fases** horizontais por área, cargo ou sistema.
 - **Subprocessos** que apontam para outro fluxo do mesmo cliente.
 - **Atual × Proposto**: crie o Proposto a partir do Atual e compare custos, horas e diferenças por atividade.
 - **Oportunidades de automação**: ranking das atividades com maior potencial de análise.
@@ -37,6 +79,17 @@ O Expert Flow junta o desenho do processo e o cálculo de custos no mesmo lugar,
 ## Privacidade: local-first
 
 Os dados ficam apenas no navegador de quem usa (IndexedDB). Não há servidor nem login, e nenhum dado é enviado, com uma exceção opcional: se você conectar a IA, o texto que confirmar é enviado ao OpenRouter. Faça backup exportando o arquivo JSON com frequência. O IndexedDB é separado por origem (esquema, domínio e porta): ao trocar de endereço, exporte o backup no endereço antigo e importe no novo.
+
+## Backup e restauração
+
+- **Armazenamento 100% local.** Clientes, cadastros e fluxos ficam no IndexedDB do navegador. Não há cópia em servidor.
+- **Separação por origem.** `http` ou `https`, domínio e porta definem a origem; cada uma tem seus próprios dados, assim como cada navegador, perfil e aparelho.
+- **Exportar.** No seletor de cliente: **Exportar tudo (JSON)** ou o ícone **Exportar backup deste cliente**.
+- **Restaurar.** No mesmo menu: **Importar backup**. Nada é apagado; cliente repetido entra como cópia "(importado)".
+- **Compatibilidade.** São aceitos backups da v0.3 em diante, da v0.2 (convertidos na hora) e o formato antigo da v0.1. Um arquivo de versão mais nova do app gera aviso.
+- **Fora do backup.** Sua marca e **Meus modelos** vão por **Exportar pacote** (em **Modelos por área**).
+
+Passo a passo e resgate em [Backup e dados](docs/guias/backup-e-dados.md); estrutura do arquivo em [docs/formato-obp.md](docs/formato-obp.md).
 
 ## Como rodar
 
@@ -60,7 +113,7 @@ Build estático (HTML/CSS/JS em `out/`, para hospedagem sem Node, como a Vercel)
 NEXT_OUTPUT=export npm run build
 ```
 
-Na Vercel, o `vercel.json` da raiz define o build estático (`NEXT_OUTPUT=export npm run build`, saída `out/`), as rotas limpas `/relatorio` e `/compartilhar` e os cabeçalhos de segurança. No modo estático o Next não envia esses cabeçalhos; em outro servidor estático, configure-os no host. Veja [docs/producao.md](docs/producao.md).
+Na Vercel, o `vercel.json` da raiz define o build estático (`NEXT_OUTPUT=export npm run build`, saída `out/`), as rotas limpas `/app`, `/relatorio` e `/compartilhar` e os cabeçalhos de segurança. No modo estático o Next não envia esses cabeçalhos; em outro servidor estático, configure-os no host. Veja [docs/producao.md](docs/producao.md).
 
 ## Publicar na Vercel
 
@@ -68,7 +121,7 @@ Na Vercel, o `vercel.json` da raiz define o build estático (`NEXT_OUTPUT=export
 2. Build Command: `NEXT_OUTPUT=export npm run build`; Output Directory: `out` (já definidos no `vercel.json`).
 3. Aponte o domínio desejado (produção: https://flow.logisticaexpert.com.br) para o projeto.
 
-O mesmo conteúdo de `out/` também funciona em qualquer outro servidor de arquivos estáticos, desde que `/relatorio` e `/compartilhar` sejam servidos a partir de `relatorio.html` e `compartilhar.html` e os cabeçalhos de segurança sejam configurados no host.
+O mesmo conteúdo de `out/` também funciona em qualquer outro servidor de arquivos estáticos, desde que `/app`, `/relatorio` e `/compartilhar` sejam servidos a partir de `app.html`, `relatorio.html` e `compartilhar.html` e os cabeçalhos de segurança sejam configurados no host.
 
 ## Arquitetura e stack
 
@@ -77,7 +130,7 @@ O mesmo conteúdo de `out/` também funciona em qualquer outro servidor de arqui
 - Persistência local em IndexedDB.
 - `src/lib/`: cálculos, migração, validação, backup, geometria, raias, subprocessos e oportunidades.
 - `src/components/`: canvas, cadastros, painéis e análise.
-- `src/app/relatorio/` e `src/app/compartilhar/`: relatório imprimível e visão compartilhada somente leitura.
+- `src/app/`: página inicial (`/`), editor (`/app`), relatório imprimível (`/relatorio`) e visão compartilhada somente leitura (`/compartilhar`).
 
 Mais detalhes em [docs/arquitetura.md](docs/arquitetura.md), [docs/formulas-financeiras.md](docs/formulas-financeiras.md) e [docs/formato-obp.md](docs/formato-obp.md).
 
@@ -105,4 +158,4 @@ Leia [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de conduta](CODE_OF_CONDUCT
 
 ## Licença
 
-[MIT](LICENSE) © 2026 Adolpho Neto (Logística Expert).
+[MIT](LICENSE) © 2026 Adolpho Neto (LogisticaExpert).

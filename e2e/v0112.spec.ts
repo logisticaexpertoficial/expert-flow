@@ -77,7 +77,7 @@ test("alças ficam ocultas em repouso e aparecem no hover, na seleção e ao con
   await page.mouse.down();
   await page.mouse.move(b.x, b.y, { steps: 14 });
   await page.mouse.up();
-  await expect(page.locator('.react-flow__edge[aria-label="Edge from decisao to subprocesso"]')).toHaveCount(1);
+  await expect(page.locator('.react-flow__edge[aria-label="Conexão de Decisão para Subprocesso"]')).toHaveCount(1);
 });
 
 test("no canvas, nenhuma ligação dos modelos prontos atravessa card", async ({ page }) => {

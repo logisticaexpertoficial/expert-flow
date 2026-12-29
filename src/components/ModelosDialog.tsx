@@ -345,7 +345,7 @@ export default function ModelosDialog() {
           )}
           <div className={relatorioPrevia ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
             {cenarioPrevia === "comparativo" ? (
-              <div className="min-h-0 flex-1 overflow-auto p-4"><Comparativo fluxo={fluxoPrevia} cliente={previa.cliente} /></div>
+              <div className="min-h-0 flex-1 overflow-auto p-4"><Comparativo fluxo={fluxoPrevia} cliente={previa.cliente} tituloComo="h3" /></div>
             ) : (
               <PreviaFluxo key={`${fluxoPrevia.id}-${cenarioPrevia}`} fluxo={fluxoPrevia} cliente={previa.cliente}
                 nomeCenario={cenarioPrevia} abrirFluxo={(id) => abrirFluxoPrevia(previa, id)}
@@ -414,7 +414,7 @@ export default function ModelosDialog() {
                       <span className="rounded-full bg-blue-50 px-2 py-0.5 text-micro font-medium text-blue-700">{pacote.fluxos} fluxos</span>
                     </div>
                     <h4 className="mt-2.5 text-destaque font-semibold leading-snug text-gray-900">As 5 frentes de uma vez</h4>
-                    <p className="mt-1 text-sm leading-relaxed text-gray-600">Recebimento, armazenagem, picking, inventário e expedição no mesmo cliente.</p>
+                    <p className="mt-1 text-sm leading-relaxed text-gray-600">Recebimento, armazenagem, separação, inventário e expedição no mesmo cliente.</p>
                     <p className="mt-3 text-xs tabular-nums text-economia">Economia somada {formatarBRL(pacote.economiaMensal, "mês")}</p>
                     <div aria-hidden="true" className="flex-1" />
                     <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-blue-100 pt-3">

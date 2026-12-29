@@ -1,5 +1,43 @@
 # Histórico de versões
 
+## [0.14.0] - 2026-12-29
+
+Lote nota 10 (PT-BR), em seis frentes.
+
+### Base de qualidade
+
+- Página 404 em português e textos da interface sem termos em inglês, com novo [guia de estilo](docs/guia-de-estilo-ptbr.md) e glossário ampliado.
+- No celular, o cabeçalho da página inicial fica sempre em duas linhas e não cobre a seção aberta.
+- Os botões de zoom da prévia de modelos aparecem em português.
+- O arquivo de backup do modelo de armazém foi regenerado e pode ser importado, com os termos em PT-BR.
+
+### Documentação
+
+- Cinco [guias de uso](docs/guias/visao-geral.md) e README com índice, rotas, atalhos, backup e restauração.
+- Documentos de arquitetura, produção, formato de arquivo e design revisados.
+
+### Ajuda e acabamento
+
+- "Ajuda e guias" dentro do app, com atalhos de teclado.
+- Prévia da página inicial ao compartilhar o endereço, `robots.txt` e `sitemap.xml`.
+- O relatório e o link compartilhado cabem na largura do celular.
+
+### Acessibilidade
+
+- Ajustes com referência na WCAG 2.2 AA nas quatro rotas: "Pular para o conteúdo", foco devolvido, contraste, movimento reduzido e anúncios no desenho. O que foi e o que não foi verificado está em [docs/acessibilidade.md](docs/acessibilidade.md).
+
+### Arquivos e uso sem internet
+
+- O app abre sem internet depois da primeira visita e avisa "Nova versão disponível", sem recarregar sozinho.
+- Manifest e ícones do app.
+- JSON Schemas do backup e do compartilhamento em [docs/schema/](docs/schema/backup.schema.json).
+
+### Comunidade e padronização
+
+- A marca aparece sempre como LogisticaExpert.
+- Os arquivos de backup baixados passam a se chamar `expert-flow-*`. Backups antigos `blueprint-*.json` continuam abrindo.
+- Licenças de terceiros em [ATTRIBUTION.md](ATTRIBUTION.md); guia de contribuição, política de segurança e modelos de pull request e issue revisados.
+
 ## [0.13.0] - 2026-12-28
 
 Página inicial.
@@ -96,7 +134,9 @@ Leitura sem ambiguidade.
 - A barra superior se adapta à largura disponível. Os selos indicam atividades novas em qualquer zoom e o aviso de desfazer não reaparece ao voltar do relatório.
 - Ajustes na validação de campos, na calculadora de custo por hora e nos diagnósticos e indicadores do relatório.
 
-## 0.10.1 — IA à vista e celular real
+## [0.10.1] - 2026-12-22
+
+**IA à vista e celular real**
 
 ### IA
 
@@ -122,7 +162,9 @@ Leitura sem ambiguidade.
 
 As fórmulas, os dados salvos, os backups e os links não mudam.
 
-## 0.10.0 — IA opcional no Rascunho
+## [0.10.0] - 2026-12-22
+
+**IA opcional no Rascunho**
 
 - **Organizar com IA** (Rascunho a partir de texto): transforma conversa, transcrição ou anotação no formato que o app já lê, e lista o que falta perguntar. A prévia e a revisão continuam as mesmas; nada entra no desenho sem confirmação.
 - **Conectar em um clique** com a conta do próprio usuário no OpenRouter. Sem servidor. A chave some ao fechar a aba, a menos que a pessoa marque "Lembrar neste computador", e nunca entra em backup, link ou `.obp`.
@@ -157,7 +199,9 @@ Sem conectar a IA, tudo funciona como antes, inclusive offline.
 - Em notebooks, o estado do salvamento não fica mais por cima dos botões do topo, e o nome do fluxo voltou a aparecer.
 - A edição no card cabe inteira na tela, mesmo com uma lista aberta.
 
-## 0.9.0 — números confiáveis e entrega sem surpresa
+## [0.9.0] - 2026-12-22
+
+**Números confiáveis e entrega sem surpresa**
 
 ### Corrigido
 - **Números no padrão brasileiro em todos os campos.** "1.000" em Vezes/mês era lido como 1, e "1.200" em custo/hora como R$ 1,20, sem aviso. Agora há um único leitor (`lerNumero`), usado também pelo rascunho por texto.
@@ -185,7 +229,9 @@ Sem conectar a IA, tudo funciona como antes, inclusive offline.
 
 Fórmulas financeiras (`src/lib/custos.ts`) inalteradas.
 
-## 0.8.0 — correções e auditoria independente
+## [0.8.0] - 2026-12-22
+
+**Correções e auditoria independente**
 
 - Modelos e textos deixam de citar entidades externas de mercado.
 

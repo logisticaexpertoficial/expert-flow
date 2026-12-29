@@ -2,12 +2,12 @@
 
 ## Como reportar uma vulnerabilidade
 
-**Não abra issue pública.** Envie o relato de forma privada ao mantenedor (Adolpho Neto):
+**Nunca publique detalhes da falha** em issue, pull request ou discussão. Envie o relato de forma privada ao mantenedor (Adolpho Neto):
 
-- pelo recurso **Security Advisories** do GitHub (aba *Security* → *Report a vulnerability*), quando o repositório estiver publicado; ou
-- diretamente ao mantenedor, pelo canal combinado, até o repositório ser publicado.
+1. **Relato privado do GitHub:** aba *Security* → *Report a vulnerability* ([abrir relato privado](https://github.com/logisticaexpertoficial/expert-flow/security/advisories/new)).
+2. **Se esse botão não aparecer ou o link não abrir o formulário** (o recurso pode não estar ativado): abra uma [issue com o modelo "Pedido de canal privado"](https://github.com/logisticaexpertoficial/expert-flow/issues/new?template=canal-privado.md), **sem nenhum detalhe da falha**. Ela serve só para o mantenedor combinar com você um canal privado.
 
-Inclua: o que acontece, passos para reproduzir, versão do app e o impacto que você enxerga. Não inclua dados reais de clientes.
+No relato privado, inclua: o que acontece, passos para reproduzir, versão do app e o impacto que você enxerga. Não inclua dados reais de clientes.
 
 Meta de resposta: confirmação em até 7 dias corridos.
 

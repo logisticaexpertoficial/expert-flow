@@ -43,7 +43,7 @@ test("classifica uma atividade no painel, atualiza o ícone e desfaz a escolha",
   await expect(seletor.locator("option:checked")).toHaveText("Manual (sugerido)");
 
   await seletor.selectOption("envio");
-  const envio = card.getByRole("img", { name: "Tipo: Envio / handoff", exact: true });
+  const envio = card.getByRole("img", { name: "Tipo: Envio / passagem", exact: true });
   await expect(envio).toBeVisible();
 
   await seletor.blur();

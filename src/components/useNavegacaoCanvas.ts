@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getNodesBounds,getViewportForBounds, useNodesInitialized, useStoreApi, useReactFlow, type Node } from "reactflow";
 
+import { duracaoAnimacao } from "@/lib/movimento";
 import { useBlueprint } from "@/lib/store";
 import { tamanhoNo } from "@/lib/elementos";
 import { areasSemCantos, cobreElemento, enquadramentoAbertura, enquadramentoInicio, enquadramentoLivre,MARGEM_CONSOLIDADO, ALTURA_PALETA, MARGEM_PALETA, ZOOM_ABERTURA_MINIMO_CELULAR, ZOOM_MINIMO } from "@/lib/lod";
@@ -116,7 +117,7 @@ export function useNavegacaoCanvas(fluxo: Fluxo | null | undefined, cenario: Cen
   const setViewport = useCallback((vp: Parameters<typeof aplicar>[0], opcoes?: { duration: number }) => {
     if (!dimensoesValidas(lojaFluxo.getState()) || !viewportValido(vp)) return;
     if (opcoes?.duration && !viewportValido(getViewport())) return;
-    aplicar(vp, opcoes);
+    aplicar(vp, opcoes && { duration: duracaoAnimacao(opcoes.duration) });
   }, [aplicar, getViewport, lojaFluxo]);
   const nosProntos = useNodesInitialized();
   /** Montagem do desenho ainda sem o ajuste de abertura legível (incrementa no onInit). */

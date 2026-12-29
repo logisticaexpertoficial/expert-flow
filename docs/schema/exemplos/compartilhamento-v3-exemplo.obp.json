@@ -1,0 +1,504 @@
+{
+  "app": "ops-blueprint-br",
+  "tipo": "compartilhamento",
+  "versao": 3,
+  "geradoEm": "2026-12-29T12:00:00.000Z",
+  "fluxoId": "flx-recebimento",
+  "cliente": {
+    "id": "cli-exemplo",
+    "nome": "Armazém Exemplo",
+    "exemplo": true,
+    "origemModelo": "recebimento",
+    "cargos": [
+      {
+        "id": "cargo-conferente",
+        "nome": "Conferente",
+        "exemplo": true,
+        "custoHora": 0,
+        "pessoas": 4
+      },
+      {
+        "id": "cargo-auxiliar",
+        "nome": "Auxiliar de armazém",
+        "custoHora": 0,
+        "pendente": true
+      }
+    ],
+    "sistemas": [
+      {
+        "id": "sis-wms",
+        "nome": "WMS",
+        "exemplo": true,
+        "logo": null,
+        "custoMensal": 0,
+        "custoPorUso": null
+      }
+    ],
+    "recursos": [
+      {
+        "id": "rec-coletor",
+        "nome": "Coletor de dados",
+        "exemplo": true,
+        "tipo": "outro",
+        "tipoPersonalizado": "Coletor robusto",
+        "quantidade": 3,
+        "horasPrevistas": 120,
+        "modoCusto": "mensal",
+        "custoHora": null,
+        "custoMensal": null,
+        "horasReferencia": null,
+        "notas": "Locação com manutenção inclusa."
+      }
+    ],
+    "tiposRecurso": [
+      {
+        "id": "empilhadeira",
+        "nome": "Empilhadeira"
+      },
+      {
+        "id": "outro",
+        "nome": "Outro"
+      }
+    ],
+    "fluxos": [
+      {
+        "id": "flx-recebimento",
+        "nome": "Recebimento",
+        "exemplo": true,
+        "atual": {
+          "nodes": [
+            {
+              "id": "raia-doca",
+              "type": "raia",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "data": {
+                "label": "Doca",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual",
+                "raiaTipo": "area",
+                "raiaRefId": null
+              },
+              "width": 1300,
+              "height": 260,
+              "zIndex": -1,
+              "style": {
+                "width": 1300,
+                "height": 260
+              }
+            },
+            {
+              "id": "inicio",
+              "type": "inicio",
+              "position": {
+                "x": 40,
+                "y": 120
+              },
+              "data": {
+                "label": "Início",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual"
+              }
+            },
+            {
+              "id": "conferir",
+              "type": "etapa",
+              "position": {
+                "x": 200,
+                "y": 80
+              },
+              "data": {
+                "label": "Conferir nota fiscal",
+                "tempoMinutos": 15,
+                "frequenciaMensal": 300,
+                "cargoId": "cargo-conferente",
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual",
+                "envolvidosIds": [
+                  "cargo-auxiliar"
+                ],
+                "recursoIds": [
+                  "rec-coletor"
+                ],
+                "tipoAtividade": "decisao",
+                "observacao": "Conferir pela chave de acesso.",
+                "exemplo": true
+              },
+              "parentNode": "raia-doca",
+              "raiaId": "raia-doca",
+              "raiaCargoId": "cargo-conferente",
+              "raiaSistemaId": null
+            },
+            {
+              "id": "ok",
+              "type": "decisao",
+              "position": {
+                "x": 460,
+                "y": 120
+              },
+              "data": {
+                "label": "Nota confere?",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual"
+              }
+            },
+            {
+              "id": "armazenar",
+              "type": "subprocesso",
+              "position": {
+                "x": 700,
+                "y": 120
+              },
+              "data": {
+                "label": "Armazenar",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual",
+                "fluxoRefId": "flx-armazenagem"
+              }
+            },
+            {
+              "id": "fim",
+              "type": "fim",
+              "position": {
+                "x": 1000,
+                "y": 120
+              },
+              "data": {
+                "label": "Fim",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual"
+              }
+            },
+            {
+              "id": "etiquetar",
+              "type": "etapa",
+              "position": {
+                "x": 460,
+                "y": 220
+              },
+              "data": {
+                "label": "Etiquetar volumes",
+                "tempoMinutos": 5,
+                "frequenciaMensal": 300,
+                "cargoId": "cargo-auxiliar",
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual",
+                "aposProposto": true
+              }
+            }
+          ],
+          "edges": [
+            {
+              "id": "lig-inicio-conferir",
+              "source": "inicio",
+              "target": "conferir",
+              "data": {
+                "rotulo": "",
+                "tipo": "normal"
+              },
+              "animated": false
+            },
+            {
+              "id": "lig-conferir-ok",
+              "source": "conferir",
+              "target": "ok",
+              "data": {
+                "rotulo": "",
+                "tipo": "normal"
+              }
+            },
+            {
+              "id": "lig-ok-armazenar",
+              "source": "ok",
+              "target": "armazenar",
+              "data": {
+                "rotulo": "Sim",
+                "tipo": "normal"
+              },
+              "sourceHandle": "sim",
+              "targetHandle": null
+            },
+            {
+              "id": "lig-ok-conferir",
+              "source": "ok",
+              "target": "conferir",
+              "data": {
+                "rotulo": "Não",
+                "tipo": "retorno"
+              }
+            },
+            {
+              "id": "lig-armazenar-fim",
+              "source": "armazenar",
+              "target": "fim",
+              "data": {
+                "rotulo": "",
+                "tipo": "normal"
+              }
+            }
+          ]
+        },
+        "proposto": {
+          "nodes": [
+            {
+              "id": "raia-doca",
+              "type": "raia",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "data": {
+                "label": "Doca",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual",
+                "raiaTipo": "area",
+                "raiaRefId": null
+              },
+              "width": 1300,
+              "height": 260,
+              "zIndex": -1,
+              "style": {
+                "width": 1300,
+                "height": 260
+              }
+            },
+            {
+              "id": "inicio",
+              "type": "inicio",
+              "position": {
+                "x": 40,
+                "y": 120
+              },
+              "data": {
+                "label": "Início",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual"
+              }
+            },
+            {
+              "id": "conferir",
+              "type": "etapa",
+              "position": {
+                "x": 200,
+                "y": 80
+              },
+              "data": {
+                "label": "Conferir nota fiscal",
+                "tempoMinutos": 6,
+                "frequenciaMensal": 300,
+                "cargoId": "cargo-conferente",
+                "custoHoraManual": null,
+                "sistemaIds": [
+                  "sis-wms"
+                ],
+                "modo": "hibrida",
+                "envolvidosIds": [
+                  "cargo-auxiliar"
+                ],
+                "recursoIds": [
+                  "rec-coletor"
+                ],
+                "tipoAtividade": "decisao",
+                "observacao": "Conferir pela chave de acesso.",
+                "sugestaoAplicada": {
+                  "id": "sug-coletor",
+                  "titulo": "Conferir com coletor",
+                  "antes": {
+                    "tempoMinutos": 15,
+                    "modo": "manual"
+                  },
+                  "depois": {
+                    "tempoMinutos": 6,
+                    "modo": "hibrida"
+                  }
+                }
+              },
+              "parentNode": "raia-doca",
+              "raiaId": "raia-doca",
+              "raiaCargoId": "cargo-conferente",
+              "raiaSistemaId": null
+            },
+            {
+              "id": "ok",
+              "type": "decisao",
+              "position": {
+                "x": 460,
+                "y": 120
+              },
+              "data": {
+                "label": "Nota confere?",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual"
+              }
+            },
+            {
+              "id": "armazenar",
+              "type": "subprocesso",
+              "position": {
+                "x": 700,
+                "y": 120
+              },
+              "data": {
+                "label": "Armazenar",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual",
+                "fluxoRefId": "flx-armazenagem"
+              }
+            },
+            {
+              "id": "fim",
+              "type": "fim",
+              "position": {
+                "x": 1000,
+                "y": 120
+              },
+              "data": {
+                "label": "Fim",
+                "tempoMinutos": 0,
+                "frequenciaMensal": 0,
+                "cargoId": null,
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "id": "lig-inicio-conferir",
+              "source": "inicio",
+              "target": "conferir",
+              "data": {
+                "rotulo": "",
+                "tipo": "normal"
+              },
+              "animated": false
+            },
+            {
+              "id": "lig-conferir-ok",
+              "source": "conferir",
+              "target": "ok",
+              "data": {
+                "rotulo": "",
+                "tipo": "normal"
+              }
+            },
+            {
+              "id": "lig-ok-armazenar",
+              "source": "ok",
+              "target": "armazenar",
+              "data": {
+                "rotulo": "Sim",
+                "tipo": "normal"
+              },
+              "sourceHandle": "sim",
+              "targetHandle": null
+            },
+            {
+              "id": "lig-ok-conferir",
+              "source": "ok",
+              "target": "conferir",
+              "data": {
+                "rotulo": "Não",
+                "tipo": "retorno"
+              }
+            },
+            {
+              "id": "lig-armazenar-fim",
+              "source": "armazenar",
+              "target": "fim",
+              "data": {
+                "rotulo": "",
+                "tipo": "normal"
+              }
+            }
+          ]
+        },
+        "estadoProposto": "em_validacao",
+        "premissas": "Volume médio de 300 notas por mês.",
+        "criadoEm": "2026-12-29T12:00:00.000Z",
+        "atualizadoEm": "2026-12-29T12:00:00.000Z"
+      },
+      {
+        "id": "flx-armazenagem",
+        "nome": "Armazenagem",
+        "atual": {
+          "nodes": [
+            {
+              "id": "guardar",
+              "type": "etapa",
+              "position": {
+                "x": 80,
+                "y": 80
+              },
+              "data": {
+                "label": "Guardar no endereço",
+                "tempoMinutos": 12,
+                "frequenciaMensal": 300,
+                "cargoId": "cargo-auxiliar",
+                "custoHoraManual": null,
+                "sistemaIds": [],
+                "modo": "manual"
+              }
+            }
+          ],
+          "edges": []
+        },
+        "proposto": null,
+        "premissas": "",
+        "criadoEm": "2026-12-29T12:00:00.000Z",
+        "atualizadoEm": "2026-12-29T12:00:00.000Z"
+      }
+    ],
+    "criadoEm": "2026-12-29T12:00:00.000Z",
+    "atualizadoEm": "2026-12-29T12:00:00.000Z"
+  },
+  "semCustos": true,
+  "consultor": {
+    "nome": "Consultor Exemplo",
+    "empresa": "Consultoria Exemplo",
+    "contato": "contato@example.com",
+    "logo": null
+  },
+  "leve": true
+}

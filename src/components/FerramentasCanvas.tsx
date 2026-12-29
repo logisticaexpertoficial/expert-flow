@@ -185,7 +185,7 @@ export function Ferramentas({ cliente, cenario, temProposto, conectando, onConec
             onClick={() => setLegenda((v) => !v)}
             aria-expanded={legenda}
             aria-label="Legenda"
-            title="Legenda das cores, ícones e marcas dos cards"
+            title="Legenda das cores, ícones e marcas dos cartões"
             className={`rounded-md p-1 ${legenda ? "bg-blue-50 text-blue-700" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`}
           >
             <Info size={14} aria-hidden="true" />
@@ -226,7 +226,7 @@ export function LegendaPontos({ marcas, cliente, cenario, temHandoff = false }: 
   if (!marcas.length && !cargos.length && !temHandoff) return null;
   return (
     <ul
-      aria-label="Legenda dos pontos dos cards"
+      aria-label="Legenda dos pontos dos cartões"
       data-testid="legenda-pontos"
       className="nowheel flex max-w-[min(40rem,calc(100vw-22rem))] flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-white/95 px-2 py-1 text-micro text-gray-600 shadow-sm"
     >
@@ -250,7 +250,7 @@ function Legenda({ temProposto }: { temProposto: boolean }) {
   const marcas = ["so-atual", "so-proposto", "alterada"] as const;
   return (
     <div role="region" aria-label="Legenda do desenho" className="nowheel pointer-events-auto max-h-[50dvh] w-60 overflow-y-auto rounded-lg border bg-white p-2.5 text-gray-600 shadow-lg">
-      <p className="mb-1 font-medium text-gray-800">Modo (cor da borda e do fundo do card)</p>
+      <p className="mb-1 font-medium text-gray-800">Modo (cor da borda e do fundo do cartão)</p>
       <ul className="grid grid-cols-2 gap-1">
         {ORDEM_MODOS.map((m) => (
           <li key={m} className="flex items-center gap-1" title={INFO_MODO[m].descricao}>
@@ -286,7 +286,7 @@ function Legenda({ temProposto }: { temProposto: boolean }) {
         </li>
       </ul>
       {/* A7 — alinhada ao card (A4): valor = custo direto; ponto âmbar = falta dado; conexões (A5). */}
-      <p className="mb-1 mt-2 font-medium text-gray-800">{ROTULO_CUSTO_CARD} (valor no card)</p>
+      <p className="mb-1 mt-2 font-medium text-gray-800">{ROTULO_CUSTO_CARD} (valor no cartão)</p>
       <ul className="space-y-1">
         <li title={REGRA_CUSTO_CARD}>Pessoas + uso de sistemas, por mês. Equipamentos e mensalidades contam 1× no fluxo.</li>
         <li className="flex items-center gap-1.5">
@@ -301,7 +301,7 @@ function Legenda({ temProposto }: { temProposto: boolean }) {
         </li>
         <li className="flex items-center gap-1.5">
           <svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="16" y2="4" stroke="#64748b" strokeWidth="1.75" strokeDasharray="4 3" /><path d="M15 0 L22 4 L15 8 Z" fill="#64748b" /></svg>
-          Tracejado: retorno (volta a uma etapa)
+          Tracejado: retorno (volta a uma atividade)
         </li>
         <li className="flex items-center gap-1.5"><kbd className="rounded-md border bg-gray-50 px-1">C</kbd> conecta por dois cliques</li>
       </ul>
@@ -310,7 +310,7 @@ function Legenda({ temProposto }: { temProposto: boolean }) {
 }
 
 const CHAVE_DICA = "opsbp:dica-pan:v1";
-const TEXTO_DICA = "Espaço + arrastar para mover · roda: zoom · trackpad: dois dedos movem · duplo clique: renomear atividade";
+const TEXTO_DICA = "Espaço + arrastar para mover · roda: zoom · touchpad: dois dedos movem · duplo clique: renomear atividade";
 
 /**
  * Dica de navegação no rodapé do canvas. A7 — aberta só no primeiro uso; depois de fechada

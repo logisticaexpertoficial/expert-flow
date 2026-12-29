@@ -26,6 +26,7 @@ import AtalhosCadastro from "@/components/AtalhosCadastro";
 import MenuCelular from "@/components/MenuCelular";
 import { usePreferencias } from "@/lib/preferencias";
 import { useBlueprint, useClienteAtual, useFluxoAtual } from "@/lib/store";
+import { useCelular } from "@/components/useCelular";
 import { useIA } from "@/lib/ia/estado";
 import { lerEntrada, semEntrada } from "@/lib/entrada";
 import dynamic from "next/dynamic";
@@ -67,6 +68,7 @@ export default function Editor() {
   const cliente = useClienteAtual();
   const fluxo = useFluxoAtual();
   const nav = usePreferencias((s) => s.nav);
+  const celular = useCelular();
   const carregarLayout = usePreferencias((s) => s.carregar);
   const alternarLayout = usePreferencias((s) => s.alternar);
 
@@ -156,24 +158,24 @@ export default function Editor() {
     return () => window.removeEventListener("keydown", tecla);
   }, []);
 
-  if (carregamento === "carregando") return <div className="p-8 text-gray-500">Carregando…</div>;
+  if (carregamento === "carregando") return <main id="conteudo-principal" tabIndex={-1} className="p-8 text-gray-500">Carregando…</main>;
   if (carregamento === "erro") {
     return (
-      <div className="p-8 max-w-xl">
+      <main id="conteudo-principal" tabIndex={-1} className="p-8 max-w-xl">
         <h1 className="text-lg font-semibold text-red-700 mb-2">Não foi possível ler os dados salvos</h1>
         <p className="text-sm text-gray-700 mb-2">
           Para proteger seus dados, nada será gravado até o problema ser resolvido.
         </p>
         <pre className="text-xs bg-gray-100 p-3 rounded-md whitespace-pre-wrap">{erro}</pre>
         <RecuperarDados />
-      </div>
+      </main>
     );
   }
 
   return (
     <div className="relative flex h-dvh">
       {nav && <Sidebar onboardingVisivel={mostrarOnboarding} />}
-      <main className="flex-1 flex flex-col min-w-0">
+      <main id="conteudo-principal" tabIndex={-1} inert={nav && celular} className="flex-1 flex flex-col min-w-0">
         {textoLongo && <p role="status" className="bg-amber-50 px-3 text-sm">Há textos salvos acima de 10.000 caracteres. Foram preservados; exporte um backup antes de editar.</p>}
         {/* Barra única: navegação ([), onde estou (cliente / fluxo), controles do fluxo e salvamento.
             v0.7.0 — no celular, 1 linha: ☰ · fluxo · cenário · ⋯ (o resto mora no menu "Mais ações"). */}
@@ -187,8 +189,8 @@ export default function Editor() {
           >
             <Menu size={18} aria-hidden="true" />
           </button>
-          <h1 className={`min-w-0 max-w-[20rem] max-xl:max-w-[7rem] shrink truncate text-sm font-semibold text-gray-500 ${cliente && fluxo && nav ? "sm:max-2xl:sr-only" : ""} ${cliente && fluxo && !nav ? "max-2xl:max-w-[11rem]" : ""} ${cliente && fluxo ? "max-sm:hidden" : "max-sm:flex-1"}`} title={cliente?.nome}>
-            {cliente ? <button title="Visão do cliente" onClick={() => useBlueprint.getState().selecionar({ fluxoId: null, etapaSelecionadaId: null })}>{cliente.nome}</button> : "Nenhum cliente selecionado"}
+          <h1 className={`min-w-0 max-w-[20rem] max-xl:max-w-[7rem] shrink truncate text-sm font-semibold text-gray-500 ${cliente && fluxo && nav ? "sm:max-2xl:sr-only sm:max-2xl:focus-within:not-sr-only" : ""} ${cliente && fluxo && !nav ? "max-2xl:max-w-[11rem]" : ""} ${cliente && fluxo ? "max-sm:sr-only" : "max-sm:flex-1"}`} title={cliente?.nome}>
+            {!cliente ? "Nenhum cliente selecionado" : celular && fluxo ? cliente.nome : <button title="Visão do cliente" onClick={() => useBlueprint.getState().selecionar({ fluxoId: null, etapaSelecionadaId: null })}>{cliente.nome}</button>}
           </h1>
           {cliente?.exemplo && !fluxo && <SeloExemplo />}
           {cliente && (
@@ -224,7 +226,7 @@ export default function Editor() {
               </>
             ) : textoSalvamento}
             {salvamento === "outra-aba" && dados && (
-              <button className="ml-2 underline" onClick={() => baixarJSON("blueprint-esta-aba.json", gerarBackup(dados.clientes, "tudo"))}>
+              <button className="ml-2 underline" onClick={() => baixarJSON("expert-flow-esta-aba.json", gerarBackup(dados.clientes, "tudo"))}>
                 Exportar esta aba
               </button>
             )}

@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { foco } from "@/lib/foco";
+import { useDevolverFoco } from "./useDevolverFoco";
 
 /** Vale só para o gesto em curso: se ele virar arrasto (sem clique), o próximo toque desarma. */
 function engolirProximoClique() {
@@ -21,6 +22,7 @@ function engolirProximoClique() {
  */
 export default function FolhaCelular({ titulo, testId, fechar, children }: { titulo: string; testId: string; fechar: () => void; children: ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null);
+  useDevolverFoco();
   useEffect(() => {
     caixa.current?.focus({ preventScroll: true });
     const fora = (e: PointerEvent) => {

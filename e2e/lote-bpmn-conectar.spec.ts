@@ -91,7 +91,7 @@ for (const zoom of [0.5, 0.82, 1]) {
     await expect(page.getByTestId("dica-conectar")).toContainText("clique no destino");
     await no(page, "b").click();
     await expect(arestas(page)).toHaveCount(1);
-    await expect(arestas(page).first()).toHaveAttribute("aria-label", "Edge from a to b");
+    await expect(arestas(page).first()).toHaveAttribute("aria-label", "Conexão de Atividade Receber para Atividade Conferir");
     await expect(page.locator(".origem-conexao")).toHaveCount(0);
     await expect(page.getByTestId("dica-conectar")).toContainText("clique na origem");
     await expect(page.getByRole("complementary", { name: "Painel lateral" })).toHaveCount(0);
@@ -104,14 +104,14 @@ for (const zoom of [0.5, 0.82, 1]) {
       no(page, "c").locator(".react-flow__handle.target.react-flow__handle-left"),
     );
     await expect(arestas(page)).toHaveCount(2);
-    await expect(page.locator('.react-flow__edge[aria-label="Edge from a to c"]')).toHaveCount(1);
+    await expect(page.locator('.react-flow__edge[aria-label="Conexão de Atividade Receber para Atividade Registrar"]')).toHaveCount(1);
     await arrastar(
       page,
       no(page, "b").locator('.react-flow__handle.source[data-handleid="baixo-s"]'),
       no(page, "c").locator('.react-flow__handle.target[data-handleid="topo"]'),
     );
     await expect(arestas(page)).toHaveCount(3);
-    await expect(page.locator('.react-flow__edge[aria-label="Edge from b to c"]')).toHaveCount(1);
+    await expect(page.locator('.react-flow__edge[aria-label="Conexão de Atividade Conferir para Atividade Registrar"]')).toHaveCount(1);
   });
 }
 
@@ -141,14 +141,14 @@ test("Esc sai do modo e limpa a origem, e o duplo clique no modo não abre ediç
 test("reconecta a ponta de uma aresta existente e Ctrl+Z restaura a ligação", async ({ page }) => {
   await abrir(page, "retorno");
   const aresta = page.getByTestId("rf__edge-lig-ab");
-  await expect(aresta).toHaveAttribute("aria-label", "Edge from a to b");
+  await expect(aresta).toHaveAttribute("aria-label", "Conexão de Atividade Receber para Atividade Conferir");
   await arrastar(
     page,
     aresta.locator(".react-flow__edgeupdater-target"),
     no(page, "c").locator(".react-flow__handle.target.react-flow__handle-left"),
   );
   await expect(arestas(page)).toHaveCount(1);
-  await expect(aresta).toHaveAttribute("aria-label", "Edge from a to c");
+  await expect(aresta).toHaveAttribute("aria-label", "Conexão de Atividade Receber para Atividade Registrar");
   await expect(aresta.locator(".react-flow__edge-text")).toHaveText("Revisão");
   await expect(aresta.locator(".react-flow__edge-path")).toHaveAttribute("style", /stroke-dasharray/);
   await arrastar(
@@ -156,16 +156,18 @@ test("reconecta a ponta de uma aresta existente e Ctrl+Z restaura a ligação", 
     aresta.locator(".react-flow__edgeupdater-target"),
     no(page, "a").locator(".react-flow__handle.target.react-flow__handle-left"),
   );
-  await expect(aresta).toHaveAttribute("aria-label", "Edge from a to c");
+  await expect(aresta).toHaveAttribute("aria-label", "Conexão de Atividade Receber para Atividade Registrar");
   await page.keyboard.press("Control+z");
   await expect(arestas(page)).toHaveCount(1);
-  await expect(aresta).toHaveAttribute("aria-label", "Edge from a to b");
+  await expect(aresta).toHaveAttribute("aria-label", "Conexão de Atividade Receber para Atividade Conferir");
 });
 
 const botaoDecisao = (page: Page) => page.getByRole("button", { name: "Decisão", exact: true });
 const losango = (page: Page) => page.locator(".react-flow__node-decisao");
+/** Nome falado de cada ponta; qualquer outro id é a Decisão criada no teste. */
+const NOMES: Record<string, string> = { a: "Atividade Receber", b: "Atividade Conferir", c: "Atividade Registrar" };
 const arestaEntre = (page: Page, origem: string, destino: string) =>
-  arestas(page).and(page.getByLabel(`Edge from ${origem} to ${destino}`, { exact: true }));
+  arestas(page).and(page.getByLabel(`Conexão de ${NOMES[origem] ?? "Decisão"} para ${NOMES[destino] ?? "Decisão"}`, { exact: true }));
 
 test("a Decisão da paleta entra entre a atividade selecionada e a seguinte e desfaz num passo", async ({ page }) => {
   await abrir(page, "normal");

@@ -104,7 +104,7 @@ export default function ListaFluxos() {
             <button onClick={() => abrir(f)} className="w-full text-left px-3 pt-2 pb-1 min-w-0 break-words [hyphens:none]" title={f.nome}>
               {f.nome}
             </button>
-            <p data-testid="lista-fluxo-total" title={formatarBRL(resumoCenario(f.atual, cliente).totalMensal, "mês")} className="px-3 pb-1 text-xs tabular-nums text-gray-500">
+            <p data-testid="lista-fluxo-total" title={formatarBRL(resumoCenario(f.atual, cliente).totalMensal, "mês")} className="px-3 pb-1 text-xs tabular-nums text-gray-600">
               Atual: {valorLista(resumoCenario(f.atual, cliente).totalMensal)}
             </p>
             {/* Auditoria N14: o texto do Proposto ocupa a linha toda (antes dividia a linha com 4 ícones e quebrava em 7 linhas). */}

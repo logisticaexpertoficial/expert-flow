@@ -49,7 +49,7 @@ export const S = {
 export const SISTEMAS: Sistema[] = [
   { id: S.wms, nome: "WMS", logo: null, custoMensal: 4500, custoPorUso: 0.02 },
   { id: S.erp, nome: "ERP / pedidos", logo: null, custoMensal: 2500, custoPorUso: null },
-  { id: S.rf, nome: "Coletor RF / app mobile", logo: null, custoMensal: 1900, custoPorUso: null },
+  { id: S.rf, nome: "Coletor RF / aplicativo móvel", logo: null, custoMensal: 1900, custoPorUso: null },
   { id: S.tms, nome: "TMS leve / portal de transportadoras", logo: null, custoMensal: 800, custoPorUso: 0.5 },
   { id: S.planilha, nome: "Planilha de exceções", logo: null, custoMensal: 0, custoPorUso: null },
 ];

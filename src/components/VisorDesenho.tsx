@@ -1,10 +1,16 @@
 "use client";
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { foco } from "@/lib/foco";
 import { deslocamentoAoAmpliar, inicioNaTela, limitarZoom } from "@/lib/zoom";
 
 export const Compartilhado = createContext(false);
 const origem = { x: 0, y: 0 };
+/** Deslocamento por seta (px na tela); com Shift, o passo maior. */
+const PASSO = 40;
+const PASSO_MAIOR = 160;
+/** Como na rolagem: a seta aponta para o lado do desenho que se quer ver. */
+const SETAS: Record<string, readonly [number, number]> = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 /** Tamanho (px na tela) que o título dos cards precisa ter quando o desenho abre no celular. */
 const TITULO_LEGIVEL = 9.2;
 const ehEstreita = () => window.matchMedia("(max-width: 640px)").matches;
@@ -41,7 +47,7 @@ function alturaVisor(altura: number, zoom: number) {
 
 const elementoInicio = (visor: HTMLElement | null) => visor?.querySelector('svg[aria-label="Desenho do processo"] g[data-forma=inicio] ellipse');
 
-export default function VisorDesenho({ children }: { children: ReactNode }) {
+export default function VisorDesenho({ children, rotulo = "Desenho do fluxo" }: { children: ReactNode; rotulo?: string }) {
   const compartilhado = useContext(Compartilhado);
   const [zoom, definirZoom] = useState(100);
   const [posicao, mover] = useState(origem);
@@ -120,8 +126,17 @@ export default function VisorDesenho({ children }: { children: ReactNode }) {
         <button className={botao} onClick={ajustar}>Ajustar</button>
         <button className={botao} aria-pressed={cheia} onClick={() => { ajustar(); expandir(!cheia); }}>{cheia ? "Sair da tela cheia" : "Tela cheia"}</button>
       </div>
-      <div ref={quadro} style={cheia || !proporcao ? undefined : altura ? { height: altura } : { aspectRatio: proporcao }}
-        className={`visor relative cursor-grab touch-none select-none overflow-hidden rounded-lg border bg-gray-50 active:cursor-grabbing print:!aspect-auto print:!h-auto print:max-h-none print:min-h-0 print:overflow-visible print:border-0 ${cheia ? "min-h-0 flex-1" : altura ? "w-full" : proporcao ? "max-h-[80dvh] w-full" : "h-[min(55dvh,480px)]"}`}
+      <div ref={quadro} role="group" tabIndex={0} aria-label={`${rotulo}: use as setas para deslocar (com Shift, em passos maiores)`}
+        onKeyDown={e => {
+          const seta = SETAS[e.key];
+          if (!seta || e.altKey || e.ctrlKey || e.metaKey) return;
+          e.preventDefault();
+          mexeu.current = true;
+          const passo = e.shiftKey ? PASSO_MAIOR : PASSO;
+          mover(p => ({ x: p.x + seta[0] * passo, y: p.y + seta[1] * passo }));
+        }}
+        style={cheia || !proporcao ? undefined : altura ? { height: altura } : { aspectRatio: proporcao }}
+        className={`visor ${foco} relative cursor-grab touch-none select-none overflow-hidden rounded-lg border bg-gray-50 active:cursor-grabbing print:!aspect-auto print:!h-auto print:max-h-none print:min-h-0 print:overflow-visible print:border-0 ${cheia ? "min-h-0 flex-1" : altura ? "w-full" : proporcao ? "max-h-[80dvh] w-full" : "h-[min(55dvh,480px)]"}`}
         onPointerDown={e => {
           if (!e.isPrimary || e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);

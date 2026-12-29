@@ -24,7 +24,7 @@ async function desenharFase(page: Page) {
 
 test("duplo clique no título da fase permite salvar e cancelar a edição", async ({ page }) => {
   const titulo = await desenharFase(page);
-  const campo = page.getByRole("textbox", { name: "Nome da fase no canvas" });
+  const campo = page.getByRole("textbox", { name: "Nome da fase no desenho" });
 
   await titulo.dblclick();
   await expect(campo).toBeFocused();
@@ -69,14 +69,14 @@ test("enquadramento mantém fases legíveis e títulos dos cards uniformes", asy
   const cardLongo = cards.first();
   const nomeAtividade = "Inspecionar quantidade dos documentos e tratar exceção antes de liberar o faturamento";
   await cardLongo.locator('[data-testid="titulo-caixa"]:visible, [data-testid="titulo-distante"]:visible').dblclick();
-  const nomeNoCard = page.getByRole("textbox", { name: "Nome da atividade no card" });
+  const nomeNoCard = page.getByRole("textbox", { name: "Nome da atividade no cartão" });
   await nomeNoCard.fill(nomeAtividade);
   await nomeNoCard.press("Enter");
 
   const titulo = await desenharFase(page);
   const nome = "Armazenagem e conferência de documentos recebidos";
   await titulo.dblclick();
-  const campo = page.getByRole("textbox", { name: "Nome da fase no canvas" });
+  const campo = page.getByRole("textbox", { name: "Nome da fase no desenho" });
   await campo.fill(nome);
   await campo.press("Enter");
   await expect(titulo).toHaveText(nome);

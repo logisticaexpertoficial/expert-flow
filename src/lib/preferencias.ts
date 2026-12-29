@@ -55,6 +55,8 @@ type EstadoPreferencias = Layout & {
   rascunhoAberto: boolean;
   /** Diálogo "Criar proposto" (UX-30) aberto (só na sessão). */
   criarPropostoAberto: boolean;
+  /** Diálogo "Ajuda e guias" aberto (só na sessão). */
+  ajudaAberta: boolean;
   /** Fluxo pai de onde o usuário abriu um subprocesso pela tabela (para "Voltar"). */
   /** Ida pela tabela a um subprocesso: de onde veio (pai) e para onde foi (alvo). Só na sessão. */
   voltarPara: { fluxoId: string; nome: string; alvoId: string } | null;
@@ -66,6 +68,7 @@ type EstadoPreferencias = Layout & {
   abrirModelos: (v: boolean) => void;
   abrirRascunho: (v: boolean) => void;
   abrirCriarProposto: (v: boolean) => void;
+  abrirAjuda: (v: boolean) => void;
   definirVoltar: (v: { fluxoId: string; nome: string; alvoId: string } | null) => void;
 };
 
@@ -85,6 +88,7 @@ export const usePreferencias = create<EstadoPreferencias>((set, get) => ({
   modelosAbertos: false,
   rascunhoAberto: false,
   criarPropostoAberto: false,
+  ajudaAberta: false,
   voltarPara: null,
   carregar: () => {
     if (get().lido) return;
@@ -113,6 +117,7 @@ export const usePreferencias = create<EstadoPreferencias>((set, get) => ({
   abrirModelos: (modelosAbertos) => set({ modelosAbertos }),
   abrirRascunho: (rascunhoAberto) => set({ rascunhoAberto }),
   abrirCriarProposto: (criarPropostoAberto) => set({ criarPropostoAberto }),
+  abrirAjuda: (ajudaAberta) => set({ ajudaAberta }),
   definirVoltar: (voltarPara) => set({ voltarPara }),
 }));
 

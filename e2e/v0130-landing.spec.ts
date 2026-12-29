@@ -26,7 +26,7 @@ const clientesSalvos = (page: Page) => page.evaluate(async () => {
 });
 const nomes = async (page: Page) => (await clientesSalvos(page))?.map((c) => c.nome);
 
-for (const [largura, altura] of [[1440, 900], [1280, 800], [390, 844]]) {
+for (const [largura, altura] of [[1440, 900], [1280, 800], [390, 844], [360, 800], [320, 640]]) {
   test(`página inicial em ${largura}x${altura}: sem erros nem rolagem horizontal`, async ({ page }) => {
     const erros = vigiar(page);
     await page.setViewportSize({ width: largura, height: altura });
@@ -61,7 +61,7 @@ test("conteúdo da proposta e visitar a página não grava nada", async ({ page 
   await expect(corpo).toContainText("R$ 2.689,98/mês");
   await expect(corpo).toContainText("O que você faz em minutos");
   await expect(corpo).toContainText(`v${versaoApp}`);
-  expect(versaoApp).toBe("0.13.0");
+  expect(versaoApp).toBe("0.14.0");
   expect(await corpo.innerText()).not.toMatch(siglas);
   for (const m of MODELOS) await expect(page.getByTestId(`landing-modelo-${m.id}`)).toHaveAttribute("href", `/app?modelo=${m.id}`);
   await expect(page.getByRole("link", { name: "Explorar exemplo pronto" })).toHaveAttribute("href", "/app?modelo=expedicao");

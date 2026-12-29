@@ -225,7 +225,7 @@ function NoEtapa({ id, data, selected }: NodeProps<EtapaData>) {
           <div className="pl-3 pr-9 pt-2">
             {encerrarRenomeacao ? (
               <div className="text-sm">
-                <NomeInline id={id} nome={data.label} fechar={encerrarRenomeacao} rotulo="Nome da atividade no card" />
+                <NomeInline id={id} nome={data.label} fechar={encerrarRenomeacao} rotulo="Nome da atividade no cartão" />
               </div>
             ) : distante ? (
               // Reserva a altura da grade sem montar outro título ou observar sua largura.

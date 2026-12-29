@@ -1,0 +1,795 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/logisticaexpertoficial/expert-flow/main/docs/schema/backup.schema.json",
+  "title": "Backup do Expert Flow (versão de dados 3)",
+  "type": "object",
+  "description": "Arquivo de backup gerado pelo app. Campos desconhecidos são ignorados na leitura. Arquivos das versões 1 e 2 seguem outro formato e continuam aceitos pela migração do app. O esquema não expressa duas regras conferidas na leitura: identificadores únicos em cada lista e limite de 20 MB por arquivo.",
+  "required": [
+    "app",
+    "versao",
+    "clientes"
+  ],
+  "properties": {
+    "app": {
+      "const": "ops-blueprint-br",
+      "description": "Identificador fixo do formato."
+    },
+    "versao": {
+      "const": 3,
+      "description": "Versão do formato de dados (não é a versão do app)."
+    },
+    "appVersao": {
+      "type": "string",
+      "description": "Versão do app que exportou. Ausente em arquivos antigos."
+    },
+    "escopo": {
+      "description": "\"tudo\": todos os clientes; \"cliente\": apenas um.",
+      "enum": [
+        "tudo",
+        "cliente"
+      ]
+    },
+    "exportadoEm": {
+      "type": "string",
+      "description": "Momento da exportação (ISO 8601).",
+      "format": "date-time"
+    },
+    "clientes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Clientes incluídos no backup.",
+      "items": {
+        "$ref": "#/$defs/cliente"
+      }
+    }
+  },
+  "$defs": {
+    "cliente": {
+      "type": "object",
+      "description": "Cliente com cadastros e fluxos.",
+      "required": [
+        "id",
+        "nome",
+        "fluxos"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador do cliente, único no arquivo."
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome do cliente."
+        },
+        "exemplo": {
+          "const": true,
+          "description": "Presente (sempre true) quando o item veio de um exemplo ou modelo pronto. Só mostra o selo na tela."
+        },
+        "origemModelo": {
+          "type": "string",
+          "description": "Identificador do modelo pronto que originou o cliente."
+        },
+        "cargos": {
+          "type": "array",
+          "description": "Cadastro de Gente. Ausente equivale a lista vazia.",
+          "items": {
+            "$ref": "#/$defs/cargo"
+          }
+        },
+        "sistemas": {
+          "type": "array",
+          "description": "Cadastro de sistemas (software). Ausente equivale a lista vazia.",
+          "items": {
+            "$ref": "#/$defs/sistema"
+          }
+        },
+        "recursos": {
+          "type": "array",
+          "description": "Cadastro de equipamentos. Ausente (arquivos anteriores à v0.5.5) equivale a lista vazia.",
+          "items": {
+            "$ref": "#/$defs/recurso"
+          }
+        },
+        "tiposRecurso": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Catálogo de tipos de equipamento do cliente. Ausente ou nulo: valem os tipos sugeridos pelo app.",
+          "items": {
+            "$ref": "#/$defs/tipoRecurso"
+          }
+        },
+        "fluxos": {
+          "type": "array",
+          "description": "Fluxos do cliente.",
+          "items": {
+            "$ref": "#/$defs/fluxo"
+          }
+        },
+        "criadoEm": {
+          "type": "string",
+          "description": "Data de criação (ISO 8601). Ausente: vale o momento da importação.",
+          "format": "date-time"
+        },
+        "atualizadoEm": {
+          "type": "string",
+          "description": "Data da última alteração (ISO 8601). Ausente: vale o momento da importação.",
+          "format": "date-time"
+        }
+      }
+    },
+    "cargo": {
+      "type": "object",
+      "description": "Cargo do cadastro Gente.",
+      "required": [
+        "id",
+        "nome",
+        "custoHora"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador do cargo, único no cliente."
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome do cargo."
+        },
+        "exemplo": {
+          "const": true,
+          "description": "Presente (sempre true) quando o item veio de um exemplo ou modelo pronto. Só mostra o selo na tela."
+        },
+        "custoHora": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Custo por hora do cargo, em R$."
+        },
+        "pessoas": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Quantas pessoas ocupam o cargo. Opcional."
+        },
+        "pendente": {
+          "type": "boolean",
+          "description": "true quando o cargo foi criado a partir de texto e ainda não tem R$/h informado."
+        }
+      }
+    },
+    "sistema": {
+      "type": "object",
+      "description": "Sistema (software) usado pelo cliente.",
+      "required": [
+        "id",
+        "nome",
+        "custoMensal"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador do sistema, único no cliente."
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome do sistema."
+        },
+        "exemplo": {
+          "const": true,
+          "description": "Presente (sempre true) quando o item veio de um exemplo ou modelo pronto. Só mostra o selo na tela."
+        },
+        "logo": {
+          "$ref": "#/$defs/imagem"
+        },
+        "custoMensal": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Assinatura ou licença, em R$ por mês."
+        },
+        "custoPorUso": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Custo por execução da atividade, em R$. Nulo: não informado."
+        }
+      }
+    },
+    "tipoRecurso": {
+      "type": "object",
+      "description": "Item do catálogo de tipos de equipamento.",
+      "required": [
+        "id",
+        "nome"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador estável do tipo.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome exibido do tipo.",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      }
+    },
+    "recurso": {
+      "type": "object",
+      "description": "Equipamento ou ativo da operação.",
+      "required": [
+        "id",
+        "nome"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador do equipamento, único no cliente."
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome do equipamento."
+        },
+        "exemplo": {
+          "const": true,
+          "description": "Presente (sempre true) quando o item veio de um exemplo ou modelo pronto. Só mostra o selo na tela."
+        },
+        "tipo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identificador do tipo no catálogo do cliente. Ausente ou nulo equivale a \"outro\"."
+        },
+        "tipoPersonalizado": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Tipo escrito pelo usuário quando tipo = \"outro\". O app usa os primeiros 60 caracteres."
+        },
+        "quantidade": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Quantidade de unidades. Ausente ou nulo equivale a 1."
+        },
+        "horasPrevistas": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Horas de uso previstas por unidade no mês. Nulo: não informado."
+        },
+        "modoCusto": {
+          "description": "Origem do custo/hora: \"hora\" usa custoHora; \"mensal\" usa custoMensal dividido por horasReferencia. Ausente em arquivos anteriores à v0.5.6, que o app converte na leitura.",
+          "enum": [
+            "mensal",
+            "hora",
+            null
+          ]
+        },
+        "custoHora": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Custo por hora por unidade, em R$ (modo \"hora\")."
+        },
+        "custoMensal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Custo mensal por unidade, em R$ (modo \"mensal\")."
+        },
+        "horasReferencia": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Horas por mês cobertas pelo custo mensal. Só converte R$/mês em R$/h; não é uso previsto."
+        },
+        "notas": {
+          "type": "string",
+          "description": "Observações livres."
+        }
+      }
+    },
+    "fluxo": {
+      "type": "object",
+      "description": "Processo desenhado, com cenário Atual e, opcionalmente, Proposto.",
+      "required": [
+        "id",
+        "nome",
+        "atual"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador do fluxo, único no cliente."
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome do fluxo."
+        },
+        "exemplo": {
+          "const": true,
+          "description": "Presente (sempre true) quando o item veio de um exemplo ou modelo pronto. Só mostra o selo na tela."
+        },
+        "atual": {
+          "$ref": "#/$defs/cenario",
+          "description": "Cenário Atual."
+        },
+        "proposto": {
+          "description": "Cenário Proposto. Nulo ou ausente: ainda não foi criado.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cenario"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estadoProposto": {
+          "description": "Situação do Proposto. Só vale quando há Proposto; ausente equivale a \"rascunho\".",
+          "enum": [
+            "rascunho",
+            "em_validacao",
+            "aprovado"
+          ]
+        },
+        "investimentoUnico": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000,
+          "description": "Investimento único para implantar o Proposto, em R$. Só alimenta o cálculo de retorno; não entra nos totais mensais."
+        },
+        "premissas": {
+          "type": "string",
+          "description": "Premissas e observações que aparecem no relatório."
+        },
+        "criadoEm": {
+          "type": "string",
+          "description": "Data de criação (ISO 8601). Ausente: vale o momento da importação.",
+          "format": "date-time"
+        },
+        "atualizadoEm": {
+          "type": "string",
+          "description": "Data da última alteração (ISO 8601). Ausente: vale o momento da importação.",
+          "format": "date-time"
+        }
+      }
+    },
+    "cenario": {
+      "type": "object",
+      "description": "Desenho de um cenário: elementos e conexões.",
+      "required": [
+        "nodes"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "description": "Elementos do desenho. Os identificadores não se repetem no cenário.",
+          "items": {
+            "$ref": "#/$defs/elemento"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "description": "Conexões entre os elementos. Ausente equivale a lista vazia.",
+          "items": {
+            "$ref": "#/$defs/conexao"
+          }
+        }
+      }
+    },
+    "elemento": {
+      "type": "object",
+      "description": "Elemento do desenho (atividade, início, fim, decisão, subprocesso ou raia).",
+      "required": [
+        "id",
+        "position",
+        "data"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador do elemento, único no cenário."
+        },
+        "type": {
+          "description": "Tipo do elemento. \"etapa\" é a atividade, e é o valor assumido quando o campo falta.",
+          "enum": [
+            "etapa",
+            "inicio",
+            "fim",
+            "decisao",
+            "subprocesso",
+            "raia",
+            null
+          ]
+        },
+        "position": {
+          "type": "object",
+          "description": "Posição no desenho, em pixels.",
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "type": "number",
+              "description": "Posição horizontal."
+            },
+            "y": {
+              "type": "number",
+              "description": "Posição vertical."
+            }
+          }
+        },
+        "data": {
+          "$ref": "#/$defs/dadosElemento"
+        },
+        "width": {
+          "type": "number",
+          "description": "Largura, em pixels."
+        },
+        "height": {
+          "type": "number",
+          "description": "Altura, em pixels."
+        },
+        "zIndex": {
+          "type": "number",
+          "description": "Ordem de empilhamento no desenho."
+        },
+        "style": {
+          "type": "object",
+          "description": "Tamanho definido para a raia. Usado apenas em elementos do tipo raia.",
+          "required": [],
+          "properties": {
+            "width": {
+              "type": "number",
+              "description": "Largura da raia, em pixels."
+            },
+            "height": {
+              "type": "number",
+              "description": "Altura da raia, em pixels."
+            }
+          }
+        },
+        "parentNode": {
+          "type": "string",
+          "description": "Identificador da raia que contém o elemento. Não se aplica a raias."
+        },
+        "raiaId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identificador da raia associada ao elemento. Não se aplica a raias."
+        },
+        "raiaCargoId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Cargo associado ao elemento pela raia. Não se aplica a raias."
+        },
+        "raiaSistemaId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Sistema associado ao elemento pela raia. Não se aplica a raias."
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "enum": [
+              "etapa",
+              null
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "tempoMinutos",
+              "frequenciaMensal"
+            ],
+            "properties": {
+              "tempoMinutos": {
+                "type": "number"
+              },
+              "frequenciaMensal": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "dadosElemento": {
+      "type": "object",
+      "description": "Dados do elemento. Tempo e frequência são obrigatórios na atividade.",
+      "required": [],
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Nome exibido."
+        },
+        "exemplo": {
+          "const": true,
+          "description": "Presente (sempre true) quando o item veio de um exemplo ou modelo pronto. Só mostra o selo na tela."
+        },
+        "observacao": {
+          "type": "string",
+          "description": "Observação livre preservada de arquivos antigos."
+        },
+        "tempoMinutos": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Tempo por execução, em minutos."
+        },
+        "frequenciaMensal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Execuções por mês."
+        },
+        "cargoId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Cargo responsável; o custo/hora vem dele."
+        },
+        "envolvidosIds": {
+          "type": "array",
+          "description": "Outros cargos que participam. Informativo: não entra no custo.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "custoHoraManual": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Custo por hora, em R$, que substitui o do cargo. Nulo: usa o do cargo."
+        },
+        "sistemaIds": {
+          "type": "array",
+          "description": "Sistemas usados na atividade.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recursoIds": {
+          "type": "array",
+          "description": "Equipamentos usados na atividade.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "modo": {
+          "description": "Como a atividade é executada. Ausente equivale a \"manual\".",
+          "enum": [
+            "manual",
+            "sistema",
+            "hibrida",
+            "automatica",
+            null
+          ]
+        },
+        "tipoAtividade": {
+          "description": "Classificação informativa da atividade. Ausente: o app sugere uma na exibição.",
+          "enum": [
+            "manual",
+            "sistema",
+            "automatica",
+            "envio",
+            "recebimento",
+            "decisao"
+          ]
+        },
+        "fluxoRefId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Subprocesso: identificador de outro fluxo do mesmo cliente."
+        },
+        "raiaTipo": {
+          "description": "Raia: o que ela agrupa. Ausente equivale a \"area\".",
+          "enum": [
+            "area",
+            "cargo",
+            "sistema",
+            null
+          ]
+        },
+        "raiaRefId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Raia: cargo ou sistema a que ela se refere."
+        },
+        "sugestaoAplicada": {
+          "description": "Sugestão de automação aceita no Proposto, com os valores anteriores para desfazer.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sugestaoAplicada"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aposProposto": {
+          "const": true,
+          "description": "Atividade criada no Atual depois do Proposto e ainda sem decisão sobre incluí-la nele."
+        }
+      }
+    },
+    "sugestaoAplicada": {
+      "type": "object",
+      "description": "Registro de uma sugestão de automação aceita.",
+      "required": [
+        "id",
+        "titulo",
+        "antes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador da sugestão."
+        },
+        "titulo": {
+          "type": "string",
+          "description": "Título da sugestão."
+        },
+        "antes": {
+          "type": "object",
+          "description": "Valores antes da sugestão.",
+          "required": [
+            "tempoMinutos",
+            "modo"
+          ],
+          "properties": {
+            "tempoMinutos": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Tempo anterior, em minutos."
+            },
+            "modo": {
+              "description": "Modo anterior.",
+              "enum": [
+                "manual",
+                "sistema",
+                "hibrida",
+                "automatica"
+              ]
+            }
+          }
+        },
+        "depois": {
+          "type": "object",
+          "description": "Valores aplicados pela sugestão.",
+          "required": [],
+          "properties": {
+            "tempoMinutos": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Tempo aplicado, em minutos."
+            },
+            "modo": {
+              "description": "Modo aplicado.",
+              "enum": [
+                "manual",
+                "sistema",
+                "hibrida",
+                "automatica"
+              ]
+            }
+          },
+          "minProperties": 1
+        }
+      }
+    },
+    "conexao": {
+      "type": "object",
+      "description": "Conexão entre dois elementos do mesmo cenário.",
+      "required": [
+        "id",
+        "source",
+        "target"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador da conexão."
+        },
+        "source": {
+          "type": "string",
+          "description": "Identificador do elemento de origem."
+        },
+        "target": {
+          "type": "string",
+          "description": "Identificador do elemento de destino."
+        },
+        "sourceHandle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Ponto de saída no elemento de origem."
+        },
+        "targetHandle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Ponto de entrada no elemento de destino."
+        },
+        "animated": {
+          "type": "boolean",
+          "description": "Conexão animada (arquivos antigos)."
+        },
+        "data": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Rótulo e tipo da conexão.",
+          "properties": {
+            "rotulo": {
+              "type": "string",
+              "description": "Texto na conexão, como \"Sim\" ou \"Não\" na saída de uma decisão."
+            },
+            "tipo": {
+              "description": "\"retorno\" indica volta a uma etapa anterior. Ausente equivale a \"normal\".",
+              "enum": [
+                "normal",
+                "retorno",
+                null
+              ]
+            }
+          }
+        }
+      }
+    },
+    "imagem": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100000,
+      "pattern": "^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$",
+      "description": "Imagem PNG, JPEG ou WEBP como data URL, com até 100.000 caracteres. Nulo: sem imagem."
+    }
+  }
+}

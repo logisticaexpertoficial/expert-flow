@@ -292,7 +292,7 @@ test.describe("desktop 1440×900", () => {
     await page.goto("/app");
     await expect(page.locator(".react-flow__node-etapa").first()).toBeVisible();
     await page.locator(".react-flow__node-etapa").first().dblclick();
-    await expect(page.getByRole("textbox", { name: "Nome da atividade no card" })).toBeFocused();
+    await expect(page.getByRole("textbox", { name: "Nome da atividade no cartão" })).toBeFocused();
     await page.keyboard.press("Escape");
     await page.locator(".react-flow__node-etapa").first().click();
     await expect(page.getByRole("complementary", { name: "Painel lateral" })).toBeVisible();

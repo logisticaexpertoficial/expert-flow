@@ -91,6 +91,8 @@ export default function RelatorioConsultoria({
 
   return (
     <article className="relatorio mx-auto max-w-4xl bg-white text-slate-900 shadow print:shadow-none" data-somente-leitura={somenteLeitura ? "sim" : "nao"}>
+      {/* Sem a capa (modelo personalizado), a página continua com um h1. */}
+      {!ver("capa") && <h1 className="sr-only">{fluxo.nome}</h1>}
       {/* ---------- Capa ---------- */}
       {ver("capa") && (
       <section data-testid="capa" className="capa flex min-h-[1000px] flex-col p-12 max-sm:p-5 print:min-h-[263mm] print:p-0 break-after-page">
@@ -179,33 +181,36 @@ export default function RelatorioConsultoria({
         {/* ---------- Sumário executivo ---------- */}
         {ver("sumario") && (
         <Secao n={num()} titulo="Sumário executivo">
-          <table aria-label={`Quadro executivo · ${tituloCenarios}`} data-testid="quadro-executivo" className="w-full text-sm tabular-nums">
-            <thead>
-              <tr className="border-b-2 border-slate-800 text-left text-xs uppercase tracking-wider text-slate-500">
-                <th scope="col" className="py-2 font-semibold">Indicador</th>
-                <th scope="col" className="py-2 text-right tabular-nums font-semibold">Atual</th>
-                {comp && <th scope="col" className="py-2 text-right tabular-nums font-semibold">Proposto</th>}
-                {comp && <th scope="col" className="py-2 text-right tabular-nums font-semibold">Variação</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {r.linhas.map((l) => (
-                <tr key={l.rotulo} className={`border-b border-slate-200 ${l.total ? "bg-slate-50 font-semibold" : l.informativa ? "text-xs italic text-slate-600" : ""}`}>
-                  <td className={l.informativa ? "py-2 pl-4" : "py-2"}>
-                    {l.rotulo}
-                    {l.total && r.pendencias.length > 0 && <span className="ml-1 text-amber-700" title="Subestimado: há custo incompleto">⚠</span>}
-                  </td>
-                  <td className="py-2 text-right tabular-nums">{formatar(l.atual, l.formato)}</td>
-                  {comp && <td className="py-2 text-right tabular-nums">{formatar(l.proposto!, l.formato)}</td>}
-                  {comp && (
-                    <td className="py-2 text-right tabular-nums">
-                      <Variacao l={l} />
-                    </td>
-                  )}
+          {/* Reflow (WCAG 1.4.10): em tela estreita quem rola é a tabela, não a página. */}
+          <div className="overflow-x-auto print:overflow-visible" tabIndex={0} role="region" aria-label="Quadro executivo, role para o lado em telas estreitas">
+            <table aria-label={`Quadro executivo · ${tituloCenarios}`} data-testid="quadro-executivo" className="w-full text-sm tabular-nums max-sm:text-micro max-sm:[&_:is(td,th):not(:first-child)]:whitespace-nowrap max-sm:[&_:is(td,th):not(:first-child)]:pl-1.5 max-sm:[&_th]:text-micro max-sm:[&_th]:tracking-normal">
+              <thead>
+                <tr className="border-b-2 border-slate-800 text-left text-xs uppercase tracking-wider text-slate-500">
+                  <th scope="col" className="py-2 font-semibold">Indicador</th>
+                  <th scope="col" className="py-2 text-right tabular-nums font-semibold">Atual</th>
+                  {comp && <th scope="col" className="py-2 text-right tabular-nums font-semibold">Proposto</th>}
+                  {comp && <th scope="col" className="py-2 text-right tabular-nums font-semibold">Variação</th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {r.linhas.map((l) => (
+                  <tr key={l.rotulo} className={`border-b border-slate-200 ${l.total ? "bg-slate-50 font-semibold" : l.informativa ? "text-xs italic text-slate-600" : ""}`}>
+                    <td className={l.informativa ? "py-2 pl-4" : "py-2"}>
+                      {l.rotulo}
+                      {l.total && r.pendencias.length > 0 && <span className="ml-1 text-amber-700" title="Subestimado: há custo incompleto">⚠</span>}
+                    </td>
+                    <td className="py-2 text-right tabular-nums">{formatar(l.atual, l.formato)}</td>
+                    {comp && <td className="py-2 text-right tabular-nums">{formatar(l.proposto!, l.formato)}</td>}
+                    {comp && (
+                      <td className="py-2 text-right tabular-nums">
+                        <Variacao l={l} />
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {comp && (
             <div className="mt-3 text-sm text-slate-700">
               <DecomposicaoEconomia pessoas={comp.economiaPessoasMensal} total={comp.resultadoLiquidoMensal} />
@@ -382,7 +387,7 @@ export default function RelatorioConsultoria({
         )}
             {ver("comparativo") && (
         <Secao n={num()} titulo="Comparativo por atividade" quebraAntes>
-              <Comparativo fluxo={fluxo} cliente={cliente} mostrarGraficos={!ver("sumario")} />
+              <Comparativo fluxo={fluxo} cliente={cliente} mostrarGraficos={!ver("sumario")} tituloComo="h3" />
             </Secao>
         )}
           </>
@@ -402,7 +407,7 @@ export default function RelatorioConsultoria({
             </li>
             <li>Tempos e volumes mensais informados pela equipe do cliente. Valores sem reajuste ou inflação. {r.premissaInvestimento} Pessoa em tempo integral = {HORAS_FTE_MES} h/mês, a mesma base do cálculo do custo/hora dos cargos.</li>
             {taxasPorCargo && cargosUsados.length > 0 && <li>Custo/hora por cargo: {cargosUsados.map((c) => `${c.nome} ${formatarBRL(c.custoHora)}`).join("; ")}.</li>}
-            {manuais.length > 0 && <li>Etapas com custo/hora definido manualmente: {manuais.join("; ")}.</li>}
+            {manuais.length > 0 && <li>Atividades com custo/hora definido manualmente: {manuais.join("; ")}.</li>}
             {r.pendencias.length > 0 && (
               <li data-testid="premissa-incompletas">
                 Itens com custo incompleto (o total está subestimado; não é R$ 0 de verdade):{" "}

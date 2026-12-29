@@ -34,7 +34,13 @@ const sinal = (v: number) => (v > 0.005 ? "text-green-700" : v < -0.005 ? "text-
 const rotuloVariacao = (v: number, bom: string, ruim: string) => (variacaoDeCusto(v).tipo === "aumento" ? ruim : bom);
 
 /** Comparativo Atual x Proposto. Usado na tela e no relatório. */
-export default function Comparativo({ fluxo, cliente, mostrarGraficos = true }: { fluxo: Fluxo; cliente: Cliente; mostrarGraficos?: boolean }) {
+export default function Comparativo({ fluxo, cliente, mostrarGraficos = true, tituloComo: Titulo = "h2" }: {
+  fluxo: Fluxo;
+  cliente: Cliente;
+  mostrarGraficos?: boolean;
+  /** Nível dos títulos internos: h2 no editor (abaixo do h1); h3 onde já há um h2 acima (relatório e prévia). */
+  tituloComo?: "h2" | "h3";
+}) {
   if (!fluxo.proposto) {
     return <p className="text-gray-500">Este fluxo ainda não tem cenário Proposto.</p>;
   }
@@ -49,13 +55,13 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true }: 
   return (
     <div className="space-y-6 text-sm">
       <section data-testid="comparativo-economia-total" className={`rounded-lg border p-3 ${economia.mensal > 0 ? "bg-economia-fundo text-economia-escuro" : economia.mensal < 0 ? "bg-red-50 text-red-800" : "bg-gray-50 text-gray-600"}`}>
-        <h3>{economia.mensal > 0 ? "Economia total" : economia.mensal < 0 ? "Aumento total" : "Custo total igual"}</h3>
+        <Titulo>{economia.mensal > 0 ? "Economia total" : economia.mensal < 0 ? "Aumento total" : "Custo total igual"}</Titulo>
         <p className="text-lg font-semibold tabular-nums">{formatarBRL(Math.abs(economia.mensal), "mês")} · {economia.percentual === null ? "sem base" : formatarPercentual(Math.abs(Math.round(economia.percentual)))}</p>
         <DecomposicaoEconomia pessoas={c.economiaPessoasMensal} total={economia.mensal} />
       </section>
       {retorno.estado !== "sem-investimento" && (
         <section data-testid="comparativo-retorno" className="rounded-lg border bg-white p-3">
-          <h3 className="text-gray-700">Retorno do investimento</h3>
+          <Titulo className="text-gray-700">Retorno do investimento</Titulo>
           {retorno.estado === "ok" ? (
             <p className="text-lg font-semibold tabular-nums">
               {formatarBRL(retorno.investimento)} investidos · retorno em <span data-testid="retorno-meses">{formatarMeses(retorno.meses)}</span>
@@ -135,7 +141,7 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true }: 
       )}
 
       <div>
-        <h3 className="font-semibold mb-2">Diferença por atividade</h3>
+        <Titulo className="font-semibold mb-2">Diferença por atividade</Titulo>
         <div className="overflow-x-auto">
         <table aria-label="Comparativo por atividade" className="w-full min-w-[34rem] border bg-white max-sm:min-w-[28rem] max-sm:text-micro max-sm:[&_td]:px-1 max-sm:[&_th]:px-1 max-sm:[&_td:first-child]:w-20 max-sm:[&_td:first-child]:whitespace-normal max-sm:[&_td:first-child]:break-words max-sm:[&_td:not(:first-child)]:whitespace-nowrap">
           <thead className="bg-gray-50 text-left text-gray-600">

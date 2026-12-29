@@ -143,11 +143,11 @@ test("Enquadrar fluxo preserva os títulos inteiros na cópia do armazém", asyn
   const enderecamento = canvas.locator('[data-id="r4"]');
   // Reproduz os nomes do reteste sem alterar os dados distribuídos com o modelo.
   await fase.dblclick();
-  const nomeFase = page.getByRole("textbox", { name: "Nome da fase no canvas" });
+  const nomeFase = page.getByRole("textbox", { name: "Nome da fase no desenho" });
   await nomeFase.fill("Armazenagem");
   await nomeFase.press("Enter");
   await enderecamento.getByTestId("titulo-distante").dblclick();
-  const nomeAtividade = page.getByRole("textbox", { name: "Nome da atividade no card" });
+  const nomeAtividade = page.getByRole("textbox", { name: "Nome da atividade no cartão" });
   await nomeAtividade.fill("Endereçamento");
   await nomeAtividade.press("Enter");
   await enquadrar.click();

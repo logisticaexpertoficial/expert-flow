@@ -70,7 +70,7 @@ export const REGRAS_SUGESTAO: RegraSugestao[] = [
 
 export const REGRA_PADRONIZAR: RegraSugestao = {
   id: "padronizar",
-  titulo: "Padronizar com checklist",
+  titulo: "Padronizar com lista de verificação",
   como: "Roteiro padrão e modelo pronto para reduzir variação e retrabalho.",
   palavras: /$^/,
   fatorTempo: 0.8,
@@ -78,7 +78,7 @@ export const REGRA_PADRONIZAR: RegraSugestao = {
 };
 
 export const REGRA_SUGESTOES =
-  "A atividade do Atual indica a oportunidade. Se já houver Proposto, a estimativa usa o tempo, o volume e o cargo dessa versão. Etapas já automáticas ficam fora das novas sugestões. A economia estimada é de pessoas. Os vínculos com sistemas e equipamentos são mantidos.";
+  "A atividade do Atual indica a oportunidade. Se já houver Proposto, a estimativa usa o tempo, o volume e o cargo dessa versão. Atividades já automáticas ficam fora das novas sugestões. A economia estimada é de pessoas. Os vínculos com sistemas e equipamentos são mantidos.";
 
 export const MAX_SUGESTOES = 6;
 

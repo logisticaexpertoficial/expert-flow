@@ -7,6 +7,7 @@ import { criarPacote, LIMITE_LINK_RECOMENDADO, linkCompartilhamento, nomeArquivo
 import { baixarJSON } from "@/lib/download";
 import { useRegistros } from "@/lib/registros";
 import type { Cliente, Fluxo } from "@/lib/tipos";
+import { useDevolverFoco } from "./useDevolverFoco";
 
 /** Um único botão "Entregar" (mantém ≤ 8 controles persistentes): relatório/PDF, link só-leitura (dados no #) ou arquivo .obp. */
 export default function CompartilharDialog({ cliente, fluxo, fechar }: { cliente: Cliente; fluxo: Fluxo; fechar: () => void }) {
@@ -19,6 +20,10 @@ export default function CompartilharDialog({ cliente, fluxo, fechar }: { cliente
   const carregarRegistros = useRegistros((s) => s.carregar);
   const [copiado, setCopiado] = useState<"sim" | "falhou" | null>(null);
   const caixa = useRef<HTMLDivElement>(null);
+  const janela = useRef<HTMLDivElement>(null);
+  // Teclado: o foco entra na caixa ao abrir e volta ao botão "Entregar" ao fechar.
+  useDevolverFoco();
+  useEffect(() => { janela.current?.focus({ preventScroll: true }); }, []);
 
   useEffect(() => {
     if (!aberto) return;
@@ -74,7 +79,7 @@ export default function CompartilharDialog({ cliente, fluxo, fechar }: { cliente
   return (
     <div className="relative" ref={caixa}>
       {aberto && (
-        <div role="dialog" aria-label="Entregar ao cliente" className="absolute right-0 top-full z-50 mt-2 w-80 rounded-lg border bg-white p-4 text-sm shadow-lg max-sm:fixed max-sm:inset-x-2 max-sm:top-24 max-sm:max-h-[calc(100dvh-7rem)] max-sm:w-auto max-sm:overflow-y-auto">
+        <div ref={janela} tabIndex={-1} role="dialog" aria-label="Entregar ao cliente" className="outline-none absolute right-0 top-full z-50 mt-2 w-80 rounded-lg border bg-white p-4 text-sm shadow-lg max-sm:fixed max-sm:inset-x-2 max-sm:top-24 max-sm:max-h-[calc(100dvh-7rem)] max-sm:w-auto max-sm:overflow-y-auto">
           <div className="font-semibold text-gray-900">Relatório de consultoria</div>
           <p className="mt-1 text-xs leading-relaxed text-gray-600">Capa, sumário {fluxo.proposto ? "Atual × Proposto" : "do Atual"} em R$ e horas, oportunidades e premissas — pronto para imprimir ou salvar em PDF.</p>
           <Link

@@ -239,7 +239,7 @@ test("D: duplo clique renomeia no card; clique no painel não inicia a edição"
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrir(page);
   const painel = page.getByRole("complementary", { name: "Painel lateral" });
-  const ed = page.getByRole("textbox", { name: "Nome da atividade no card" });
+  const ed = page.getByRole("textbox", { name: "Nome da atividade no cartão" });
   // Selecionar o card e clicar longe dele, no painel, não inicia a edição.
   await etapa(page, "conferir").click();
   await expect(painel).toBeVisible();

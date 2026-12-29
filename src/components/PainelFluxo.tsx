@@ -54,7 +54,7 @@ export default function PainelFluxo({
       </div>
 
       <section className="rounded-xl bg-blue-600 p-4 text-white" aria-label="Custo total mensal">
-        <div className="text-xs text-blue-100">Total / mês</div>
+        <div className="text-xs text-white">Total / mês</div>
         <div className="mt-1 overflow-x-auto numero-heroi whitespace-nowrap">{formatarBRL(r.totalMensal)}</div>
       </section>
 
@@ -237,7 +237,7 @@ function RankingCusto({
       aria-pressed={nome === n}
       onClick={() => setEscolha(n)}
       title={`Ranking do cenário ${rotulo}`}
-      className={`rounded-md px-2 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${nome === n ? "bg-white text-blue-700 font-medium shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
+      className={`rounded-md px-2 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${nome === n ? "bg-white text-blue-700 font-medium shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
     >
       {rotulo}
     </button>

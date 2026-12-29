@@ -41,16 +41,17 @@ test("monta e organiza um fluxo novo pelo canvas", async ({ page }) => {
     await expect(atividades).toHaveCount(n);
   }
   await enquadrar.click();
-  const nos = [inicio, ...[1, 2, 3, 4].map(atividade), fim];
-  const ids = await Promise.all(nos.map((no) => no.getAttribute("data-id")));
-  const sequencia = ids.slice(1).map((id, i) => `Edge from ${ids[i]} to ${id}`).sort();
+  const nomes = ["Início", ...[1, 2, 3, 4].map((n) => `Atividade ${n}`), "Fim"];
+  const conexao = (de: number, para: number) => `Conexão de ${nomes[de]} para ${nomes[para]}`;
+  const emSerie = () => nomes.slice(1).map((_, i) => conexao(i, i + 1)).sort();
+  const sequencia = emSerie();
   const lerArestas = () => arestas.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")).sort());
   await expect.poll(lerArestas).toEqual(sequencia);
 
   await canvas.focus();
   await page.keyboard.press("Control+z");
   await expect(atividades).toHaveCount(3);
-  await expect.poll(lerArestas).toEqual([...sequencia.filter((a) => !a.includes(ids[4]!)), `Edge from ${ids[3]} to ${ids[5]}`].sort());
+  await expect.poll(lerArestas).toEqual([...sequencia.filter((a) => !a.includes("Atividade 4")), conexao(3, 5)].sort());
   await page.keyboard.press("Control+Shift+z");
   await expect.poll(lerArestas).toEqual(sequencia);
 
@@ -75,7 +76,7 @@ test("monta e organiza um fluxo novo pelo canvas", async ({ page }) => {
   await expect(atividade(2)).toHaveClass(/origem-conexao/);
   await page.keyboard.press("Escape");
 
-  const nome = page.getByRole("textbox", { name: "Nome da atividade no card" });
+  const nome = page.getByRole("textbox", { name: "Nome da atividade no cartão" });
   await atividade(1).dblclick();
   await expect(nome).toBeFocused();
   await expect(nome).toHaveValue("Atividade 1");
@@ -121,5 +122,8 @@ test("monta e organiza um fluxo novo pelo canvas", async ({ page }) => {
   await expect(painel.getByRole("combobox", { name: "Mover para fase" }).locator("option:checked")).toHaveText("Nova fase 2");
   await enquadrar.click();
   await expect(canvas.getByTestId("fase-vazia")).toHaveCount(0);
-  await expect.poll(lerArestas).toEqual(sequencia);
+  // As mesmas ligações; o nome falado acompanha as atividades renomeadas.
+  nomes[1] = "Atividade Receber";
+  nomes[4] = "Atividade Concluir";
+  await expect.poll(lerArestas).toEqual(emSerie());
 });

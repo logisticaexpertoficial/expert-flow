@@ -54,7 +54,7 @@ test("A7: dica de navegação só no primeiro uso, depois botão ?", () => {
 });
 
 test("A7: legenda alinhada (modo = borda/fundo, custo direto, conexões)", () => {
-  assert.match(ferramentas, /Modo \(cor da borda e do fundo do card\)/);
+  assert.match(ferramentas, /Modo \(cor da borda e do fundo do cartão\)/);
   assert.match(ferramentas, /ROTULO_CUSTO_CARD/);
   assert.match(ferramentas, /Tracejado: retorno/);
 });

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/logisticaexpertoficial/expert-flow/main/docs/schema/compartilhamento.schema.json",
+  "title": "Compartilhamento .obp do Expert Flow (versão de dados 3)",
+  "type": "object",
+  "description": "Pacote de leitura com um fluxo, entregue como arquivo .obp ou dentro do link /compartilhar#p=... Campos desconhecidos são ignorados na leitura. O esquema não expressa que fluxoId precisa existir em cliente.fluxos; o app confere isso na leitura.",
+  "required": [
+    "app",
+    "tipo",
+    "versao",
+    "fluxoId",
+    "cliente"
+  ],
+  "properties": {
+    "app": {
+      "const": "ops-blueprint-br",
+      "description": "Identificador fixo do formato."
+    },
+    "tipo": {
+      "const": "compartilhamento",
+      "description": "Diferencia o compartilhamento do backup."
+    },
+    "versao": {
+      "const": 3,
+      "description": "Versão do formato de dados (não é a versão do app)."
+    },
+    "geradoEm": {
+      "type": "string",
+      "description": "Momento em que o pacote foi gerado (ISO 8601).",
+      "format": "date-time"
+    },
+    "fluxoId": {
+      "type": "string",
+      "description": "Fluxo a exibir; precisa existir em cliente.fluxos."
+    },
+    "cliente": {
+      "$ref": "backup.schema.json#/$defs/cliente",
+      "description": "Cliente reduzido ao fluxo pedido, aos subprocessos e aos cadastros usados por eles."
+    },
+    "consultor": {
+      "type": "object",
+      "description": "Marca do consultor para a capa. Ausente quando não preenchida.",
+      "required": [],
+      "properties": {
+        "nome": {
+          "type": "string",
+          "description": "Nome do consultor. O app usa os primeiros 120 caracteres."
+        },
+        "empresa": {
+          "type": "string",
+          "description": "Empresa do consultor. O app usa os primeiros 120 caracteres."
+        },
+        "contato": {
+          "type": "string",
+          "description": "Contato do consultor. O app usa os primeiros 120 caracteres."
+        },
+        "logo": {
+          "$ref": "backup.schema.json#/$defs/imagem"
+        }
+      }
+    },
+    "leve": {
+      "type": "boolean",
+      "description": "true: gerado sem imagens, para caber em um link curto."
+    },
+    "semCustos": {
+      "type": "boolean",
+      "description": "true: os valores em R$ foram removidos dos dados. O app repete a remoção ao abrir."
+    }
+  }
+}

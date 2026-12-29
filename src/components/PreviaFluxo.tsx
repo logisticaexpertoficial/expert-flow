@@ -1,11 +1,12 @@
 "use client";
 
+import { Maximize, ZoomIn, ZoomOut } from "lucide-react";
 import { useMemo, useState } from "react";
-import ReactFlow, { Background, Controls } from "reactflow";
+import ReactFlow, { Background, Controls, useReactFlow, useStore } from "reactflow";
 import "reactflow/dist/style.css";
 import { criarCacheCustosCanvas } from "@/lib/custosCanvas";
 import { situacaoCusto } from "@/lib/custos";
-import { ehAtividade, tipoDoNo } from "@/lib/elementos";
+import { ehAtividade, tipoDoNo, nomeadorDeConexoes } from "@/lib/elementos";
 import { rollupFases } from "@/lib/fases";
 import { formatarBRL, formatarDuracao, formatarNumero } from "@/lib/formato";
 import { passagensPorAresta } from "@/lib/handoffs";
@@ -16,6 +17,29 @@ import { arestaVisual } from "./ArestaVisual";
 import { ContextoCanvas, useTetoTitulo, type ValorCanvas } from "./ContextoCanvas";
 import { edgeTypes, nodeTypes } from "./nosCanvas";
 import SugestoesAutomacao from "./SugestoesAutomacao";
+
+const ENQUADRAMENTO = { padding: 0.15, maxZoom: 1 };
+
+/** Botões próprios: os padrão do React Flow têm dica e nome acessível em inglês. */
+function ControlesPrevia() {
+  const { zoomIn, zoomOut, fitView } = useReactFlow();
+  const noMaximo = useStore((s) => s.transform[2] >= s.maxZoom);
+  const noMinimo = useStore((s) => s.transform[2] <= s.minZoom);
+  const classe = "react-flow__controls-button disabled:cursor-not-allowed disabled:opacity-40";
+  return (
+    <Controls showZoom={false} showFitView={false} showInteractive={false} aria-label="Navegação do desenho">
+      <button type="button" className={classe} title="Ampliar" aria-label="Ampliar" disabled={noMaximo} onClick={() => zoomIn()}>
+        <ZoomIn size={14} aria-hidden="true" />
+      </button>
+      <button type="button" className={classe} title="Reduzir" aria-label="Reduzir" disabled={noMinimo} onClick={() => zoomOut()}>
+        <ZoomOut size={14} aria-hidden="true" />
+      </button>
+      <button type="button" className={classe} title="Enquadrar fluxo" aria-label="Enquadrar fluxo" onClick={() => fitView(ENQUADRAMENTO)}>
+        <Maximize size={14} aria-hidden="true" />
+      </button>
+    </Controls>
+  );
+}
 
 export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, criarCopia }: {
   cliente: Cliente;
@@ -40,7 +64,8 @@ export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, c
   }), [cliente, cenario, nomeCenario, abrirFluxo, tetoTitulo]);
   const arestas = useMemo(() => {
     const passagens = passagensPorAresta(cenario, cliente.cargos);
-    return cenario.edges.map((e) => ({ ...arestaVisual(e, null, passagens.get(e.id)), selected: false, focusable: false }));
+    const nomear = nomeadorDeConexoes(cenario.nodes);
+    return cenario.edges.map((e) => ({ ...arestaVisual(e, null, passagens.get(e.id)), selected: false, focusable: false, ariaLabel: nomear(e) }));
   }, [cenario, cliente.cargos]);
   const nos = useMemo(() => cenario.nodes.map((n) => ({
     ...n,
@@ -82,7 +107,7 @@ export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, c
             disableKeyboardA11y
             minZoom={ZOOM_MINIMO}
             fitView
-            fitViewOptions={{ padding: 0.15, maxZoom: 1 }}
+            fitViewOptions={ENQUADRAMENTO}
             onNodeClick={(_, node) => inspecionar(node.id)}
             onKeyDown={(e) => {
               const id = (e.target as HTMLElement).closest(".react-flow__node")?.getAttribute("data-id");
@@ -93,7 +118,7 @@ export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, c
             }}
           >
             <Background />
-            <Controls showInteractive={false} aria-label="Navegação do desenho" />
+            <ControlesPrevia />
           </ReactFlow>
         </ContextoCanvas.Provider>
       </div>

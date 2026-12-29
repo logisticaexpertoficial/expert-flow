@@ -1,53 +1,63 @@
 {
   "app": "ops-blueprint-br",
   "versao": 3,
-  "appVersao": "0.8.0",
+  "appVersao": "0.13.0",
   "escopo": "cliente",
-  "exportadoEm": "2026-11-23T02:51:53.064Z",
+  "exportadoEm": "2026-12-29T12:06:57.502Z",
   "clientes": [
     {
-      "id": "cli-modelo-armazem-ref-mwso6ixytq3heuqq",
-      "nome": "[MODELO] Armazém de referência — ciclo completo",
+      "id": "cli-modelo-armazem-ref-my8nv0t2ydq4i52n",
+      "nome": "Armazém de referência — ciclo completo",
+      "exemplo": true,
+      "origemModelo": "armazem",
       "cargos": [
         {
           "id": "car-conferente-recebimento",
           "nome": "Conferente de recebimento",
-          "custoHora": 21.5
+          "custoHora": 21.5,
+          "exemplo": true
         },
         {
           "id": "car-operador-empilhadeira",
           "nome": "Operador de empilhadeira",
-          "custoHora": 24
+          "custoHora": 24,
+          "exemplo": true
         },
         {
           "id": "car-separador",
-          "nome": "Separador (picker)",
-          "custoHora": 20
+          "nome": "Separador",
+          "custoHora": 20,
+          "exemplo": true
         },
         {
           "id": "car-embalador",
           "nome": "Embalador",
-          "custoHora": 19
+          "custoHora": 19,
+          "exemplo": true
         },
         {
           "id": "car-conferente-expedicao",
           "nome": "Conferente de expedição",
-          "custoHora": 21.5
+          "custoHora": 21.5,
+          "exemplo": true
         },
         {
           "id": "car-analista-inventario",
           "nome": "Analista de inventário",
-          "custoHora": 31.5
+          "custoHora": 31.5,
+          "exemplo": true
         },
         {
           "id": "car-supervisor-armazem",
           "nome": "Supervisor de armazém",
-          "custoHora": 39
+          "custoHora": 39,
+          "exemplo": true
         },
         {
           "id": "car-analista-devolucoes-qualidade",
           "nome": "Analista de devoluções / qualidade",
-          "custoHora": 31.5
+          "custoHora": 31.5,
+          "exemplo": true
         }
       ],
       "sistemas": [
@@ -56,41 +66,46 @@
           "nome": "WMS",
           "logo": null,
           "custoMensal": 4500,
-          "custoPorUso": 0.02
+          "custoPorUso": 0.02,
+          "exemplo": true
         },
         {
           "id": "sis-erp",
           "nome": "ERP / pedidos",
           "logo": null,
           "custoMensal": 2500,
-          "custoPorUso": null
+          "custoPorUso": null,
+          "exemplo": true
         },
         {
           "id": "sis-coletor-rf",
-          "nome": "Coletor RF / app mobile",
+          "nome": "Coletor RF / aplicativo móvel",
           "logo": null,
           "custoMensal": 1900,
-          "custoPorUso": null
+          "custoPorUso": null,
+          "exemplo": true
         },
         {
           "id": "sis-tms",
           "nome": "TMS leve / portal de transportadoras",
           "logo": null,
           "custoMensal": 800,
-          "custoPorUso": 0.5
+          "custoPorUso": 0.5,
+          "exemplo": true
         },
         {
           "id": "sis-planilha-excecoes",
           "nome": "Planilha de exceções",
           "logo": null,
           "custoMensal": 0,
-          "custoPorUso": null
+          "custoPorUso": null,
+          "exemplo": true
         }
       ],
       "recursos": [
         {
           "id": "rec-empilhadeira-retratil",
-          "nome": "[MODELO] Empilhadeira retrátil",
+          "nome": "Empilhadeira retrátil",
           "tipo": "empilhadeira",
           "quantidade": 3,
           "horasPrevistas": 150,
@@ -98,11 +113,12 @@
           "custoHora": null,
           "custoMensal": 6500,
           "horasReferencia": 176,
-          "notas": "Locação com manutenção; putaway e reabastecimento."
+          "notas": "Locação com manutenção; armazenagem e reabastecimento.",
+          "exemplo": true
         },
         {
           "id": "rec-paleteira-eletrica",
-          "nome": "[MODELO] Paleteira elétrica",
+          "nome": "Paleteira elétrica",
           "tipo": "empilhadeira",
           "quantidade": 4,
           "horasPrevistas": 120,
@@ -110,11 +126,12 @@
           "custoHora": null,
           "custoMensal": 1800,
           "horasReferencia": 176,
-          "notas": "Separação e movimentação no piso."
+          "notas": "Separação e movimentação no piso.",
+          "exemplo": true
         },
         {
           "id": "rec-docas-recebimento",
-          "nome": "[MODELO] Docas de recebimento",
+          "nome": "Docas de recebimento",
           "tipo": "doca",
           "quantidade": 3,
           "horasPrevistas": 176,
@@ -122,11 +139,12 @@
           "custoHora": 0,
           "custoMensal": null,
           "horasReferencia": 176,
-          "notas": "Ativo próprio: sem locação (R$ 0/h)."
+          "notas": "Ativo próprio: sem locação (R$ 0/h).",
+          "exemplo": true
         },
         {
           "id": "rec-docas-expedicao",
-          "nome": "[MODELO] Docas de expedição",
+          "nome": "Docas de expedição",
           "tipo": "doca",
           "quantidade": 4,
           "horasPrevistas": 176,
@@ -134,11 +152,12 @@
           "custoHora": 0,
           "custoMensal": null,
           "horasReferencia": 176,
-          "notas": "Ativo próprio: sem locação (R$ 0/h)."
+          "notas": "Ativo próprio: sem locação (R$ 0/h).",
+          "exemplo": true
         },
         {
           "id": "rec-impressora-etiquetas",
-          "nome": "[MODELO] Impressora de etiquetas",
+          "nome": "Impressora de etiquetas",
           "tipo": "impressora",
           "quantidade": 2,
           "horasPrevistas": 160,
@@ -146,13 +165,15 @@
           "custoHora": 2,
           "custoMensal": null,
           "horasReferencia": 176,
-          "notas": "Etiquetas de volume e de palete; R$/h com suprimentos."
+          "notas": "Etiquetas de volume e de palete; R$/h com suprimentos.",
+          "exemplo": true
         }
       ],
       "fluxos": [
         {
-          "id": "flx-receb-mwso6ixvorfbyzb9",
-          "nome": "[MODELO] 1. Recebimento",
+          "id": "flx-receb-my8nv0sfbr7n3lns",
+          "nome": "1. Recebimento",
+          "exemplo": true,
           "atual": {
             "nodes": [
               {
@@ -253,7 +274,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Conferir NF × pedido de compra (PO)",
+                  "label": "Conferir NF × pedido de compra",
                   "tempoMinutos": 20,
                   "frequenciaMensal": 300,
                   "cargoId": "car-conferente-recebimento",
@@ -389,7 +410,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Etiquetar paletes (LPN) e liberar para putaway",
+                  "label": "Etiquetar paletes (LPN) e liberar para armazenagem",
                   "tempoMinutos": 15,
                   "frequenciaMensal": 300,
                   "cargoId": "car-conferente-recebimento",
@@ -637,7 +658,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Validar ASN × PO automaticamente",
+                  "label": "Validar ASN × pedido de compra automaticamente",
                   "tempoMinutos": 1,
                   "frequenciaMensal": 300,
                   "cargoId": "car-conferente-recebimento",
@@ -778,7 +799,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Gerar LPN e tarefa de putaway",
+                  "label": "Gerar LPN e tarefa de armazenagem",
                   "tempoMinutos": 2,
                   "frequenciaMensal": 300,
                   "cargoId": "car-conferente-recebimento",
@@ -926,13 +947,14 @@
               }
             ]
           },
-          "premissas": "Boas práticas de armazenagem: primeira etapa de receiving → putaway → pick → pack → ship. Controle \"receive right\": conferir NF/ASN × PO, quantidade, condição e lote antes de dar entrada; divergência vira exceção registrada, nunca ajuste silencioso.\nProposto: ASN eletrônico + coletor RF reduzem digitação e divergências (15% → 8%).\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026).",
-          "criadoEm": "2026-11-23T02:51:53.059Z",
-          "atualizadoEm": "2026-11-23T02:51:53.059Z"
+          "premissas": "Boas práticas de armazenagem: primeira etapa de recebimento → armazenagem → separação → embalagem → expedição. Controle de recebimento certo na primeira vez: conferir NF/ASN × pedido de compra, quantidade, condição e lote antes de dar entrada; divergência vira exceção registrada, nunca ajuste silencioso.\nProposto: ASN eletrônico + coletor RF reduzem digitação e divergências (15% → 8%).\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026).",
+          "criadoEm": "2026-12-29T12:06:57.470Z",
+          "atualizadoEm": "2026-12-29T12:06:57.470Z"
         },
         {
-          "id": "flx-putaway-mwso6ixvb24p0c20",
-          "nome": "[MODELO] 2. Putaway (armazenagem)",
+          "id": "flx-putaway-my8nv0sf6r5567vn",
+          "nome": "2. Armazenagem",
+          "exemplo": true,
           "atual": {
             "nodes": [
               {
@@ -991,7 +1013,7 @@
                   "y": 90
                 },
                 "data": {
-                  "label": "Palete no staging",
+                  "label": "Palete na área de espera",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -1008,7 +1030,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Receber tarefa de putaway do WMS (lista impressa)",
+                  "label": "Receber tarefa de armazenagem do WMS (lista impressa)",
                   "tempoMinutos": 1,
                   "frequenciaMensal": 2400,
                   "cargoId": "car-operador-empilhadeira",
@@ -1246,13 +1268,14 @@
             ]
           },
           "proposto": null,
-          "premissas": "Boas práticas de armazenagem: putaway dirigido pelo WMS com confirmação do endereço (scan) no ato, para manter a acurácia de localização. Endereço divergente/ocupado é tratado pela supervisão e volta à confirmação.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). 8 paletes por carga.",
-          "criadoEm": "2026-11-23T02:51:53.059Z",
-          "atualizadoEm": "2026-11-23T02:51:53.059Z"
+          "premissas": "Boas práticas de armazenagem: armazenagem dirigida pelo WMS com confirmação do endereço (leitura do código) no ato, para manter a acurácia de localização. Endereço divergente/ocupado é tratado pela supervisão e volta à confirmação.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). 8 paletes por carga.",
+          "criadoEm": "2026-12-29T12:06:57.470Z",
+          "atualizadoEm": "2026-12-29T12:06:57.470Z"
         },
         {
-          "id": "flx-reab-mwso6ixvovg45ujc",
-          "nome": "[MODELO] 3. Reabastecimento",
+          "id": "flx-reab-my8nv0sfqvc2jxpa",
+          "nome": "3. Reabastecimento",
+          "exemplo": true,
           "atual": {
             "nodes": [
               {
@@ -1335,7 +1358,7 @@
                   "y": 90
                 },
                 "data": {
-                  "label": "Picking abaixo do mínimo",
+                  "label": "Separação abaixo do mínimo",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -1397,7 +1420,7 @@
                   "y": 296
                 },
                 "data": {
-                  "label": "Mover palete da reserva para o forward",
+                  "label": "Mover palete da reserva para a separação",
                   "tempoMinutos": 12,
                   "frequenciaMensal": 800,
                   "cargoId": "car-operador-empilhadeira",
@@ -1484,7 +1507,7 @@
                   "y": 90
                 },
                 "data": {
-                  "label": "Picking abastecido",
+                  "label": "Separação abastecida",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -1586,13 +1609,14 @@
             ]
           },
           "proposto": null,
-          "premissas": "Boas práticas de armazenagem: reabastecimento por ponto mínimo (min/max) da reserva para o forward pick, antecipado à onda, para reduzir short pick. Divergência na reserva dispara contagem pontual (ligação com o inventário cíclico).\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026).",
-          "criadoEm": "2026-11-23T02:51:53.059Z",
-          "atualizadoEm": "2026-11-23T02:51:53.059Z"
+          "premissas": "Boas práticas de armazenagem: reabastecimento por ponto mínimo (mínimo/máximo) da reserva para a área de separação, antecipado à onda, para reduzir faltas na separação. Divergência na reserva dispara contagem pontual (ligação com o inventário cíclico).\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026).",
+          "criadoEm": "2026-12-29T12:06:57.470Z",
+          "atualizadoEm": "2026-12-29T12:06:57.470Z"
         },
         {
-          "id": "flx-picking-mwso6ixvaxal89uu",
-          "nome": "[MODELO] 4. Separação (picking)",
+          "id": "flx-picking-my8nv0sfsnf7422p",
+          "nome": "4. Separação de pedidos",
+          "exemplo": true,
           "atual": {
             "nodes": [
               {
@@ -1737,7 +1761,7 @@
                   "y": 66
                 },
                 "data": {
-                  "label": "Falta no endereço (short pick)?",
+                  "label": "Falta no endereço?",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -1777,7 +1801,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Conferência de picking 100% manual",
+                  "label": "Conferência da separação 100% manual",
                   "tempoMinutos": 3,
                   "frequenciaMensal": 8000,
                   "cargoId": "car-conferente-expedicao",
@@ -1800,7 +1824,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Levar ao staging e baixar no WMS",
+                  "label": "Levar à área de expedição e baixar no WMS",
                   "tempoMinutos": 2,
                   "frequenciaMensal": 8000,
                   "cargoId": "car-separador",
@@ -1825,7 +1849,7 @@
                   "y": 90
                 },
                 "data": {
-                  "label": "Pedido em staging",
+                  "label": "Pedido na expedição",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -2087,7 +2111,7 @@
                   "y": 66
                 },
                 "data": {
-                  "label": "Falta no endereço (short pick)?",
+                  "label": "Falta no endereço?",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -2152,7 +2176,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Confirmar staging no coletor",
+                  "label": "Confirmar chegada à expedição no coletor",
                   "tempoMinutos": 0.5,
                   "frequenciaMensal": 8000,
                   "cargoId": "car-separador",
@@ -2178,7 +2202,7 @@
                   "y": 90
                 },
                 "data": {
-                  "label": "Pedido em staging",
+                  "label": "Pedido na expedição",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -2290,13 +2314,14 @@
               }
             ]
           },
-          "premissas": "Boas práticas de armazenagem: picking é a atividade mais intensiva em mão de obra do armazém; boas práticas = liberação em ondas, sequência de endereços otimizada, confirmação por scan e conferência por exceção.\nProposto: WMS + coletor RF; short pick cai de 5% para 1,5% com reabastecimento por mínimo.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026).",
-          "criadoEm": "2026-11-23T02:51:53.059Z",
-          "atualizadoEm": "2026-11-23T02:51:53.059Z"
+          "premissas": "Boas práticas de armazenagem: a separação é a atividade mais intensiva em mão de obra do armazém; boas práticas = liberação em ondas, sequência de endereços otimizada, confirmação por leitura de código e conferência por exceção.\nProposto: WMS + coletor RF; faltas na separação caem de 5% para 1,5% com reabastecimento por mínimo.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026).",
+          "criadoEm": "2026-12-29T12:06:57.470Z",
+          "atualizadoEm": "2026-12-29T12:06:57.470Z"
         },
         {
-          "id": "flx-packing-mwso6ixvje9q67ns",
-          "nome": "[MODELO] 5. Embalagem (packing)",
+          "id": "flx-packing-my8nv0sfqtd3ggyq",
+          "nome": "5. Embalagem",
+          "exemplo": true,
           "atual": {
             "nodes": [
               {
@@ -2355,7 +2380,7 @@
                   "y": 90
                 },
                 "data": {
-                  "label": "Pedido no staging",
+                  "label": "Pedido na expedição",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
@@ -2612,13 +2637,14 @@
             ]
           },
           "proposto": null,
-          "premissas": "Boas práticas de armazenagem: pack confere item × pedido antes de fechar o volume, etiqueta conforme a transportadora e emite documentos (NF-e). Não conformidade volta à separação e é registrada para análise de causa.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026).",
-          "criadoEm": "2026-11-23T02:51:53.059Z",
-          "atualizadoEm": "2026-11-23T02:51:53.059Z"
+          "premissas": "Boas práticas de armazenagem: a embalagem confere item × pedido antes de fechar o volume, etiqueta conforme a transportadora e emite documentos (NF-e). Não conformidade volta à separação e é registrada para análise de causa.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026).",
+          "criadoEm": "2026-12-29T12:06:57.470Z",
+          "atualizadoEm": "2026-12-29T12:06:57.470Z"
         },
         {
-          "id": "flx-exped-mwso6ixvhpznbaxz",
-          "nome": "[MODELO] 6. Expedição",
+          "id": "flx-exped-my8nv0sfhmnnavzv",
+          "nome": "6. Expedição",
+          "exemplo": true,
           "atual": {
             "nodes": [
               {
@@ -2806,7 +2832,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Registrar tracking e saída no TMS/WMS",
+                  "label": "Registrar rastreio e saída no TMS/WMS",
                   "tempoMinutos": 10,
                   "frequenciaMensal": 240,
                   "cargoId": "car-conferente-expedicao",
@@ -2965,13 +2991,14 @@
             ]
           },
           "proposto": null,
-          "premissas": "Boas práticas de expedição: expedição agrupa por transportadora/rota, confere volumes × manifesto antes de carregar e registra o tracking no WMS/TMS; a liberação do veículo fecha a cadeia de custódia.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). 12 carregamentos/dia.",
-          "criadoEm": "2026-11-23T02:51:53.059Z",
-          "atualizadoEm": "2026-11-23T02:51:53.059Z"
+          "premissas": "Boas práticas de expedição: expedição agrupa por transportadora/rota, confere volumes × manifesto antes de carregar e registra o rastreio no WMS/TMS; a liberação do veículo fecha a cadeia de custódia.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). 12 carregamentos/dia.",
+          "criadoEm": "2026-12-29T12:06:57.470Z",
+          "atualizadoEm": "2026-12-29T12:06:57.470Z"
         },
         {
-          "id": "flx-invent-mwso6ixvnj3avpwd",
-          "nome": "[MODELO] 7. Inventário cíclico",
+          "id": "flx-invent-my8nv0sfo3so5wzc",
+          "nome": "7. Inventário cíclico",
+          "exemplo": true,
           "atual": {
             "nodes": [
               {
@@ -3129,7 +3156,7 @@
                   "y": 296
                 },
                 "data": {
-                  "label": "Investigar causa (receive / move / use / adjust)",
+                  "label": "Investigar causa (entrada, movimentação, consumo ou ajuste)",
                   "tempoMinutos": 30,
                   "frequenciaMensal": 60,
                   "cargoId": "car-analista-inventario",
@@ -3467,7 +3494,7 @@
                   "y": 296
                 },
                 "data": {
-                  "label": "Investigar causa (receive / move / use / adjust)",
+                  "label": "Investigar causa (entrada, movimentação, consumo ou ajuste)",
                   "tempoMinutos": 25,
                   "frequenciaMensal": 30,
                   "cargoId": "car-analista-inventario",
@@ -3646,13 +3673,14 @@
               }
             ]
           },
-          "premissas": "Boas práticas de inventário: inventário cíclico por curva ABC (A conta mais vezes) substitui o inventário geral. Divergência acima da tolerância exige análise de causa nas transações (receive / move / use / adjust) e ajuste com motivo e aprovação; mede-se a acurácia (IRA).\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). 50 posições/dia.",
-          "criadoEm": "2026-11-23T02:51:53.059Z",
-          "atualizadoEm": "2026-11-23T02:51:53.059Z"
+          "premissas": "Boas práticas de inventário: inventário cíclico por curva ABC (A conta mais vezes) substitui o inventário geral. Divergência acima da tolerância exige análise de causa nas transações (entrada, movimentação, consumo e ajuste) e ajuste com motivo e aprovação; mede-se a acurácia (IRA).\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). 50 posições/dia.",
+          "criadoEm": "2026-12-29T12:06:57.470Z",
+          "atualizadoEm": "2026-12-29T12:06:57.470Z"
         },
         {
-          "id": "flx-devol-mwso6ixvx6bw85bl",
-          "nome": "[MODELO] 8. Devoluções (logística reversa)",
+          "id": "flx-devol-my8nv0sfz1ouhgqm",
+          "nome": "8. Devoluções (logística reversa)",
+          "exemplo": true,
           "atual": {
             "nodes": [
               {
@@ -3752,7 +3780,7 @@
                   "y": 76
                 },
                 "data": {
-                  "label": "Receber e registrar intake com RMA",
+                  "label": "Receber e registrar a entrada com RMA",
                   "tempoMinutos": 10,
                   "frequenciaMensal": 240,
                   "cargoId": "car-conferente-recebimento",
@@ -4052,13 +4080,14 @@
             ]
           },
           "proposto": null,
-          "premissas": "Boas práticas de logística reversa: intake com RMA, identificação, inspeção e disposição (reestocar / quarentena / devolução ao fornecedor / sucata). Só reintegra ao saldo o que for vendável.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). Devoluções ≈ 3% dos pedidos.",
-          "criadoEm": "2026-11-23T02:51:53.059Z",
-          "atualizadoEm": "2026-11-23T02:51:53.059Z"
+          "premissas": "Boas práticas de logística reversa: entrada com RMA, identificação, inspeção e disposição (reestocar / quarentena / devolução ao fornecedor / sucata). Só reintegra ao saldo o que for vendável.\nVolumes hipotéticos de demonstração: armazém médio, 20 dias úteis/mês, 15 cargas/dia e 400 pedidos/dia; custos/hora com encargos CLT e benefícios (CAGED SP 2025/2026). Devoluções ≈ 3% dos pedidos.",
+          "criadoEm": "2026-12-29T12:06:57.470Z",
+          "atualizadoEm": "2026-12-29T12:06:57.470Z"
         },
         {
-          "id": "flx-ciclo-mwso6ixv4zabr7tv",
-          "nome": "[MODELO] 9. Ciclo do pedido no armazém",
+          "id": "flx-ciclo-my8nv0sfdqonc2du",
+          "nome": "9. Ciclo do pedido no armazém",
+          "exemplo": true,
           "atual": {
             "nodes": [
               {
@@ -4165,7 +4194,7 @@
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-receb-mwso6ixvorfbyzb9"
+                  "fluxoRefId": "flx-receb-my8nv0sfbr7n3lns"
                 }
               },
               {
@@ -4176,14 +4205,14 @@
                   "y": 296
                 },
                 "data": {
-                  "label": "Putaway",
+                  "label": "Armazenagem",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-putaway-mwso6ixvb24p0c20"
+                  "fluxoRefId": "flx-putaway-my8nv0sf6r5567vn"
                 }
               },
               {
@@ -4201,7 +4230,7 @@
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-reab-mwso6ixvovg45ujc"
+                  "fluxoRefId": "flx-reab-my8nv0sfqvc2jxpa"
                 }
               },
               {
@@ -4212,14 +4241,14 @@
                   "y": 516
                 },
                 "data": {
-                  "label": "Separação (picking)",
+                  "label": "Separação",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-picking-mwso6ixvaxal89uu"
+                  "fluxoRefId": "flx-picking-my8nv0sfsnf7422p"
                 }
               },
               {
@@ -4237,7 +4266,7 @@
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-packing-mwso6ixvje9q67ns"
+                  "fluxoRefId": "flx-packing-my8nv0sfqtd3ggyq"
                 }
               },
               {
@@ -4255,7 +4284,7 @@
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-exped-mwso6ixvhpznbaxz"
+                  "fluxoRefId": "flx-exped-my8nv0sfhmnnavzv"
                 }
               },
               {
@@ -4462,7 +4491,7 @@
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-receb-mwso6ixvorfbyzb9"
+                  "fluxoRefId": "flx-receb-my8nv0sfbr7n3lns"
                 }
               },
               {
@@ -4473,14 +4502,14 @@
                   "y": 296
                 },
                 "data": {
-                  "label": "Putaway",
+                  "label": "Armazenagem",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-putaway-mwso6ixvb24p0c20"
+                  "fluxoRefId": "flx-putaway-my8nv0sf6r5567vn"
                 }
               },
               {
@@ -4498,7 +4527,7 @@
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-reab-mwso6ixvovg45ujc"
+                  "fluxoRefId": "flx-reab-my8nv0sfqvc2jxpa"
                 }
               },
               {
@@ -4509,14 +4538,14 @@
                   "y": 516
                 },
                 "data": {
-                  "label": "Separação (picking)",
+                  "label": "Separação",
                   "tempoMinutos": 0,
                   "frequenciaMensal": 0,
                   "cargoId": null,
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-picking-mwso6ixvaxal89uu"
+                  "fluxoRefId": "flx-picking-my8nv0sfsnf7422p"
                 }
               },
               {
@@ -4534,7 +4563,7 @@
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-packing-mwso6ixvje9q67ns"
+                  "fluxoRefId": "flx-packing-my8nv0sfqtd3ggyq"
                 }
               },
               {
@@ -4552,7 +4581,7 @@
                   "custoHoraManual": null,
                   "sistemaIds": [],
                   "modo": "manual",
-                  "fluxoRefId": "flx-exped-mwso6ixvhpznbaxz"
+                  "fluxoRefId": "flx-exped-my8nv0sfhmnnavzv"
                 }
               },
               {
@@ -4653,13 +4682,13 @@
               }
             ]
           },
-          "premissas": "Visão agregada do ciclo do pedido: receiving → putaway → replenishment → picking → packing → shipping. Cada bloco é um subprocesso; o custo deles entra aqui (o Proposto usa o Proposto de cada fluxo, quando existir). Inventário cíclico e devoluções correm em paralelo.\nObs.: a mensalidade de cada sistema é somada em cada subprocesso que o usa (regra do app).",
-          "criadoEm": "2026-11-23T02:51:53.059Z",
-          "atualizadoEm": "2026-11-23T02:51:53.059Z"
+          "premissas": "Visão agregada do ciclo do pedido: recebimento → armazenagem → reabastecimento → separação → embalagem → expedição. Cada bloco é um subprocesso; o custo deles entra aqui (o Proposto usa o Proposto de cada fluxo, quando existir). Inventário cíclico e devoluções correm em paralelo.\nObs.: a mensalidade de cada sistema é somada em cada subprocesso que o usa (regra do app).",
+          "criadoEm": "2026-12-29T12:06:57.470Z",
+          "atualizadoEm": "2026-12-29T12:06:57.470Z"
         }
       ],
-      "criadoEm": "2026-11-23T02:51:53.059Z",
-      "atualizadoEm": "2026-11-23T02:51:53.059Z"
+      "criadoEm": "2026-12-29T12:06:57.470Z",
+      "atualizadoEm": "2026-12-29T12:06:57.470Z"
     }
   ]
 }

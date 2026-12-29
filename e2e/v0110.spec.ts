@@ -22,7 +22,7 @@ test.describe("celular", () => {
     await expect(botao("Lista")).toHaveAttribute("aria-pressed", "true");
     await expect(botao("Comparar")).toBeInViewport();
     await expect(botao("Entregar ao cliente")).toBeInViewport();
-    const lista = page.getByRole("region", { name: "Etapas do fluxo" });
+    const lista = page.getByRole("region", { name: "Atividades do fluxo" });
     const primeira = lista.getByRole("button").first();
     await expect(primeira).toContainText("Receber guias");
     await expect(primeira).toContainText("R$");

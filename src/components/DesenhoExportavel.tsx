@@ -30,7 +30,7 @@ export default function DesenhoExportavel({ nome, cenario, children }: { nome: s
           Baixar PNG
         </button>
       </div>
-      <VisorDesenho>{children}</VisorDesenho>
+      <VisorDesenho rotulo={`Desenho do fluxo ${cenario}`}>{children}</VisorDesenho>
     </div>
   );
 }

@@ -30,7 +30,7 @@ export function nomeArquivoBackup(escopo: ArquivoBackup["escopo"], nomeCliente?:
     .replace(/[^a-zA-Z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase();
-  return escopo === "cliente" && slug ? `blueprint-${slug}-${data}.json` : `blueprint-backup-${data}.json`;
+  return escopo === "cliente" && slug ? `expert-flow-${slug}-${data}.json` : `expert-flow-backup-${data}.json`;
 }
 
 /**

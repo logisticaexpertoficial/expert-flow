@@ -139,6 +139,14 @@ test("modelo de referência de armazém: backup round-trip e fixture importável
   assert.ok(fixture.ok, fixture.ok ? "" : fixture.erros.join("\n"));
   assert.equal(fixture.valor[0].nome, NOME_MODELO_ARMAZEM_REFERENCIA);
   assert.equal(fixture.valor[0].fluxos.length, 9);
+  // Só ids gerados e datas podem diferir. Se falhar, rode scripts/gerar-modelo-referencia-armazem.ts.
+  const comparavel = (valor: unknown) =>
+    JSON.parse(
+      JSON.stringify(valor)
+        .replace(/"((?:cli|flx)-[a-z-]+)-[a-z0-9]{12,}"/g, '"$1"')
+        .replace(/"\d{4}-\d\d-\d\dT[\d:.]+Z"/g, '"data"'),
+    );
+  assert.deepEqual(comparavel(fixture.valor[0]), comparavel(cliente));
 });
 
 test("modelo de referência de armazém: é adicional ao exemplo clínico e nunca sobrescreve", () => {

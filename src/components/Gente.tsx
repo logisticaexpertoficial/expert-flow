@@ -107,7 +107,7 @@ export default function Gente() {
                     </div>
                   </div>
                   <CalculadoraCustoHora aplicar={(custoHora) => alterar(cargo.id, { custoHora })} />
-                  <label className="flex items-center gap-2 whitespace-nowrap text-xs text-gray-500 max-sm:order-1 max-sm:block" title="Headcount do cargo (opcional): só informativo, não altera o custo/hora">
+                  <label className="flex items-center gap-2 whitespace-nowrap text-xs text-gray-500 max-sm:order-1 max-sm:block" title="Número de pessoas no cargo (opcional): só informativo, não altera o custo/hora">
                     <span className="max-sm:mb-1 max-sm:block">Pessoas</span>
                     <CampoNumero maximo={MAXIMO.quantidade} valor={cargo.pessoas ?? null} permiteVazio placeholder="opcional" onChange={(n) => alterar(cargo.id, { pessoas: n })} ariaLabel={`Pessoas no cargo ${cargo.nome}`} className={`w-24 text-sm tabular-nums max-sm:w-full ${foco}`} />
                   </label>

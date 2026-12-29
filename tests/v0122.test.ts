@@ -160,7 +160,7 @@ test("comparativo: o maior valor testado tem prefixo separável por R$", () => {
 });
 
 test("versão atual e custos de referência da Expedição intactos", () => {
-  assert.equal(versaoApp, "0.13.0");
+  assert.equal(versaoApp, "0.14.0");
   const cliente = criarClienteDeModelo("expedicao");
   const { atual, proposto } = cliente.fluxos[0];
   const c = compararCenarios(atual, proposto!, cliente);

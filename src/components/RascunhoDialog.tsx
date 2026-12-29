@@ -128,7 +128,7 @@ export default function RascunhoDialog() {
           <FileText size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-blue-600" />
           <div className="mr-auto">
             <h2 id="titulo-rascunho" className="text-lg font-semibold">Rascunho a partir de texto</h2>
-            <p className="text-sm text-gray-600">Cole o processo como lista ou em texto corrido (e-mail, WhatsApp).<span className="max-sm:hidden"> Funciona offline: “Se …” vira decisão; tempo, frequência, cargo e sistema são lidos do texto.</span></p>
+            <p className="text-sm text-gray-600">Cole o processo como lista ou em texto corrido (e-mail, WhatsApp).<span className="max-sm:hidden"> Funciona sem internet: “Se …” vira decisão; tempo, frequência, cargo e sistema são lidos do texto.</span></p>
           </div>
           <button onClick={() => abrirRascunho(false)} aria-label="Fechar rascunho" className="rounded-md p-1 text-gray-600 hover:bg-gray-100">
             <X size={18} aria-hidden="true" />

@@ -255,7 +255,7 @@ function NoElemento({
               </button>}
               {encerrarRenomeacao ? (
                 <span className="min-w-0" style={{ width: calha }}>
-                  <NomeInline id={id} nome={data.label} fechar={encerrarRenomeacao} rotulo="Nome da fase no canvas" />
+                  <NomeInline id={id} nome={data.label} fechar={encerrarRenomeacao} rotulo="Nome da fase no desenho" />
                 </span>
               ) : (
                 <TituloCanvas nome={data.label} linhas={2} fonte={fonteRaia} fonteMinima={12} testId="nome-raia"
@@ -272,7 +272,7 @@ function NoElemento({
               <span
                 className={`whitespace-nowrap font-semibold text-blue-700 tabular-nums ${distante ? "" : "text-sm"}`}
                 data-testid="rollup-raia"
-                title={`Custo direto da fase: ${formatarBRL(rollup.mensal, "mês")}\nSoma dos cards desta fase: pessoas + uso de sistemas.\nEquipamentos e mensalidade dos sistemas contam 1× no fluxo, fora da fase. Subprocessos aparecem no consolidado do fluxo.${rollup.incompletas > 0 ? `\n⚠ ${rollup.incompletas === 1 ? "1 atividade com custo incompleto" : `${rollup.incompletas} atividades com custo incompleto`}: valor subestimado.` : ""}`}
+                title={`Custo direto da fase: ${formatarBRL(rollup.mensal, "mês")}\nSoma dos cartões desta fase: pessoas + uso de sistemas.\nEquipamentos e mensalidade dos sistemas contam 1× no fluxo, fora da fase. Subprocessos aparecem no consolidado do fluxo.${rollup.incompletas > 0 ? `\n⚠ ${rollup.incompletas === 1 ? "1 atividade com custo incompleto" : `${rollup.incompletas} atividades com custo incompleto`}: valor subestimado.` : ""}`}
                 style={distante ? { fontSize: fonteQueCabe(`${formatarBRLCanvas(rollup.mensal, "mês")}${rollup.incompletas > 0 ? " ⚠" : ""}`, calha - 12, fonte * 0.8, true) } : undefined}
                 data-fonte={distante ? fonteQueCabe(`${formatarBRLCanvas(rollup.mensal, "mês")}${rollup.incompletas > 0 ? " ⚠" : ""}`, calha - 12, fonte * 0.8, true) : undefined}
               >

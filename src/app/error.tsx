@@ -9,13 +9,13 @@ export default function Erro({ reset }: { error: Error; reset: () => void }) {
   async function exportar() {
     setFalha(false);
     try {
-      baixarJSON("blueprint-resgate.json", await dadosDeResgate());
+      baixarJSON("expert-flow-resgate.json", await dadosDeResgate());
     } catch {
       setFalha(true);
     }
   }
   return (
-    <main className="mx-auto max-w-xl space-y-5 px-6 py-16 text-gray-900">
+    <main id="conteudo-principal" tabIndex={-1} className="mx-auto max-w-xl space-y-5 px-6 py-16 text-gray-900">
       <h1 className="text-xl font-semibold">Não foi possível exibir esta página</h1>
       <p>Tente novamente. Antes de recarregar, você pode baixar os dados salvos neste navegador para resgate.</p>
       <div className="flex flex-wrap gap-4">

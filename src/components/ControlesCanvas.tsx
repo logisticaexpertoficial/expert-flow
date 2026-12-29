@@ -3,6 +3,7 @@
 import { Maximize, Redo2, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import { useReactFlow, Controls, MiniMap, type Node } from "reactflow";
 
+import { duracaoAnimacao } from "@/lib/movimento";
 import { useBlueprint } from "@/lib/store";
 import { tipoDoNo } from "@/lib/elementos";
 import { INFO_MODO } from "@/lib/modos";
@@ -64,7 +65,7 @@ export function ControlesCanvas({ enquadrar, nosNoMapa }: { enquadrar: () => voi
           className="react-flow__controls-button max-sm:!hidden"
           title="Ampliar (ou role a roda do mouse para cima)"
           aria-label="Ampliar"
-          onClick={() => zoomIn({ duration: 150 })}
+          onClick={() => zoomIn({ duration: duracaoAnimacao(150) })}
         >
           <ZoomIn size={14} aria-hidden="true" />
         </button>
@@ -72,7 +73,7 @@ export function ControlesCanvas({ enquadrar, nosNoMapa }: { enquadrar: () => voi
           className="react-flow__controls-button max-sm:!hidden"
           title="Reduzir (ou role a roda do mouse para baixo)"
           aria-label="Reduzir"
-          onClick={() => zoomOut({ duration: 150 })}
+          onClick={() => zoomOut({ duration: duracaoAnimacao(150) })}
         >
           <ZoomOut size={14} aria-hidden="true" />
         </button>

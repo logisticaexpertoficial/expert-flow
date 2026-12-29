@@ -12,7 +12,7 @@ export const INFO_TIPO_ATIVIDADE: Record<TipoAtividade, {
   // e o gráfico dizia Híbrida). O nome agora diz o que é: uma pessoa operando um sistema.
   sistema: { rotulo: "Pessoa no sistema", descricao: "A pessoa opera um sistema.", icone: Laptop, cor: "#1e40af" },
   automatica: { rotulo: "Automática", descricao: "O sistema faz sozinho.", icone: Cog, cor: "#166534" },
-  envio: { rotulo: "Envio / handoff", descricao: "A tarefa envia uma mensagem, item ou responsabilidade.", icone: Send, cor: "#0f766e" },
+  envio: { rotulo: "Envio / passagem", descricao: "A tarefa envia uma mensagem, item ou responsabilidade.", icone: Send, cor: "#0f766e" },
   recebimento: { rotulo: "Recebimento", descricao: "A tarefa recebe uma mensagem, item ou responsabilidade.", icone: Inbox, cor: "#0e7490" },
   decisao: { rotulo: "Regra / verificação", descricao: "A atividade confere critérios ou aplica uma regra dentro do mesmo caminho do fluxo.", icone: ListChecks, cor: "#92400e" },
 };

@@ -20,7 +20,7 @@ test("armazém abre no Atual, exibe nomes completos e lembra o comparativo por f
   const ver = page.getByRole("button", { name: "Ver exemplo: Armazém de referência — ciclo completo" });
   await ver.click();
   const previa = page.getByRole("dialog", { name: "Armazém de referência — ciclo completo" });
-  await previa.getByLabel("Fluxo").selectOption({ label: "1. Recebimento" });
+  await previa.getByRole("combobox", { name: "Fluxo" }).selectOption({ label: "1. Recebimento" });
   const cenario = previa.getByLabel("Cenário");
   await expect(cenario).toHaveValue("atual");
   const nome = "Agendar e posicionar veículo na doca";
@@ -33,7 +33,7 @@ test("armazém abre no Atual, exibe nomes completos e lembra o comparativo por f
   await conferirDecomposicao(previa.getByTestId("decomposicao-economia"));
   await previa.getByRole("button", { name: "Sair do exemplo" }).click();
   await ver.click();
-  await previa.getByLabel("Fluxo").selectOption({ label: "1. Recebimento" });
+  await previa.getByRole("combobox", { name: "Fluxo" }).selectOption({ label: "1. Recebimento" });
   await expect(cenario).toHaveValue("comparativo");
 
   await previa.getByRole("button", { name: "Criar cópia", exact: true }).click();

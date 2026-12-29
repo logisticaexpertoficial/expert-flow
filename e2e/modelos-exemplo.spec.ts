@@ -33,8 +33,8 @@ test("prévia das 5 frentes permite abrir ou criar outra cópia editável", asyn
   await expect(previa.getByText("Só visualização — nada é salvo")).toBeVisible();
   await expect(previa.getByText("Exemplo", { exact: true })).toBeVisible();
   await expect(previa.getByRole("button", { name: /^Sugestões \(/ })).toHaveCount(0);
-  await expect(previa.getByLabel("Fluxo").locator("option")).toHaveCount(5);
-  await previa.getByLabel("Fluxo").selectOption({ label: "Expedição" });
+  await expect(previa.getByRole("combobox", { name: "Fluxo" }).locator("option")).toHaveCount(5);
+  await previa.getByRole("combobox", { name: "Fluxo" }).selectOption({ label: "Expedição" });
   await previa.getByLabel("Cenário").selectOption("proposto");
   await expect(previa.locator(".react-flow__node-etapa").first()).toBeVisible();
   await previa.getByRole("button", { name: "Sair do exemplo" }).click();
@@ -113,6 +113,32 @@ test("prévia das 5 frentes permite abrir ou criar outra cópia editável", asyn
   await expect(page.getByRole("heading", { name: "Projeto logístico", exact: true })).toBeVisible();
   await expect(page.getByTestId("barra-fluxo").getByText("Exemplo", { exact: true })).toHaveCount(0);
   expect((await lerClientes(page))?.filter((c) => c.origemModelo === "essenciais")).toHaveLength(2);
+});
+
+test("prévia do modelo tem os botões de zoom em português e funcionando", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("opsbp:onboarding:v1", "dispensado"));
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Mostrar navegação" }).click();
+  await page.getByRole("button", { name: "Modelos por área" }).click();
+  await page.getByTestId("modelo-pacote-essenciais").getByRole("button", { name: "Ver exemplo: as 5 frentes" }).click();
+  const previa = page.getByTestId("previa-fluxo");
+  await expect(previa.locator(".react-flow__node-etapa").first()).toBeVisible();
+
+  const botoes = previa.locator(".react-flow__controls button");
+  await expect(botoes).toHaveCount(3);
+  for (const [i, nome] of ["Ampliar", "Reduzir", "Enquadrar fluxo"].entries()) {
+    await expect(botoes.nth(i)).toHaveAccessibleName(nome);
+    await expect(botoes.nth(i)).toHaveAttribute("title", nome);
+  }
+
+  const zoom = () => previa.locator(".react-flow__viewport").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  const inicial = await zoom();
+  await previa.getByRole("button", { name: "Ampliar" }).click();
+  await expect.poll(zoom).toBeGreaterThan(inicial);
+  await previa.getByRole("button", { name: "Enquadrar fluxo" }).click();
+  await expect.poll(zoom).toBeCloseTo(inicial, 3);
+  await previa.getByRole("button", { name: "Reduzir" }).click();
+  await expect.poll(zoom).toBeLessThan(inicial);
 });
 
 test("o contador abre a análise no Proposto com o painel recolhido", async ({ page }) => {
