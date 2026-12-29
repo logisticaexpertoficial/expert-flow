@@ -1,13 +1,15 @@
 # Expert Flow
 
+English: [README.en.md](README.en.md)
+
 [![CI](https://github.com/logisticaexpertoficial/expert-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/logisticaexpertoficial/expert-flow/actions/workflows/ci.yml)
-[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+[![Licença: MIT OR Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-MIT%20OR%20Apache--2.0-blue.svg)](#licença)
 
 Ferramenta de consultoria para desenhar processos, calcular custos e comparar o cenário **Atual** com o **Proposto**. Interface em português do Brasil e valores em reais (BRL). Tudo fica no navegador, em IndexedDB, sem backend e sem login.
 
 Nasceu na logística, mas funciona para qualquer processo com pessoas, sistemas e custos.
 
-> **English summary.** Expert Flow is a local-first consulting tool for mapping business processes (born in logistics, useful for any process), estimating monthly costs of people, systems and equipment, and comparing the current process with a proposed one. It highlights automation opportunities and produces a PDF report for the client. All data stays in the browser (IndexedDB); there is no server and no login. Released under the MIT license.
+> **English summary.** Expert Flow is a local-first consulting tool for mapping business processes (born in logistics, useful for any process), estimating monthly costs of people, systems and equipment, and comparing the current process with a proposed one. It highlights automation opportunities and produces a PDF report for the client. All data stays in the browser (IndexedDB); there is no server and no login. Released under MIT OR Apache-2.0, at your option.
 
 **Demo:** https://flow.logisticaexpert.com.br
 
@@ -158,4 +160,6 @@ Leia [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de conduta](CODE_OF_CONDUCT
 
 ## Licença
 
-[MIT](LICENSE) © 2026 Adolpho Neto (LogisticaExpert).
+Licenciado sob MIT OR Apache-2.0, à escolha de quem usa: [MIT](LICENSE-MIT) ou [Apache License 2.0](LICENSE-APACHE).
+
+© 2026 Adolpho Neto (LogisticaExpert).

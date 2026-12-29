@@ -7,7 +7,7 @@ JSON Schemas (Draft 2020-12): [backup](schema/backup.schema.json) e [compartilha
 ## Backup (`expert-flow-backup-AAAA-MM-DD.json`)
 
 ```
-{ "app": "ops-blueprint-br", "versao": 3, "appVersao": "0.14.2",
+{ "app": "ops-blueprint-br", "versao": 3, "appVersao": "0.15.0",
   "escopo": "tudo" | "cliente", "exportadoEm": "ISO-8601", "clientes": [ Cliente ] }
 ```
 

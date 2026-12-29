@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.15.0] - 2026-12-29
+
+- README em inglês ([README.en.md](README.en.md)), com o mesmo conteúdo do README em português, que continua sendo o principal.
+- Licença dupla: MIT OR Apache-2.0, à escolha de quem usa. Novos arquivos `LICENSE-MIT` e `LICENSE-APACHE`; o `LICENSE` segue com o texto MIT.
+
 ## [0.14.2] - 2026-12-29
 
 - Corrige um erro de hidratação intermitente (React #418) que podia aparecer quando um arquivo da página chegava depois do início da hidratação. O conteúdo da página agora fica dentro de um fragmento no provedor de diálogos.

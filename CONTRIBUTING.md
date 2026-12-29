@@ -64,6 +64,10 @@ Também não renomeie o que guarda os dados das pessoas: o banco IndexedDB e o `
 - Número digitado: use `CampoNumero` com um teto de `MAXIMO`. Nunca `parseFloat` ou `Number()` direto no texto.
 - Componentes pequenos; lógica de negócio em `src/lib/` (pura, testável sem React).
 
+## Licença
+
+O projeto é licenciado sob MIT OR Apache-2.0, à escolha de quem usa: [MIT](LICENSE-MIT) ou [Apache License 2.0](LICENSE-APACHE).
+
 ## Segurança
 
 Detalhes de vulnerabilidades nunca vão em issue pública. Veja como relatar em privado em [SECURITY.md](SECURITY.md).

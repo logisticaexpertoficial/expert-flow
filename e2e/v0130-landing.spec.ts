@@ -61,7 +61,8 @@ test("conteúdo da proposta e visitar a página não grava nada", async ({ page 
   await expect(corpo).toContainText("R$ 2.689,98/mês");
   await expect(corpo).toContainText("O que você faz em minutos");
   await expect(corpo).toContainText(`v${versaoApp}`);
-  expect(versaoApp).toBe("0.14.2");
+  expect(versaoApp).toBe("0.15.0");
+  await expect(page.locator("footer")).toContainText("Licença MIT ou Apache 2.0");
   expect(await corpo.innerText()).not.toMatch(siglas);
   for (const m of MODELOS) await expect(page.getByTestId(`landing-modelo-${m.id}`)).toHaveAttribute("href", `/app?modelo=${m.id}`);
   await expect(page.getByRole("link", { name: "Explorar exemplo pronto" })).toHaveAttribute("href", "/app?modelo=expedicao");

@@ -41,7 +41,7 @@ const BLOCOS = [
   ["Atual × Proposto lado a lado", "Desenhe fases, atividades, decisões, cargos e sistemas sem software pesado."],
   ["Horas, custos e retorno automáticos", "Veja quanto cada atividade custa por mês, onde está o gargalo e a economia do proposto. Quando o foco é só operacional, os valores podem ficar ocultos."],
   ["Relatório executivo em PDF e link pronto", "Entregue um PDF diagramado ou uma visualização limpa, compartilhada com clientes e diretoria."],
-  ["100% local, grátis e de código aberto (MIT)", "Nenhum dado sai do navegador. Para usar IA nas sugestões, conecte sua própria chave OpenRouter."],
+  ["100% local, grátis e de código aberto (MIT ou Apache 2.0)", "Nenhum dado sai do navegador. Para usar IA nas sugestões, conecte sua própria chave OpenRouter."],
 ];
 
 const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
@@ -147,7 +147,7 @@ export default function PaginaInicial() {
         <div className={`${container} flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-600`}>
           <span className="mr-auto">Expert Flow · v{versaoApp} · por LogisticaExpert</span>
           <a href={GUIAS} target="_blank" rel="noreferrer" className={linkTexto}>Guias de uso</a>
-          <a href={`${GITHUB}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className={linkTexto}>Licença MIT</a>
+          <a href={`${GITHUB}/blob/main/README.md#licen%C3%A7a`} target="_blank" rel="noreferrer" className={linkTexto}>Licença MIT ou Apache 2.0</a>
           <a href={GITHUB} target="_blank" rel="noreferrer" className={linkTexto}>GitHub</a>
         </div>
       </footer>

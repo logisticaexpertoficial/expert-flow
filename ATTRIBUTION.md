@@ -1,6 +1,6 @@
 # Atribuições e licenças de terceiros
 
-O Expert Flow é distribuído sob a licença [MIT](LICENSE), © 2026 Adolpho Neto (LogisticaExpert). Este arquivo registra o que vem de terceiros, sob qual licença e de onde.
+O Expert Flow é distribuído sob MIT OR Apache-2.0, à escolha de quem usa ([LICENSE-MIT](LICENSE-MIT) ou [LICENSE-APACHE](LICENSE-APACHE)), © 2026 Adolpho Neto (LogisticaExpert). Este arquivo registra o que vem de terceiros, sob qual licença e de onde.
 
 Versões conferidas no `package-lock.json` da v0.13.0, em 2026-12-29. Ao adicionar, remover ou atualizar uma dependência de produção, atualize este arquivo.
 
@@ -55,14 +55,14 @@ O texto da licença do `core-js` está em [docs/licencas/core-js-LICENSE.txt](do
 
 | Item | Origem | Situação |
 |---|---|---|
-| `public/marca/logo-le-oficial.png` | Marca oficial LogisticaExpert, do próprio mantenedor | A marca identifica o autor. A licença MIT cobre o código, mas não concede direito de usar o nome ou o logo para sugerir vínculo ou endosso |
+| `public/marca/logo-le-oficial.png` | Marca oficial LogisticaExpert, do próprio mantenedor | A marca identifica o autor. A licença do projeto (MIT OR Apache-2.0) cobre o código, mas não concede direito de usar o nome ou o logo para sugerir vínculo ou endosso |
 | `src/app/icon.png`, `src/app/apple-icon.png` | Ícones do próprio projeto | Mesma condição da marca acima |
 | Logos de sistemas (ERP, WMS etc.) | Enviados por quem usa o app | O repositório **não inclui** logo de nenhum fornecedor. Os modelos prontos mostram só a inicial do nome. A imagem enviada fica no navegador e nos arquivos que a própria pessoa exportar; cabe a ela ter direito de usá-la |
 | Ícones da interface | `lucide-react` | ISC (tabela acima) |
 
 Nomes de produtos e empresas citados pertencem aos seus donos.
 
-## Compatibilidade com a licença MIT
+## Compatibilidade com a licença dupla (MIT OR Apache-2.0)
 
 - MIT, ISC, BSD-3-Clause e 0BSD são permissivas e compatíveis: basta manter os avisos.
 - Apache-2.0 é compatível para uso como dependência: mantém os seus próprios termos, avisos e a concessão de patentes.
@@ -70,7 +70,7 @@ Nomes de produtos e empresas citados pertencem aos seus donos.
 - CC-BY-4.0 (`caniuse-lite`) pede atribuição, registrada acima.
 - LGPL-3.0 (`libvips`) aparece apenas em binários opcionais, ligados dinamicamente e não modificados. Não muda a licença do código do Expert Flow.
 
-Com essas condições, as dependências são compatíveis com a distribuição do Expert Flow sob MIT. Este inventário é um levantamento técnico, não um parecer jurídico.
+Com essas condições, as dependências são compatíveis com a distribuição do Expert Flow sob MIT OR Apache-2.0. Este inventário é um levantamento técnico, não um parecer jurídico.
 
 ## Textos das licenças
 
