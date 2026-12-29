@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 import { criarElemento, tamanhoNo } from "../src/lib/elementos.ts";
 import { adicionarRaiaDesenhada, atribuirRaias, posicaoRaiaRapida, RAIA_MINIMA, retanguloRaia } from "../src/lib/raias.ts";
 
@@ -57,7 +58,7 @@ test("grude: a raia só se arrasta pelo cabeçalho; o corpo não captura o mouse
 
 test("paleta: botão Fase vira 'Desenhar fase' (alternável) quando já há desenho", () => {
   const canvas = readFileSync("src/components/WorkflowCanvas.tsx", "utf8");
-  const pal = readFileSync("src/components/FerramentasCanvas.tsx", "utf8");
+  const pal = expandirPtBR(readFileSync("src/components/FerramentasCanvas.tsx", "utf8"));
   assert.match(pal, /"Desenhar fase"/);
   assert.match(pal, /aria-pressed=/);
   assert.match(canvas, /tipo === "raia" && cenario\.nodes\.length > 0/);

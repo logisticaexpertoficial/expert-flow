@@ -2,11 +2,14 @@ import { useId } from "react";
 import { contarIncompletas, custoEtapa, resumoCenario, situacaoCusto } from "@/lib/custos";
 import { larguraCargo, layoutDesenho, linhasCargo, PASSO_TITULO, RECUO_TITULO } from "@/lib/desenho";
 import { COR_HANDOFF } from "@/lib/handoffs";
-import { formatarBRL, formatarDuracao } from "@/lib/formato";
+import { formatarDuracao } from "@/lib/formato";
+import { brl as formatarBRL } from "@/lib/i18n/formato";
 import LogoSistema from "./LogoSistema";
 import { resumirLogos } from "@/lib/logos-sistemas";
 import { INFO_TIPO_ATIVIDADE, tipoAtividadeEfetivo } from "@/lib/tipoAtividade";
+import { localizarSituacao } from "@/lib/i18n/calculo";
 import type { Cenario, Cliente } from "@/lib/tipos";
+import { useI18n } from "./IdiomaProvider";
 /** SVG vetorial imprimível, com as posições do canvas e espaço para os títulos completos. */
 export default function DesenhoFluxo({
   cenario,
@@ -23,9 +26,10 @@ export default function DesenhoFluxo({
   /** Mostra um bloco de atividades inteiras, ampliado para impressão. */
   recorte?: { x: number; y: number; altura: number; ids: string[]; idsRotulos: string[]; largura: number; rotulo: string };
 }) {
+  const { t } = useI18n();
   const seta = useId().replace(/:/g, "");
   const { largura, altura, formas, ligacoes } = desenho ?? layoutDesenho(cenario, cliente.cargos, !semCustos);
-  if (!formas.length) return <p>Fluxo sem elementos.</p>;
+  if (!formas.length) return <p>{t("desenho.semElementos")}</p>;
   const forma = (f: (typeof formas)[number]) => {
     const { largura: w, altura: h, tipo, node, tituloForma } = f,
       c = custoEtapa(node, cliente),
@@ -90,10 +94,10 @@ export default function DesenhoFluxo({
           <>
             {sub ? (
               <text x={10} y={(atividade ? 56 : 43) + deslocamento} fontSize={11} fill="#64748b">
-                {ref?.nome ?? "Referência inválida"}
+                {ref?.nome ?? t("desenho.referenciaInvalida")}
               </text>
             ) : (() => {
-              const cargo = linhasCargo(c.cargoNome ?? "Sem cargo", larguraCargo(w, c.sistemas.length));
+              const cargo = linhasCargo(c.cargoNome ?? t("card.semCargo"), larguraCargo(w, c.sistemas.length));
               const y = (cargo.linhas.length > 1 ? 52 : 56) + deslocamento;
               return (
                 <text x={10} y={y} fontSize={cargo.fonte} fill="#64748b" data-cargo>
@@ -103,15 +107,15 @@ export default function DesenhoFluxo({
             })()}
             {semCustos ? null : atividade && situacaoCusto(c).estado !== "completo" ? (
               <text x={10} y={h - 10} fontSize={11} fill="#b45309">
-                ⚠ {situacaoCusto(c).texto}
+                ⚠ {localizarSituacao(situacaoCusto(c)).texto}
               </text>
             ) : sub && !ref ? (
               <text x={10} y={h - 10} fontSize={11} fill="#b45309">
-                ⚠ Sem fluxo apontado
+                ⚠ {t("desenho.semFluxoApontado")}
               </text>
             ) : subIncompleto ? (
               <text x={10} y={h - 10} fontSize={12} fill="#b45309">
-                {formatarBRL(mensal, "mês")} ⚠ subestimado
+                {formatarBRL(mensal, "mês")} ⚠ {t("sub.subestimado")}
               </text>
             ) : (
               <text x={10} y={h - 10} fontSize={12} fill="#1d4ed8">
@@ -156,7 +160,8 @@ export default function DesenhoFluxo({
       className="mx-auto w-full h-auto max-h-[650px] border rounded-md bg-white"
       style={recorte ? { maxWidth: recorte.largura * 1.35 } : undefined}
       role="img"
-      aria-label={recorte?.rotulo ?? "Desenho do processo"}
+      data-desenho={recorte ? "recorte" : "processo"}
+      aria-label={recorte?.rotulo ?? t("desenho.processo")}
     >
       <defs>
         {[[seta, "#64748b"], [`${seta}-passagem`, COR_HANDOFF]].map(([id, cor]) => (

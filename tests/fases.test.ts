@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 import { criarElemento, INFO_ELEMENTO } from "../src/lib/elementos.ts";
 import { custoEtapa } from "../src/lib/custos.ts";
 import { ALTURA_FASE_RECOLHIDA, deltaFases, nomeNovaFase, ocultosPorFasesRecolhidas, rollupFases } from "../src/lib/fases.ts";
@@ -90,9 +91,9 @@ test("preferência de fases recolhidas: leitura tolerante do localStorage", () =
 });
 
 test("interface: nenhum 'Raia' visível; ⓘ Raia (swimlane) só no painel; Tipo/Vínculo em Avançado", () => {
-  const painel = readFileSync("src/components/PainelEtapa.tsx", "utf8");
-  const no = readFileSync("src/components/NoElemento.tsx", "utf8");
-  const pal = readFileSync("src/components/FerramentasCanvas.tsx", "utf8");
+  const painel = expandirPtBR(readFileSync("src/components/PainelEtapa.tsx", "utf8"));
+  const no = expandirPtBR(readFileSync("src/components/NoElemento.tsx", "utf8"));
+  const pal = expandirPtBR(readFileSync("src/components/FerramentasCanvas.tsx", "utf8"));
   assert.match(painel, /title="Raia \(swimlane\)"/);
   assert.match(painel, /data-testid="avancado-fase"/);
   assert.match(painel, /aria-label="Tipo da fase"/);

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 import { premissasCenario } from "../src/lib/consolidado.ts";
 import { resumoCenario } from "../src/lib/custos.ts";
 import { ehAtividade } from "../src/lib/elementos.ts";
@@ -8,7 +9,7 @@ import { criarDadosExemplo } from "../src/lib/exemplo.ts";
 import type { Cliente } from "../src/lib/tipos.ts";
 
 // A3 — premissas do cálculo: só leitura do modelo; editar o R$/h do cargo recalcula pelas fórmulas de sempre.
-const ler = (c: string) => readFileSync(new URL(c, import.meta.url), "utf8");
+const ler = (c: string) => expandirPtBR(readFileSync(new URL(c, import.meta.url), "utf8"));
 function exemplo() {
   const cliente = criarDadosExemplo().clientes[0];
   return { cliente, fluxo: cliente.fluxos[0] };

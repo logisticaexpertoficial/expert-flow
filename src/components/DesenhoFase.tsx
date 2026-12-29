@@ -7,6 +7,7 @@ import { useBlueprint } from "@/lib/store";
 import { criarElemento } from "@/lib/elementos";
 import { adicionarRaiaDesenhada, retanguloRaia } from "@/lib/raias";
 import type { Cenario } from "@/lib/tipos";
+import { useI18n } from "./IdiomaProvider";
 
 export default function DesenhoFase({
   cenario,
@@ -19,6 +20,7 @@ export default function DesenhoFase({
   criarVazia: () => void;
   selecionarRaia: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const { screenToFlowPosition } = useReactFlow();
   const atualizarCenario = useBlueprint((s) => s.atualizarCenarioAberto);
   /** Retângulo fantasma em px da tela, relativo à área do desenho (início e ponto atual do arrasto). */
@@ -79,15 +81,15 @@ export default function DesenhoFase({
           data-testid="dica-desenhar-raia"
           className="flex items-center gap-2 rounded-md border border-blue-200 bg-white/95 px-2 py-1 text-xs text-blue-900 shadow-sm"
         >
-          Arraste sobre as atividades para agrupá-las
+          {t("fase.arraste")}
           <button
             onClick={criarVazia}
             className="rounded-md border border-blue-300 bg-white px-2 py-1 font-medium hover:bg-blue-50"
           >
-            Criar fase vazia
+            {t("fase.criarVazia")}
           </button>
           <button onClick={cancelar} className="rounded-md px-1 text-blue-700 hover:bg-blue-50">
-            Cancelar
+            {t("comum.cancelar")}
           </button>
         </p>
       </Panel>

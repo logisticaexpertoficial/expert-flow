@@ -1,5 +1,6 @@
 import { avisosDoCenario } from "./avisos.ts";
 import { INFO_ELEMENTO, tipoDoNo } from "./elementos.ts";
+import { t as tr } from "./i18n/index.ts";
 import type { Cenario, Cliente, EtapaNode } from "./tipos.ts";
 
 // "Checar fluxo" (F5): lista de problemas do desenho, do mais grave ao mais leve.
@@ -63,11 +64,11 @@ export function checarFluxo(cenario: Cenario, cliente: Pick<Cliente, "cargos" | 
     comLigacao.add(e.source);
     comLigacao.add(e.target);
     if (e.source === e.target) {
-      problemas.push({ gravidade: "erro", texto: `"${nome(porId.get(e.source)!)}" está ligada a si mesma.`, elementoId: e.source });
+      problemas.push({ gravidade: "erro", texto: tr("checar.siMesma", { nome: nome(porId.get(e.source)!) }), elementoId: e.source });
       continue;
     }
     const chave = `${e.source}>${e.target}>${e.sourceHandle ?? ""}>${e.targetHandle ?? ""}`;
-    if (vistas.has(chave)) problemas.push({ gravidade: "atencao", texto: `Há ligação repetida entre "${nome(porId.get(e.source)!)}" e "${nome(porId.get(e.target)!)}".`, elementoId: e.source });
+    if (vistas.has(chave)) problemas.push({ gravidade: "atencao", texto: tr("checar.repetida", { de: nome(porId.get(e.source)!), para: nome(porId.get(e.target)!) }),elementoId: e.source });
     vistas.add(chave);
     (adiante.get(e.source) ?? adiante.set(e.source, []).get(e.source)!).push(e.target);
     (atras.get(e.target) ?? atras.set(e.target, []).get(e.target)!).push(e.source);
@@ -83,7 +84,7 @@ export function checarFluxo(cenario: Cenario, cliente: Pick<Cliente, "cargos" | 
     const fora = new Set(elementos.filter((n) => !alcancados.has(n.id) && comLigacao.has(n.id)).map((n) => n.id));
     for (const { raiz, outros } of causasRaiz(fora, atras, adiante)) {
       problemas.push({ gravidade: "atencao", elementoId: raiz,
-        texto: `"${nome(porId.get(raiz)!)}" não é alcançada a partir do Início${outros ? ` (nem ${outros === 1 ? "o elemento seguinte" : `os ${outros} elementos seguintes`})` : ""}.` });
+        texto: tr("checar.naoAlcancada", { nome: nome(porId.get(raiz)!), extra: outros ? (outros === 1 ? tr("checar.nemSeguinte") : tr("checar.nemSeguintes", { n: outros })) : "" }) });
     }
   }
   if (fins.length) {
@@ -91,25 +92,25 @@ export function checarFluxo(cenario: Cenario, cliente: Pick<Cliente, "cargos" | 
     const presos = new Set(elementos.filter((n) => !chegam.has(n.id) && comLigacao.has(n.id)).map((n) => n.id));
     for (const { raiz, outros } of causasRaiz(presos, adiante, atras)) {
       problemas.push({ gravidade: "atencao", elementoId: raiz,
-        texto: `De "${nome(porId.get(raiz)!)}" não há caminho até um Fim${outros ? ` (nem ${outros === 1 ? "do elemento anterior" : `dos ${outros} elementos anteriores`})` : ""}.` });
+        texto: tr("checar.semFim", { nome: nome(porId.get(raiz)!), extra: outros ? (outros === 1 ? tr("checar.nemAnterior") : tr("checar.nemAnteriores", { n: outros })) : "" }) });
     }
   }
 
   // 4) Pontas e dados de cada elemento.
   for (const n of elementos) {
     const tipo = tipoDoNo(n);
-    if (tipo === "inicio" && (atras.get(n.id)?.length ?? 0) > 0) problemas.push({ gravidade: "atencao", texto: `Algo chega ao Início "${nome(n)}": o Início não deveria ter entrada.`, elementoId: n.id });
-    if (tipo === "fim" && (adiante.get(n.id)?.length ?? 0) > 0) problemas.push({ gravidade: "atencao", texto: `O Fim "${nome(n)}" tem saída: o Fim não deveria levar a nada.`, elementoId: n.id });
+    if (tipo === "inicio" && (atras.get(n.id)?.length ?? 0) > 0) problemas.push({ gravidade: "atencao", texto: tr("checar.entradaNoInicio", { nome: nome(n) }), elementoId: n.id });
+    if (tipo === "fim" && (adiante.get(n.id)?.length ?? 0) > 0) problemas.push({ gravidade: "atencao", texto: tr("checar.saidaNoFim", { nome: nome(n) }), elementoId: n.id });
     if (tipo === "subprocesso") {
       const ref = n.data.fluxoRefId;
-      if (!ref) problemas.push({ gravidade: "atencao", texto: `O subprocesso "${nome(n)}" não aponta para nenhum fluxo.`, elementoId: n.id });
-      else if (!cliente.fluxos.some((f) => f.id === ref)) problemas.push({ gravidade: "erro", texto: `O subprocesso "${nome(n)}" aponta para um fluxo que não existe mais.`, elementoId: n.id });
+      if (!ref) problemas.push({ gravidade: "atencao", texto: tr("checar.subSemFluxo", { nome: nome(n) }), elementoId: n.id });
+      else if (!cliente.fluxos.some((f) => f.id === ref)) problemas.push({ gravidade: "erro", texto: tr("checar.subInexistente", { nome: nome(n) }), elementoId: n.id });
     }
     if (tipo === "etapa") {
       const d = n.data;
-      if (!d.label?.trim()) problemas.push({ gravidade: "atencao", texto: "Há uma atividade sem nome.", elementoId: n.id });
-      if (!(d.tempoMinutos > 0) && d.modo !== "automatica") problemas.push({ gravidade: "atencao", texto: `"${nome(n)}" não tem tempo de pessoa.`, elementoId: n.id });
-      if (!(d.frequenciaMensal > 0)) problemas.push({ gravidade: "atencao", texto: `"${nome(n)}" não tem frequência mensal: não entra no custo.`, elementoId: n.id });
+      if (!d.label?.trim()) problemas.push({ gravidade: "atencao", texto: tr("checar.semNome"), elementoId: n.id });
+      if (!(d.tempoMinutos > 0) && d.modo !== "automatica") problemas.push({ gravidade: "atencao", texto: tr("checar.semTempo", { nome: nome(n) }), elementoId: n.id });
+      if (!(d.frequenciaMensal > 0)) problemas.push({ gravidade: "atencao", texto: tr("checar.semFrequencia", { nome: nome(n) }), elementoId: n.id });
     }
   }
 

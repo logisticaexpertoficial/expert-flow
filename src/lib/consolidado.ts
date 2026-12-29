@@ -7,6 +7,7 @@ import { compararCenarios, type StatusEtapa } from "./comparativo.ts";
 import { ehAtividade, tipoDoNo } from "./elementos.ts";
 import { rollupFases } from "./fases.ts";
 import { passagensEntreCargos } from "./handoffs.ts";
+import { t as tr } from "./i18n/index.ts";
 import { usoDosCargos } from "./gente.ts";
 import { INFO_TIPO_ATIVIDADE, ORDEM_TIPOS_ATIVIDADE, tipoAtividadeEfetivo } from "./tipoAtividade.ts";
 import type { Cargo, Cenario, Cliente, TipoAtividade } from "./tipos.ts";
@@ -178,7 +179,7 @@ export function diagnosticoCenario(cenario: Cenario, ctx: ContextoCusto, nome?: 
   const cargos = new Map<string, number>();
   for (const e of r.etapas) {
     if (e.pessoasMensal <= 0) continue;
-    const chave = e.cargoNome ?? "Sem cargo";
+    const chave = e.cargoNome ?? tr("consolidado.semCargo");
     cargos.set(chave, (cargos.get(chave) ?? 0) + e.pessoasMensal);
   }
   // Sistemas: mensalidade 1× (como no total) + o uso que cada atividade deste desenho faz dele.
@@ -194,15 +195,15 @@ export function diagnosticoCenario(cenario: Cenario, ctx: ContextoCusto, nome?: 
   const semTempo = atividades.filter((n) => !(Number.isFinite(n.data.tempoMinutos) && n.data.tempoMinutos > 0)).length;
   const semCargo = atividades.filter((n) => !ctx.cargos.some((c) => c.id === n.data.cargoId)).length;
   const porFase = cenario.nodes.filter((n) => tipoDoNo(n) === "raia").map((n) => ({
-    faseId: n.id, nome: n.data.label || "Fase", cicloMinutos: fases.get(n.id)?.cicloMinutos ?? 0,
+    faseId: n.id, nome: n.data.label || tr("consolidado.fase"),cicloMinutos: fases.get(n.id)?.cicloMinutos ?? 0,
     atividades: fases.get(n.id)?.atividades ?? 0,
     semTempo: atividades.filter((a) => a.raiaId === n.id && !(Number.isFinite(a.data.tempoMinutos) && a.data.tempoMinutos > 0)).length,
   }));
   const faseMaisDemorada = porFase.filter((f) => f.cicloMinutos > 0).sort((a, b) => b.cicloMinutos - a.cicloMinutos)[0] ?? null;
   const pendencias: string[] = [];
-  if (semTempo) pendencias.push(`Tempo em ${semTempo} de ${atividades.length} atividades`);
-  if (semCargo) pendencias.push(`Cargo em ${semCargo} atividades`);
-  if (r.totalMensal <= 0) pendencias.push("Custo: preencha para ver % por cargo/sistema");
+  if (semTempo) pendencias.push(tr("consolidado.pendTempo", { n: semTempo, total: atividades.length }));
+  if (semCargo) pendencias.push(tr("consolidado.pendCargo", { n: semCargo }));
+  if (r.totalMensal <= 0) pendencias.push(tr("consolidado.pendCusto"));
   return { atividades: atividades.length, leadTimeMinutos: atividades.length > semTempo ? r.cicloMinutos : null,
     porFase, faseMaisDemorada, handoffs: passagens.filter((p) => p.handoff).length,
     ligacoesSemCargo: passagens.filter((p) => p.semCargo).length,

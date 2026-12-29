@@ -4,6 +4,7 @@ import { foco } from "@/lib/foco";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { CADASTROS, useBlueprint, useClienteAtual } from "@/lib/store";
+import { useI18n } from "./IdiomaProvider";
 import Gente from "./Gente";
 import Recursos from "./Recursos";
 import Sistemas from "./Sistemas";
@@ -19,6 +20,7 @@ const focoEmDialogo = () => !!(document.activeElement as Element | null)?.closes
  * na tela e o usuário volta a ele com Esc, X ou um clique fora. Um único padrão para todo cadastro.
  */
 export default function PainelCadastro() {
+  const { t } = useI18n();
   const cadastro = useBlueprint((s) => s.cadastro);
   const selecionar = useBlueprint((s) => s.selecionar);
   const cliente = useClienteAtual();
@@ -69,7 +71,7 @@ export default function PainelCadastro() {
       ref={caixa}
       data-painel-cadastro
       data-testid="painel-cadastro"
-      aria-label={`${atual.label} de ${cliente.nome}`}
+      aria-label={`${atual.label} ${t("cadastro.painelDe")} ${cliente.nome}`}
       className="painel-cadastro absolute inset-y-0 right-0 z-30 flex w-full flex-col border-l bg-white shadow-2xl sm:w-[460px] print:hidden"
     >
       <div className="flex items-center gap-2 border-b px-4 py-2">
@@ -77,7 +79,7 @@ export default function PainelCadastro() {
           {cliente.nome}
         </span>
         <span aria-hidden="true" className="text-gray-300 max-sm:hidden">›</span>
-        <div role="tablist" aria-label="Cadastros do cliente" className="flex shrink-0 rounded-lg bg-gray-100 p-0.5">
+        <div role="tablist" aria-label={t("cadastro.cliente")} className="flex shrink-0 rounded-lg bg-gray-100 p-0.5">
           {CADASTROS.map((c) => (
             <button
               key={c.id}
@@ -92,8 +94,8 @@ export default function PainelCadastro() {
         </div>
         <button
           onClick={() => selecionar({ cadastro: null })}
-          aria-label="Fechar cadastro"
-          title="Voltar ao fluxo (Esc)"
+          aria-label={t("cadastro.fechar")}
+          title={t("cadastro.voltar")}
           className={`ml-auto shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${foco}`}
         >
           <X size={16} aria-hidden="true" />

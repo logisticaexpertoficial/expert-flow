@@ -1,5 +1,7 @@
 import { resumoCenario, type CustoEtapa } from "./custos.ts";
-import { formatarBRL, formatarNumero } from "./formato.ts";
+import { formatarNumero } from "./formato.ts";
+import { brl } from "./i18n/formato.ts";
+import { t } from "./i18n/index.ts";
 import type { Cliente } from "./tipos.ts";
 
 /** Uso em Atual ou Proposto, inclusive subprocessos; cada outro fluxo conta uma vez. */
@@ -16,12 +18,13 @@ export function outrosFluxosPorSistema(cliente: Cliente, fluxoId: string): Map<s
 }
 
 export function textoCompartilhamento(quantidade: number): string {
-  return quantidade > 0 ? `também em ${quantidade} ${quantidade === 1 ? "fluxo" : "fluxos"}` : "sem uso em outros fluxos";
+  if (quantidade <= 0) return t("compartilhado.semUso");
+  return t("compartilhado.tambem", { n: quantidade, fluxos: quantidade === 1 ? t("compartilhado.fluxo") : t("compartilhado.fluxos") });
 }
 
 /** Apenas apresenta o resultado do cálculo existente, sem recalcular parcelas. */
 export function formulaPremissa(custo: Pick<CustoEtapa, "custoHora" | "tempoMinutos" | "frequenciaMensal" | "usoMensal" | "mensal">): string {
-  return `${formatarBRL(custo.custoHora)}/h × (${formatarNumero(custo.tempoMinutos)} min ÷ 60) × ${formatarNumero(custo.frequenciaMensal)} vezes/mês + ${formatarBRL(custo.usoMensal)} de sistemas por uso/mês = ${formatarBRL(custo.mensal)} de custo direto/mês`;
+  return t("premissa.formula", { hora: brl(custo.custoHora), min: formatarNumero(custo.tempoMinutos), vezes: formatarNumero(custo.frequenciaMensal), uso: brl(custo.usoMensal), mensal: brl(custo.mensal) });
 }
 
 /** Nomes para tooltip; mesma abrangência da contagem de compartilhamento. */

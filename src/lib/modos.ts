@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.ts";
 import type { ModoExecucao } from "./tipos.ts";
 
 // Modos de execução da atividade. A cor é usada no card, na legenda e no desenho do relatório.
@@ -6,26 +7,26 @@ export const ORDEM_MODOS: ModoExecucao[] = ["manual", "hibrida", "sistema", "aut
 
 export const INFO_MODO: Record<ModoExecucao, { rotulo: string; descricao: string; cor: string; fundo: string }> = {
   manual: {
-    rotulo: "Manual",
-    descricao: "Feita por uma pessoa, sem sistema (ou só com papel/e-mail).",
+    get rotulo() { return t("modo.manual"); },
+    get descricao() { return t("modo.manual.descricao"); },
     cor: "#64748b",
     fundo: "#f8fafc",
   },
   hibrida: {
-    rotulo: "Híbrida",
-    descricao: "Pessoa e sistema juntos: alguém opera um sistema para concluir a atividade.",
+    get rotulo() { return t("modo.hibrida"); },
+    get descricao() { return t("modo.hibrida.descricao"); },
     cor: "#0e7490",
     fundo: "#ecfeff",
   },
   sistema: {
-    rotulo: "Assistida pelo sistema",
-    descricao: "Executada principalmente no sistema; a pessoa só dispara ou confere.",
+    get rotulo() { return t("modo.sistema"); },
+    get descricao() { return t("modo.sistema.descricao"); },
     cor: "#2563eb",
     fundo: "#eff6ff",
   },
   automatica: {
-    rotulo: "Automática",
-    descricao: "Roda sozinha (robô, integração). Pode ter tempo de pessoa zero: o custo vem só dos sistemas.",
+    get rotulo() { return t("modo.automatica"); },
+    get descricao() { return t("modo.automatica.descricao"); },
     cor: "#059669",
     fundo: "#ecfdf5",
   },

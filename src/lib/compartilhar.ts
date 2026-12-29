@@ -1,4 +1,5 @@
-import { textoExcedeLimite, ERRO_TAMANHO, LIMITE_ARQUIVO, limitarTextosImportados } from "./limitesEntrada.ts";
+import { textoExcedeLimite, LIMITE_ARQUIVO, limitarTextosImportados } from "./limitesEntrada.ts";
+import { t as tr } from "./i18n/index.ts";
 import { APP_BACKUP } from "./backup.ts";
 import { agoraISO } from "./id.ts";
 import { lerMarca, marcaPreenchida, marcaSemLogo, type MarcaConsultor } from "./marca.ts";
@@ -106,16 +107,16 @@ export function criarPacote(cliente: Cliente, fluxoId: string, opcoes: OpcoesPac
 
 /** Valida um pacote vindo de link ou arquivo (mesma validação do backup). */
 export function lerPacote(bruto: unknown): Resultado<Compartilhado> {
-  if (!bruto || typeof bruto !== "object") return { ok: false, erros: ["Conteúdo inválido."] };
+  if (!bruto || typeof bruto !== "object") return { ok: false, erros: [tr("erro.conteudoInvalido")] };
   const p = bruto as Partial<PacoteCompartilhado>;
   if (p.app !== APP_BACKUP || p.tipo !== TIPO_COMPARTILHAMENTO)
-    return { ok: false, erros: ["Este conteúdo não é um compartilhamento do Expert Flow."] };
+    return { ok: false, erros: [tr("erro.naoCompartilhamento")] };
   const r = clientesParaVersaoAtual(p.versao, [p.cliente]);
   if (!r.ok) return r;
   // Pacote "sem custos": reaplica a remoção na leitura, então um arquivo adulterado nunca mostra R$.
   const cliente = p.semCustos === true ? removerCustos(r.valor[0]) : r.valor[0];
   const fluxo = cliente.fluxos.find((f) => f.id === p.fluxoId);
-  if (!fluxo) return { ok: false, erros: ["O fluxo compartilhado não está no pacote."] };
+  if (!fluxo) return { ok: false, erros: [tr("erro.fluxoForaDoPacote")] };
   const consultor = lerMarca(p.consultor);
   const pacote: PacoteCompartilhado = { ...(p as PacoteCompartilhado), cliente };
   if (p.semCustos !== true) delete pacote.semCustos;
@@ -125,11 +126,11 @@ export function lerPacote(bruto: unknown): Resultado<Compartilhado> {
 }
 
 export function lerPacoteTexto(texto: string): Resultado<Compartilhado> {
-  if (textoExcedeLimite(texto)) return { ok: false, erros: [ERRO_TAMANHO] };
+  if (textoExcedeLimite(texto)) return { ok: false, erros: [tr("erro.tamanho")] };
   try {
     return lerPacote(limitarTextosImportados(JSON.parse(texto)));
   } catch {
-    return { ok: false, erros: ["Arquivo não é um JSON válido."] };
+    return { ok: false, erros: [tr("erro.jsonInvalido")] };
   }
 }
 
@@ -179,13 +180,13 @@ export async function codificarPacote(p: PacoteCompartilhado): Promise<string> {
 
 export async function decodificarPacote(codigo: string): Promise<Resultado<Compartilhado>> {
   const limpo = codigo.trim();
-  if (limpo.length > LIMITE_ARQUIVO) return { ok: false, erros: [ERRO_TAMANHO] };
+  if (limpo.length > LIMITE_ARQUIVO) return { ok: false, erros: [tr("erro.tamanho")] };
   try {
     const json = await transformar(deBase64url(limpo), new DecompressionStream("deflate-raw"), LIMITE_ARQUIVO);
     return lerPacoteTexto(new TextDecoder().decode(json));
   } catch (e) {
-    if (e instanceof LimiteExcedido) return { ok: false, erros: [ERRO_TAMANHO] };
-    return { ok: false, erros: ["Link de compartilhamento corrompido ou incompleto."] };
+    if (e instanceof LimiteExcedido) return { ok: false, erros: [tr("erro.tamanho")] };
+    return { ok: false, erros: [tr("erro.linkCorrompido")] };
   }
 }
 

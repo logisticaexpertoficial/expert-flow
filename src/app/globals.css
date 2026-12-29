@@ -50,7 +50,7 @@
   .secao-paisagem {
     page: desenho;
   }
-  .secao-paisagem svg[aria-label="Desenho do processo"] {
+  .secao-paisagem svg[data-desenho="processo"] {
     max-height: 150mm !important;
   }
 }
@@ -417,7 +417,7 @@
 }
 
 @media screen {
-  .visor svg[aria-label="Desenho do processo"] {
+  .visor svg[data-desenho="processo"] {
     height: 100%;
     max-height: none;
     border: 0;

@@ -3,15 +3,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 import { criarElemento, tamanhoNo } from "../src/lib/elementos.ts";
 import { LEGENDA_PONTOS, marcasNoDesenho, type ClasseCor } from "../src/lib/coloracao.ts";
 import { ALTURA_CARD_ESTIMADA, escolherFase, FOLGA_CARD, posicaoLivre, TOPO_FASE } from "../src/lib/posicaoNova.ts";
 import { destaqueAresta, nomesConexao } from "../src/lib/conexoes.ts";
 import type { Cenario, EtapaNode } from "../src/lib/tipos.ts";
 
-const no = readFileSync(new URL("../src/components/NoEtapa.tsx", import.meta.url), "utf8");
-const canvas = readFileSync(new URL("../src/components/WorkflowCanvas.tsx", import.meta.url), "utf8") + readFileSync(new URL("../src/components/PainelConexao.tsx", import.meta.url), "utf8");
-const ferramentas = readFileSync(new URL("../src/components/FerramentasCanvas.tsx", import.meta.url), "utf8");
+const no = expandirPtBR(readFileSync(new URL("../src/components/NoEtapa.tsx", import.meta.url), "utf8"));
+const canvas = expandirPtBR(readFileSync(new URL("../src/components/WorkflowCanvas.tsx", import.meta.url), "utf8") + readFileSync(new URL("../src/components/PainelConexao.tsx", import.meta.url), "utf8"));
+const ferramentas = expandirPtBR(readFileSync(new URL("../src/components/FerramentasCanvas.tsx", import.meta.url), "utf8"));
 
 const vazio: Cenario = { nodes: [], edges: [] };
 

@@ -6,8 +6,12 @@ import { economiaDoProposto } from "@/lib/painel-fluxo";
 import { custoRecurso } from "@/lib/recursos";
 import { compararCenarios, type StatusEtapa } from "@/lib/comparativo";
 import { situacaoCusto, type CustoEtapa } from "@/lib/custos";
-import { formatarMeses, retornoDoInvestimento } from "@/lib/retorno";
-import { formatarBRL, formatarHoras, formatarPercentual, formatarVariacao, variacaoDeCusto } from "@/lib/formato";
+import { retornoDoInvestimento } from "@/lib/retorno";
+import { formatarHoras, formatarPercentual, formatarVariacao, variacaoDeCusto } from "@/lib/formato";
+import { brl as formatarBRL } from "@/lib/i18n/formato";
+import { localizarSituacao, mesesRetorno, nomeCalculado } from "@/lib/i18n/calculo";
+import { t as traduzirAtivo } from "@/lib/i18n";
+import { useI18n } from "./IdiomaProvider";
 import type { Cliente, Fluxo } from "@/lib/tipos";
 
 /** Custo da etapa ou o que falta (custo incompleto nunca aparece como R$ 0). */
@@ -16,17 +20,17 @@ function valorEtapa(c: CustoEtapa | null) {
   const s = situacaoCusto(c);
   if (s.estado === "completo") return formatarBRL(c.mensal);
   return (
-    <span className="whitespace-nowrap text-amber-700" data-situacao={s.estado} title="Custo incompleto: não é R$ 0 de verdade">
-      ⚠ {s.texto}
+    <span className="whitespace-nowrap text-amber-700" data-situacao={s.estado} title={traduzirAtivo("comparativo.incompleto")}>
+      ⚠ {localizarSituacao(s).texto}
     </span>
   );
 }
 
 export const ROTULO_STATUS: Record<StatusEtapa, { texto: string; classe: string }> = {
-  removida: { texto: "Removida", classe: "bg-red-100 text-red-800" },
-  nova: { texto: "Nova", classe: "bg-green-100 text-green-800" },
-  alterada: { texto: "Alterada", classe: "bg-amber-100 text-amber-800" },
-  igual: { texto: "Sem mudança", classe: "bg-gray-100 text-gray-600" },
+  removida: { get texto() { return traduzirAtivo("comparativo.removida"); }, classe: "bg-red-100 text-red-800" },
+  nova: { get texto() { return traduzirAtivo("comparativo.nova"); }, classe: "bg-green-100 text-green-800" },
+  alterada: { get texto() { return traduzirAtivo("comparativo.alterada"); }, classe: "bg-amber-100 text-amber-800" },
+  igual: { get texto() { return traduzirAtivo("comparativo.semMudanca"); }, classe: "bg-gray-100 text-gray-600" },
 };
 
 const sinal = (v: number) => (v > 0.005 ? "text-green-700" : v < -0.005 ? "text-red-700" : "");
@@ -41,8 +45,9 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true, ti
   /** Nível dos títulos internos: h2 no editor (abaixo do h1); h3 onde já há um h2 acima (relatório e prévia). */
   tituloComo?: "h2" | "h3";
 }) {
+  const { t } = useI18n();
   if (!fluxo.proposto) {
-    return <p className="text-gray-500">Este fluxo ainda não tem cenário Proposto.</p>;
+    return <p className="text-gray-500">{t("comparativo.semProposto")}</p>;
   }
   const c = compararCenarios(fluxo.atual, fluxo.proposto, cliente);
 
@@ -55,30 +60,30 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true, ti
   return (
     <div className="space-y-6 text-sm">
       <section data-testid="comparativo-economia-total" className={`rounded-lg border p-3 ${economia.mensal > 0 ? "bg-economia-fundo text-economia-escuro" : economia.mensal < 0 ? "bg-red-50 text-red-800" : "bg-gray-50 text-gray-600"}`}>
-        <Titulo>{economia.mensal > 0 ? "Economia total" : economia.mensal < 0 ? "Aumento total" : "Custo total igual"}</Titulo>
-        <p className="text-lg font-semibold tabular-nums">{formatarBRL(Math.abs(economia.mensal), "mês")} · {economia.percentual === null ? "sem base" : formatarPercentual(Math.abs(Math.round(economia.percentual)))}</p>
+        <Titulo>{economia.mensal > 0 ? t("comparativo.economiaTotal") : economia.mensal < 0 ? t("comparativo.aumentoTotal") : t("comparativo.custoIgual")}</Titulo>
+        <p className="text-lg font-semibold tabular-nums">{formatarBRL(Math.abs(economia.mensal), "mês")} · {economia.percentual === null ? t("comparativo.semBase") :formatarPercentual(Math.abs(Math.round(economia.percentual)))}</p>
         <DecomposicaoEconomia pessoas={c.economiaPessoasMensal} total={economia.mensal} />
       </section>
       {retorno.estado !== "sem-investimento" && (
         <section data-testid="comparativo-retorno" className="rounded-lg border bg-white p-3">
-          <Titulo className="text-gray-700">Retorno do investimento</Titulo>
+          <Titulo className="text-gray-700">{t("comparativo.retorno")}</Titulo>
           {retorno.estado === "ok" ? (
             <p className="text-lg font-semibold tabular-nums">
-              {formatarBRL(retorno.investimento)} investidos · retorno em <span data-testid="retorno-meses">{formatarMeses(retorno.meses)}</span>
+              {formatarBRL(retorno.investimento)} {t("comparativo.investidos")} <span data-testid="retorno-meses">{mesesRetorno(retorno.meses)}</span>
             </p>
           ) : (
-            <p className="text-amber-700">O Proposto não reduz o custo mensal, então não há retorno a calcular para o investimento de {formatarBRL(retorno.investimento)}.</p>
+            <p className="text-amber-700">{t("comparativo.semRetorno")} {formatarBRL(retorno.investimento)}.</p>
           )}
-          <p className="mt-1 text-xs text-gray-600">Investimento ÷ economia total por mês. Não considera prazo de implantação, desconto nem inflação.</p>
+          <p className="mt-1 text-xs text-gray-600">{t("comparativo.formulaRetorno")}</p>
         </section>
       )}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 print:grid-cols-4">
-        <Bloco rotulo={`${rotuloVariacao(c.economiaPessoasMensal, "Economia", "Aumento")} em pessoas / mês`} valor={formatarVariacao(c.economiaPessoasMensal)} classe={sinal(c.economiaPessoasMensal)} />
-        <Bloco rotulo={`${rotuloVariacao(c.economiaPessoasAnual, "Economia", "Aumento")} em pessoas / ano`} valor={formatarVariacao(c.economiaPessoasAnual)} classe={sinal(c.economiaPessoasAnual)} />
-        <Bloco rotulo={rotuloVariacao(c.horasLiberadasMes, "Horas liberadas", "Horas a mais") + " / mês"} valor={formatarVariacao(c.horasLiberadasMes, formatarHoras)} classe={sinal(c.horasLiberadasMes)} />
+        <Bloco rotulo={`${rotuloVariacao(c.economiaPessoasMensal, t("comparativo.economia"), t("comparativo.aumento"))} ${t("comparativo.emPessoasMes")}`} valor={formatarVariacao(c.economiaPessoasMensal, (n) => formatarBRL(n))} classe={sinal(c.economiaPessoasMensal)} />
+        <Bloco rotulo={`${rotuloVariacao(c.economiaPessoasAnual, t("comparativo.economia"), t("comparativo.aumento"))} ${t("comparativo.emPessoasAno")}`} valor={formatarVariacao(c.economiaPessoasAnual, (n) => formatarBRL(n))} classe={sinal(c.economiaPessoasAnual)} />
+        <Bloco rotulo={`${rotuloVariacao(c.horasLiberadasMes, t("comparativo.horasLiberadas"), t("comparativo.horasAMais"))} / ${t("comparativo.mes")}`} valor={formatarVariacao(c.horasLiberadasMes, formatarHoras)} classe={sinal(c.horasLiberadasMes)} />
         <Bloco
-          rotulo={`${rotuloVariacao(c.resultadoLiquidoAnual, "Resultado líquido", "Aumento líquido")} / ano (total: pessoas, sistemas e equipamentos)`}
-          valor={formatarVariacao(c.resultadoLiquidoAnual)}
+          rotulo={`${rotuloVariacao(c.resultadoLiquidoAnual, t("comparativo.resultadoLiquido"), t("comparativo.aumentoLiquido"))} ${t("comparativo.anoTotal")}`}
+          valor={formatarVariacao(c.resultadoLiquidoAnual, (n) => formatarBRL(n))}
           classe={sinal(c.resultadoLiquidoAnual)}
         />
       </div>
@@ -87,30 +92,30 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true, ti
 
       {/* v0.7.0 — No celular a tabela fica compacta (3 colunas de valores cabem em 390 px); se não couber, rola no bloco. */}
       <div className="overflow-x-auto" data-testid="comparativo-rolagem">
-      <table aria-label="Comparativo de totais: Atual, Proposto e diferença" className="w-full border bg-white max-sm:text-micro max-sm:[&_td]:px-1 max-sm:[&_th]:px-1 max-sm:[&_td:first-child]:w-20 max-sm:[&_td:first-child]:whitespace-normal max-sm:[&_td:first-child]:break-words max-sm:[&_td:not(:first-child)]:whitespace-nowrap">
+      <table aria-label={t("comparativo.tabelaTotais")} className="w-full border bg-white max-sm:text-micro max-sm:[&_td]:px-1 max-sm:[&_th]:px-1 max-sm:[&_td:first-child]:w-20 max-sm:[&_td:first-child]:whitespace-normal max-sm:[&_td:first-child]:break-words max-sm:[&_td:not(:first-child)]:whitespace-nowrap">
         <thead className="bg-gray-50 text-left text-gray-600">
           <tr>
-            <th scope="col" className="px-3 py-2 font-medium"><span className="sr-only">Indicador</span></th>
-            <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">Atual</th>
-            <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">Proposto</th>
-            <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums" title="↓ o custo cai (economia) · ↑ o custo sobe (aumento)">Diferença</th>
+            <th scope="col" className="px-3 py-2 font-medium"><span className="sr-only">{t("comparativo.indicador")}</span></th>
+            <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">{t("comum.atual")}</th>
+            <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">{t("comum.proposto")}</th>
+            <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums" title={t("comparativo.legendaSetas")}>{t("comparativo.diferenca")}</th>
           </tr>
         </thead>
         <tbody>
-          <Linha rotulo="Pessoas / mês" a={c.atual.pessoasMensal} p={c.proposto.pessoasMensal} />
-          <Linha rotulo="Pessoas / ano" a={c.atual.pessoasAnual} p={c.proposto.pessoasAnual} />
+          <Linha rotulo={t("comparativo.pessoasMes")} a={c.atual.pessoasMensal} p={c.proposto.pessoasMensal} />
+          <Linha rotulo={t("comparativo.pessoasAno")} a={c.atual.pessoasAnual} p={c.proposto.pessoasAnual} />
           <tr className="border-t">
-            <td className="px-3 py-1.5">Horas / mês</td>
+            <td className="px-3 py-1.5">{t("comparativo.horasMes")}</td>
             <td className="px-3 py-1.5 text-right tabular-nums">{formatarHoras(c.atual.horasMes)}</td>
             <td className="px-3 py-1.5 text-right tabular-nums">{formatarHoras(c.proposto.horasMes)}</td>
             <td className={`px-3 py-1.5 text-right tabular-nums ${sinal(c.horasLiberadasMes)}`}>{formatarVariacao(c.horasLiberadasMes, formatarHoras)}</td>
           </tr>
-          <Linha rotulo="Sistemas por uso / mês" a={c.atual.usoMensal} p={c.proposto.usoMensal} />
-          <Linha rotulo="Sistemas mensais (1× por fluxo)" a={c.atual.sistemasMensal} p={c.proposto.sistemasMensal} />
+          <Linha rotulo={t("comparativo.usoMes")} a={c.atual.usoMensal} p={c.proposto.usoMensal} />
+          <Linha rotulo={t("comparativo.sistemasMensais")} a={c.atual.sistemasMensal} p={c.proposto.sistemasMensal} />
           {(c.atual.equipamentosMensal > 0 || c.proposto.equipamentosMensal > 0) && (
-            <Linha rotulo="Equipamentos (1× por fluxo)" a={c.atual.equipamentosMensal} p={c.proposto.equipamentosMensal} />
+            <Linha rotulo={t("comparativo.equipamentos")} a={c.atual.equipamentosMensal} p={c.proposto.equipamentosMensal} />
           )}
-          <Linha rotulo="Total / mês" a={c.atual.totalMensal} p={c.proposto.totalMensal} forte />
+          <Linha rotulo={t("comparativo.totalMes")} a={c.atual.totalMensal} p={c.proposto.totalMensal} forte />
         </tbody>
       </table>
       </div>
@@ -118,10 +123,10 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true, ti
       {(c.recursosNovos.length > 0 || c.recursosRemovidos.length > 0) && (
         <p className="text-gray-700" data-testid="comparativo-equipamentos">
           {c.recursosNovos.length > 0 && (
-            <>Equipamentos novos no proposto: {c.recursosNovos.map((x) => `${x.nome} (${formatarBRL(custoRecurso(x).mensal, "mês")})`).join(", ")}. </>
+            <>{t("comparativo.equipamentosNovos")} {c.recursosNovos.map((x) => `${x.nome} (${formatarBRL(custoRecurso(x).mensal, "mês")})`).join(", ")}. </>
           )}
           {c.recursosRemovidos.length > 0 && (
-            <>Deixam de ser usados neste fluxo: {c.recursosRemovidos.map((x) => x.nome).join(", ")} — só vira economia real se a locação ou o uso forem de fato reduzidos.</>
+            <>{t("comparativo.deixam")} {c.recursosRemovidos.map((x) => x.nome).join(", ")} — {t("comparativo.soSeLocacao")}</>
           )}
         </p>
       )}
@@ -129,35 +134,34 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true, ti
       {(c.sistemasNovos.length > 0 || c.sistemasRemovidos.length > 0) && (
         <p className="text-gray-700">
           {c.sistemasNovos.length > 0 && (
-            <>Sistemas novos no proposto: {c.sistemasNovos.map((f) => `${f.nome} (${formatarBRL(f.custoMensal, "mês")})`).join(", ")}. </>
+            <>{t("comparativo.sistemasNovos")} {c.sistemasNovos.map((f) => `${f.nome} (${formatarBRL(f.custoMensal, "mês")})`).join(", ")}. </>
           )}
           {c.sistemasRemovidos.length > 0 && (
             <>
-              Deixam de ser usados neste fluxo: {c.sistemasRemovidos.map((f) => f.nome).join(", ")} — o custo mensal só vira
-              economia real se a assinatura for cancelada.
+              {t("comparativo.deixam")} {c.sistemasRemovidos.map((f) => f.nome).join(", ")} — {t("comparativo.soSeCancelar")}
             </>
           )}
         </p>
       )}
 
       <div>
-        <Titulo className="font-semibold mb-2">Diferença por atividade</Titulo>
+        <Titulo className="font-semibold mb-2">{t("comparativo.porAtividadeTitulo")}</Titulo>
         <div className="overflow-x-auto">
-        <table aria-label="Comparativo por atividade" className="w-full min-w-[34rem] border bg-white max-sm:min-w-[28rem] max-sm:text-micro max-sm:[&_td]:px-1 max-sm:[&_th]:px-1 max-sm:[&_td:first-child]:w-20 max-sm:[&_td:first-child]:whitespace-normal max-sm:[&_td:first-child]:break-words max-sm:[&_td:not(:first-child)]:whitespace-nowrap">
+        <table aria-label={t("comparativo.porAtividade")} className="w-full min-w-[34rem] border bg-white max-sm:min-w-[28rem] max-sm:text-micro max-sm:[&_td]:px-1 max-sm:[&_th]:px-1 max-sm:[&_td:first-child]:w-20 max-sm:[&_td:first-child]:whitespace-normal max-sm:[&_td:first-child]:break-words max-sm:[&_td:not(:first-child)]:whitespace-nowrap">
           <thead className="bg-gray-50 text-left text-gray-600">
             <tr>
-              <th scope="col" className="px-3 py-2 font-medium">Atividade</th>
-              <th scope="col" className="px-3 py-2 font-medium">Situação</th>
-              <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">Atual / mês</th>
-              <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">Proposto / mês</th>
-              <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">Economia / mês</th>
+              <th scope="col" className="px-3 py-2 font-medium">{t("tabela.atividade")}</th>
+              <th scope="col" className="px-3 py-2 font-medium">{t("comparativo.situacao")}</th>
+              <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">{t("comparativo.atualMes")}</th>
+              <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">{t("comparativo.propostoMes")}</th>
+              <th scope="col" className="px-3 py-2 font-medium text-right tabular-nums">{t("comparativo.economiaMes")}</th>
             </tr>
           </thead>
           <tbody>
             {c.etapas.map((e) => (
               <tr key={e.id} className="border-t align-top break-inside-avoid">
                 <td className="px-3 py-1.5">
-                  {e.nome}
+                  {nomeCalculado(e.nome)}
                   {e.mudancas.length > 0 && <div className="text-xs text-gray-500">{e.mudancas.join(" · ")}</div>}
                 </td>
                 <td className="px-3 py-1.5">
@@ -168,9 +172,9 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true, ti
                 <td className="px-3 py-1.5 text-right tabular-nums">{valorEtapa(e.atual)}</td>
                 <td className="px-3 py-1.5 text-right tabular-nums">{valorEtapa(e.proposto)}</td>
                 <td className={`px-3 py-1.5 text-right tabular-nums ${sinal(e.economiaMensal)}`}>
-                  {formatarVariacao(e.economiaMensal)}
+                  {formatarVariacao(e.economiaMensal, (n) => formatarBRL(n))}
                   {[e.atual, e.proposto].some((x) => x && situacaoCusto(x).estado !== "completo") && (
-                    <span className="block text-micro text-amber-700" title="Uma das versões tem custo incompleto">estimativa parcial</span>
+                    <span className="block text-micro text-amber-700" title={t("comparativo.versaoIncompleta")}>{t("comparativo.estimativaParcial")}</span>
                   )}
                 </td>
               </tr>
@@ -178,15 +182,14 @@ export default function Comparativo({ fluxo, cliente, mostrarGraficos = true, ti
           </tbody>
           <tfoot>
             {(demaisAtual > 0.005 || demaisProposto > 0.005) && (
-              <Linha rotulo="Mensalidades, equipamentos e subprocessos" a={demaisAtual} p={demaisProposto} colSpan={2} />
+              <Linha rotulo={t("comparativo.demais")} a={demaisAtual} p={demaisProposto} colSpan={2} />
             )}
-            <Linha rotulo="Total / mês" a={c.atual.totalMensal} p={c.proposto.totalMensal} colSpan={2} forte />
+            <Linha rotulo={t("comparativo.totalMes")} a={c.atual.totalMensal} p={c.proposto.totalMensal} colSpan={2} forte />
           </tfoot>
         </table>
         </div>
         <p className="text-xs text-gray-500 mt-2">
-          ↓ verde = o proposto custa menos (economia); ↑ vermelho = custa mais (aumento). Cada atividade inclui pessoas e sistemas por uso.
-          Os subprocessos são detalhados no relatório do fluxo referenciado.
+          {t("comparativo.rodape")}
         </p>
       </div>
       {mostrarGraficos && <GraficosDoFluxo fluxo={fluxo} cliente={cliente} c={c} />}
@@ -225,7 +228,7 @@ function Linha({ rotulo, a, p, economia, forte = false, colSpan }: { rotulo: str
       <td colSpan={colSpan} className="px-3 py-1.5">{rotulo}</td>
       <td className="px-3 py-1.5 text-right tabular-nums">{a === null ? "" : formatarBRL(a)}</td>
       <td className="px-3 py-1.5 text-right tabular-nums">{p === null ? "" : formatarBRL(p)}</td>
-      <td className={`px-3 py-1.5 text-right tabular-nums ${sinal(eco)}`}>{formatarVariacao(eco)}</td>
+      <td className={`px-3 py-1.5 text-right tabular-nums ${sinal(eco)}`}>{formatarVariacao(eco, (n) => formatarBRL(n))}</td>
     </tr>
   );
 }

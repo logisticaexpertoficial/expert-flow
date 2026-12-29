@@ -1,5 +1,6 @@
 // Exportar o desenho do fluxo (SVG ou PNG). O SVG vem do próprio DOM (o mesmo desenho do relatório),
 // então o arquivo mostra exatamente o que está na tela, inclusive o modo "sem R$".
+import { t as tr } from "./i18n/index.ts";
 
 const NS = "http://www.w3.org/2000/svg";
 const FONTE = "Inter, 'Inter Variable', Arial, Helvetica, sans-serif";
@@ -50,18 +51,18 @@ export async function baixarPng(svg: SVGSVGElement, nomeArquivo: string) {
     const img = new Image();
     await new Promise<void>((ok, erro) => {
       img.onload = () => ok();
-      img.onerror = () => erro(new Error("Não foi possível desenhar o fluxo em imagem."));
+      img.onerror = () => erro(new Error(tr("desenho.erroImagem")));
       img.src = url;
     });
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(largura * escala);
     canvas.height = Math.round(altura * escala);
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Seu navegador não conseguiu criar a imagem.");
+    if (!ctx) throw new Error(tr("desenho.erroNavegador"));
     ctx.scale(escala, escala);
     ctx.drawImage(img, 0, 0, largura, altura);
     const png = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/png"));
-    if (!png) throw new Error("Não foi possível gerar o PNG.");
+    if (!png) throw new Error(tr("desenho.erroPng"));
     baixarBlob(nomeArquivo, png);
   } finally {
     URL.revokeObjectURL(url);

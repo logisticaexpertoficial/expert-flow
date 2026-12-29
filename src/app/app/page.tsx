@@ -30,22 +30,25 @@ import { useCelular } from "@/components/useCelular";
 import { useIA } from "@/lib/ia/estado";
 import { lerEntrada, semEntrada } from "@/lib/entrada";
 import dynamic from "next/dynamic";
+import { useI18n } from "@/components/IdiomaProvider";
 
 function Carregando() {
-  return <span role="status" className="p-2 text-sm text-gray-500">Carregando…</span>;
+  const { t } = useI18n();
+  return <span role="status" className="p-2 text-sm text-gray-500">{t("comum.carregando")}</span>;
 }
 
 const VisaoCliente = dynamic(() => import("@/components/VisaoCliente"), { loading: Carregando });
 
 const TEXTO_SALVAMENTO = {
-  salvo: "Salvo neste navegador",
-  pendente: "Alterações pendentes…",
-  gravando: "Salvando…",
-  erro: "Erro ao salvar! Exporte um backup.",
-  "outra-aba": "Dados alterados em outra aba — recarregue esta página (F5). Edições aqui não serão salvas.",
-};
+  salvo: "app.salvo",
+  pendente: "app.pendente",
+  gravando: "app.gravando",
+  erro: "app.erroSalvar",
+  "outra-aba": "app.outraAba",
+} as const;
 
 export default function Editor() {
+  const { t } = useI18n();
   const dados = useBlueprint((s) => s.dados);
   const recuperado = useBlueprint((s) => s.recuperado);
   const falhaCopia = useBlueprint((s) => s.falhaCopia);
@@ -64,7 +67,7 @@ export default function Editor() {
     return () => clearTimeout(timer);
   }, [salvamento]);
   const estadoSalvamento = salvamento === "gravando" && !mostrarGravando ? "pendente" : salvamento;
-  const textoSalvamento = TEXTO_SALVAMENTO[estadoSalvamento];
+  const textoSalvamento = t(TEXTO_SALVAMENTO[estadoSalvamento]);
   const cliente = useClienteAtual();
   const fluxo = useFluxoAtual();
   const nav = usePreferencias((s) => s.nav);
@@ -125,8 +128,8 @@ export default function Editor() {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t?.closest?.("input, textarea, select, [contenteditable=true]")) return;
+      const alvo = e.target as HTMLElement | null;
+      if (alvo?.closest?.("input, textarea, select, [contenteditable=true]")) return;
       if (e.key === "[") alternarLayout("nav");
       else if (e.key === "]") alternarLayout("painel");
     };
@@ -158,13 +161,13 @@ export default function Editor() {
     return () => window.removeEventListener("keydown", tecla);
   }, []);
 
-  if (carregamento === "carregando") return <main id="conteudo-principal" tabIndex={-1} className="p-8 text-gray-500">Carregando…</main>;
+  if (carregamento === "carregando") return <main id="conteudo-principal" tabIndex={-1} className="p-8 text-gray-500">{t("comum.carregando")}</main>;
   if (carregamento === "erro") {
     return (
       <main id="conteudo-principal" tabIndex={-1} className="p-8 max-w-xl">
-        <h1 className="text-lg font-semibold text-red-700 mb-2">Não foi possível ler os dados salvos</h1>
+        <h1 className="text-lg font-semibold text-red-700 mb-2">{t("app.erroLeitura")}</h1>
         <p className="text-sm text-gray-700 mb-2">
-          Para proteger seus dados, nada será gravado até o problema ser resolvido.
+          {t("app.erroLeituraProtecao")}
         </p>
         <pre className="text-xs bg-gray-100 p-3 rounded-md whitespace-pre-wrap">{erro}</pre>
         <RecuperarDados />
@@ -176,21 +179,21 @@ export default function Editor() {
     <div className="relative flex h-dvh">
       {nav && <Sidebar onboardingVisivel={mostrarOnboarding} />}
       <main id="conteudo-principal" tabIndex={-1} inert={nav && celular} className="flex-1 flex flex-col min-w-0">
-        {textoLongo && <p role="status" className="bg-amber-50 px-3 text-sm">Há textos salvos acima de 10.000 caracteres. Foram preservados; exporte um backup antes de editar.</p>}
+        {textoLongo && <p role="status" className="bg-amber-50 px-3 text-sm">{t("app.textoLongo")}</p>}
         {/* Barra única: navegação ([), onde estou (cliente / fluxo), controles do fluxo e salvamento.
             v0.7.0 — no celular, 1 linha: ☰ · fluxo · cenário · ⋯ (o resto mora no menu "Mais ações"). */}
         <header className="border-b bg-white px-3 py-1.5 flex flex-wrap items-center gap-3 xl:max-2xl:gap-1 min-h-[44px] max-sm:gap-x-1.5 max-sm:gap-y-1 max-sm:px-1.5 max-sm:py-0">
           <button
             onClick={() => alternarLayout("nav")}
             aria-pressed={nav}
-            aria-label={nav ? "Ocultar navegação" : "Mostrar navegação"}
-            title={`${nav ? "Ocultar" : "Mostrar"} navegação: clientes, fluxos e modelos (atalho: [)`}
+            aria-label={nav ? t("app.ocultarNav") : t("app.mostrarNav")}
+            title={nav ? t("app.ocultarNavTitulo") : t("app.mostrarNavTitulo")}
             className={`shrink-0 rounded-md p-1.5 max-sm:flex max-sm:h-11 max-sm:w-11 max-sm:items-center max-sm:justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${nav ? "bg-blue-50 text-blue-700" : "text-gray-600 hover:bg-gray-100"}`}
           >
             <Menu size={18} aria-hidden="true" />
           </button>
           <h1 className={`min-w-0 max-w-[20rem] max-xl:max-w-[7rem] shrink truncate text-sm font-semibold text-gray-500 ${cliente && fluxo && nav ? "sm:max-2xl:sr-only sm:max-2xl:focus-within:not-sr-only" : ""} ${cliente && fluxo && !nav ? "max-2xl:max-w-[11rem]" : ""} ${cliente && fluxo ? "max-sm:sr-only" : "max-sm:flex-1"}`} title={cliente?.nome}>
-            {!cliente ? "Nenhum cliente selecionado" : celular && fluxo ? cliente.nome : <button title="Visão do cliente" onClick={() => useBlueprint.getState().selecionar({ fluxoId: null, etapaSelecionadaId: null })}>{cliente.nome}</button>}
+            {!cliente ? t("app.nenhumCliente") : celular && fluxo ? cliente.nome : <button title={t("app.visaoCliente")} onClick={() => useBlueprint.getState().selecionar({ fluxoId: null, etapaSelecionadaId: null })}>{cliente.nome}</button>}
           </h1>
           {cliente?.exemplo && !fluxo && <SeloExemplo />}
           {cliente && (
@@ -202,7 +205,7 @@ export default function Editor() {
           {cliente && fluxo ? (
             <BarraFluxo cliente={cliente} fluxo={fluxo} abrirAnalise={() => setPedidoAnalise((pedido) => pedido + 1)} />
           ) : (
-            <span className="text-sm text-gray-500 max-sm:hidden">{cliente ? "Nenhum fluxo aberto" : ""}</span>
+            <span className="text-sm text-gray-500 max-sm:hidden">{cliente ? t("app.nenhumFluxo") : ""}</span>
           )}
           {cliente && (
             <MenuCelular
@@ -227,7 +230,7 @@ export default function Editor() {
             ) : textoSalvamento}
             {salvamento === "outra-aba" && dados && (
               <button className="ml-2 underline" onClick={() => baixarJSON("expert-flow-esta-aba.json", gerarBackup(dados.clientes, "tudo"))}>
-                Exportar esta aba
+                {t("app.exportarAba")}
               </button>
             )}
           </div>
@@ -235,23 +238,20 @@ export default function Editor() {
 
         {(recuperado || falhaCopia) && (
           <div role="status" className="bg-amber-50 px-6 py-2 text-sm text-amber-900">
-            {recuperado && <p>Recuperamos seus dados da cópia de emergência. Confira as últimas alterações.</p>}
-            {falhaCopia && <p>Não foi possível guardar a cópia de emergência. Confira o salvamento antes de fechar esta aba.</p>}
+            {recuperado && <p>{t("app.recuperado")}</p>}
+            {falhaCopia && <p>{t("app.falhaCopia")}</p>}
           </div>
         )}
         <AvisoBackup />
         <ExportarQuarentena />
         {origem === "migrado-v01" && (
           <div className="bg-amber-50 border-b border-amber-200 px-6 py-2 text-sm text-amber-900">
-            Seus dados da v0.1 foram migrados para o cliente &quot;{NOME_CLIENTE_MIGRADO}&quot;. O registro original
-            continua guardado no navegador.
+            {t("app.migradoV01", { nome: NOME_CLIENTE_MIGRADO })}
           </div>
         )}
         {origem === "migrado-v02" && (
           <div className="bg-amber-50 border-b border-amber-200 px-6 py-2 text-sm text-amber-900">
-            Seus dados foram atualizados para a v0.3: &quot;Ferramentas&quot; agora se chamam &quot;Sistemas&quot; e as
-            etapas viraram atividades (Manual, ou Híbrida se já usavam sistema). Os dados da v0.2 continuam guardados no
-            navegador.
+            {t("app.migradoV02")}
           </div>
         )}
 

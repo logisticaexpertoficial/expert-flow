@@ -15,6 +15,7 @@ import {
   type Historico,
 } from "./historico.ts";
 import { agoraISO } from "./id.ts";
+import { t } from "./i18n/index.ts";
 import type { OrigemDados } from "./migracao.ts";
 import { carregarDados, guardarPendente, lerPendente, limparPendente, pedirArmazenamentoPersistente, salvarDados } from "./storage.ts";
 import { aplicarEntrada as aplicarAtalho, type Entrada } from "./entrada.ts";
@@ -35,9 +36,9 @@ export type EstadoSalvamento = "salvo" | "pendente" | "gravando" | "erro" | "out
  * Recursos (com o quê: equipamentos/ativos físicos) e Sistemas (em qual ferramenta).
  */
 export const CADASTROS: { id: Cadastro; label: string; unidade: [string, string] }[] = [
-  { id: "gente", label: "Gente", unidade: ["cargo", "cargos"] },
-  { id: "recursos", label: "Equipamentos", unidade: ["equipamento", "equipamentos"] },
-  { id: "sistemas", label: "Sistemas", unidade: ["sistema", "sistemas"] },
+  { id: "gente", get label() { return t("cadastro.gente"); }, get unidade(): [string, string] { return [t("comum.cargo"), t("comum.cargos")]; } },
+  { id: "recursos", get label() { return t("cadastro.equipamentos"); }, get unidade(): [string, string] { return [t("comum.equipamento"), t("comum.equipamentos")]; } },
+  { id: "sistemas", get label() { return t("cadastro.sistemas"); }, get unidade(): [string, string] { return [t("comum.sistema"), t("comum.sistemas")]; } },
 ];
 
 /** Quantos itens o cadastro tem para o cliente (contagem dos atalhos do topo e da navegação). */

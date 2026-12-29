@@ -1,4 +1,5 @@
 import { lerNumero } from "./formato.ts";
+import { t as tr } from "./i18n/index.ts";
 import type { Cliente, ModoExecucao } from "./tipos.ts";
 
 // F3 — Rascunho de fluxo a partir de texto. 100% local e determinístico (sem rede, sem chave de API):
@@ -410,7 +411,7 @@ const RE_RESTO_CONDICAO = /^(?:n[aã]o\s+)?(?:houver|tiver|estiver|for|faltar|pr
 /** Acima disso a prévia continua, mas gerar fica bloqueado: o texto nunca é cortado em silêncio. */
 export const LIMITE_TEXTO_RASCUNHO = 10_000;
 export const AVISO_RASCUNHO_LONGO = (n: number) =>
-  `O texto tem ${n.toLocaleString("pt-BR")} caracteres e o limite é ${LIMITE_TEXTO_RASCUNHO.toLocaleString("pt-BR")}. Nada foi cortado: divida em partes (um fluxo por vez) para gerar.`;
+  tr("leitura.longo", { n: n.toLocaleString("pt-BR"), limite: LIMITE_TEXTO_RASCUNHO.toLocaleString("pt-BR") });
 
 export function lerRascunho(texto: string, cadastro: Cadastro): RascunhoLido {
   const linhas = linhasDoTexto(texto);
@@ -592,9 +593,9 @@ export function lerRascunho(texto: string, cadastro: Cadastro): RascunhoLido {
     if (it.tipo === "passo") delete it.passo.contexto;
     else for (const p of [...passosDoRamo(it.sim), ...passosDoRamo(it.nao)]) delete p.contexto;
   }
-  if (aninhadas) avisos.push(`${aninhadas} decisão de 3º nível virou atividade comum (o rascunho aninha só 1 nível de decisão): ajuste no desenho depois de gerar.`);
-  if (complementos) avisos.push(`${complementos} frase(s) de contexto (tempo/volume) foram somadas à atividade anterior, sem criar caixas novas.`);
-  if (ignorados) avisos.push(`${ignorados} frase(s) de contexto não tinham onde encaixar e foram ignoradas.`);
+  if (aninhadas) avisos.push(tr("leitura.aninhadas", { n: aninhadas }));
+  if (complementos) avisos.push(tr("leitura.complementos", { n: complementos }));
+  if (ignorados) avisos.push(tr("leitura.ignoradas", { n: ignorados }));
   // Volume do processo: passos da linha principal sem frequência herdam a última citada antes deles
   // (ramos de decisão não herdam — cada ramo tem o próprio volume).
   let volume: number | null = volumeInicial;
@@ -610,23 +611,23 @@ export function lerRascunho(texto: string, cadastro: Cadastro): RascunhoLido {
       volumesHerdados.add(volume);
     }
   }
-  if (herdados) avisos.push(`${herdados} passo(s) sem frequência no texto usam o volume citado antes deles${volumesHerdados.size === 1 ? ` (${[...volumesHerdados][0]}x/mês)` : ""}. Ajuste se for diferente.`);
+  if (herdados) avisos.push(tr("leitura.herdadas", { n: herdados, volume: volumesHerdados.size === 1 ? ` (${[...volumesHerdados][0]}x${tr("unidade.porMes")})` : "" }));
   for (const it of itens)
     if (it.tipo === "decisao" && it.sim.length === 0 && it.nao.length === 0)
-      avisos.push(`A decisão "${it.pergunta}" não tem ações nos ramos SIM/NÃO; ligamos as duas saídas ao próximo passo.`);
+      avisos.push(tr("leitura.decisaoVazia", { pergunta: it.pergunta }));
   const numeros = new Set(itens.map((i) => i.numero));
   for (const alvo of new Set(voltasDe(itens).map((p) => p.voltaPara!)))
-    if (!numeros.has(alvo)) avisos.push(`O texto pede para voltar ao passo ${alvo}, mas ele não existe na linha principal: ligue o retrabalho no desenho depois de gerar.`);
+    if (!numeros.has(alvo)) avisos.push(tr("leitura.voltaInexistente", { n: alvo }));
   const passos = passosDe(itens);
   const parecidos = new Map<string, string>();
   for (const p of passos) if (p.cargoNovo && p.parecidoCom) parecidos.set(p.cargoNovo, p.parecidoCom);
   for (const [novo, igual] of parecidos)
-    avisos.push(`"${novo}" será criado como cargo novo, mas é parecido com "${igual}" (já no cadastro). Se for o mesmo cargo, escolha "${igual}" na atividade depois de gerar.`);
+    avisos.push(tr("leitura.cargoNovo", { novo }) + tr("leitura.cargoParecido", { igual }));
   const semTempo = passos.filter((p) => p.tempoMinutos === null && p.modo !== "automatica").length;
   const semFreq = passos.filter((p) => p.frequenciaMensal === null && p.modo !== "automatica").length;
-  if (passos.length && semFreq) avisos.push(`${semFreq} atividade(s) sem frequência: ficam com custo incompleto até você preencher.`);
-  if (passos.length && semTempo) avisos.push(`${semTempo} de ${passos.length} atividades sem tempo no texto: ficam com custo incompleto até você preencher.`);
-  if (!itens.length) avisos.push("Nenhum passo reconhecido. Escreva um passo por linha (ex.: “1. Conferir nota (10 min)”) ou descreva o processo em frases.");
+  if (passos.length && semFreq) avisos.push(tr("leitura.semFrequencia", { n: semFreq }));
+  if (passos.length && semTempo) avisos.push(tr("leitura.semTempo", { n: semTempo, total: passos.length }));
+  if (!itens.length) avisos.push(tr("leitura.nenhumPasso"));
   return { titulo, inicio, fim, itens, avisos };
 }
 

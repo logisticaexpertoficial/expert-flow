@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## [0.16.0] - 2026-12-29
+
+- Interface em português do Brasil (padrão) e em inglês, nas quatro rotas e na página 404. O seletor **PT | EN** fica na página inicial, na navegação do editor (no celular, no menu "Mais ações"), no relatório e na visão compartilhada.
+- Sem escolha salva, um navegador em inglês abre em inglês; os demais idiomas abrem em português. A escolha no seletor vence e fica guardada só naquele navegador. Visitar a página não grava nada.
+- Idioma da página (`lang`), título e descrição acompanham a troca. O HTML publicado continua em português.
+- Os valores continuam em reais (BRL), com as mesmas fórmulas e o mesmo formato de arquivo. O que a pessoa digita e o conteúdo dos modelos prontos não são traduzidos; a leitura de rascunho e a IA continuam feitas para textos em português.
+- Novos testes conferem que os dois idiomas têm as mesmas chaves e variáveis, sem texto vazio.
+
 ## [0.15.0] - 2026-12-29
 
 - README em inglês ([README.en.md](README.en.md)), com o mesmo conteúdo do README em português, que continua sendo o principal.

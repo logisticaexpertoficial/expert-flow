@@ -14,6 +14,7 @@ import {
 
 import { useBlueprint } from "@/lib/store";
 import { plural } from "@/lib/formato";
+import { t as tr } from "@/lib/i18n";
 import { avisarExclusao } from "./AvisoDesfazer";
 import { tamanhoNo, tipoDoNo } from "@/lib/elementos";
 import { validarReconexao } from "@/lib/conectar";
@@ -132,8 +133,8 @@ export function useMudancasCanvas(cenario: Cenario | undefined, fluxo: Fluxo | n
       }, op);
       const excluidos = uteis.filter((ch) => ch.type === "remove").length;
       // O React Flow exclui as ligações na mesma tarefa: o aviso espera, para o Desfazer trazer tudo de volta.
-      if (excluidos) setTimeout(() => avisarExclusao(plural(excluidos, "elemento excluído", "elementos excluídos") +
-        (religadas ? `; ${plural(religadas, "ligação refeita", "ligações refeitas")} para o fluxo não partir` : "")), 0);
+      if (excluidos) setTimeout(() => avisarExclusao(plural(excluidos, tr("exclusao.elemento"), tr("exclusao.elementos")) +
+        (religadas ? tr("exclusao.religadas", { lista: plural(religadas, tr("exclusao.ligacao"), tr("exclusao.ligacoes")) }) : "")), 0);
     },
     [atualizarCenario],
   );

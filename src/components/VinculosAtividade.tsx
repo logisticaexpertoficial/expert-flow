@@ -5,7 +5,9 @@ import { Check, ChevronDown, Plus, User, Users, type LucideIcon } from "lucide-r
 import { outrosFluxosPorSistema, textoCompartilhamento } from "@/lib/bloco5-painel";
 import { composicaoAtividade, resumoComposicao } from "@/lib/composicao";
 import { foco } from "@/lib/foco";
-import { formatarBRL } from "@/lib/formato";
+import { brl as formatarBRL } from "@/lib/i18n/formato";
+import { t as traduzirAtivo } from "@/lib/i18n";
+import { useI18n } from "./IdiomaProvider";
 import { MAX_NOME } from "@/lib/limitesEntrada";
 import { MAXIMO } from "@/lib/limitesNumericos";
 import { INFO_MODO, ORDEM_MODOS } from "@/lib/modos";
@@ -21,10 +23,10 @@ import LogoSistema from "./LogoSistema";
 
 type InfoLinha = { id: LinhaVinculo; rotulo: string; vazio: string; item: string; Icone: LucideIcon; cadastro: Cadastro };
 const LINHAS: InfoLinha[] = [
-  { id: "responsavel", rotulo: "Responsável", vazio: "Escolher", item: "cargo", Icone: User, cadastro: "gente" },
-  { id: "participam", rotulo: "Participam", vazio: "Adicionar", item: "cargo", Icone: Users, cadastro: "gente" },
-  { id: "recursos", rotulo: "Equipamentos", vazio: "Adicionar", item: "equipamento", Icone: ICONE_CADASTRO.recursos, cadastro: "recursos" },
-  { id: "sistemas", rotulo: "Sistemas", vazio: "Adicionar", item: "sistema", Icone: ICONE_CADASTRO.sistemas, cadastro: "sistemas" },
+  { id: "responsavel", get rotulo() { return traduzirAtivo("vinculo.responsavel"); }, get vazio() { return traduzirAtivo("vinculo.escolher"); }, get item() { return traduzirAtivo("comum.cargo"); }, Icone: User, cadastro: "gente" },
+  { id: "participam", get rotulo() { return traduzirAtivo("vinculo.participam"); }, get vazio() { return traduzirAtivo("vinculo.adicionar"); }, get item() { return traduzirAtivo("comum.cargo"); }, Icone: Users, cadastro: "gente" },
+  { id: "recursos", get rotulo() { return traduzirAtivo("composicao.equipamentos"); }, get vazio() { return traduzirAtivo("vinculo.adicionar"); }, get item() { return traduzirAtivo("comum.equipamento"); }, Icone: ICONE_CADASTRO.recursos, cadastro: "recursos" },
+  { id: "sistemas", get rotulo() { return traduzirAtivo("card.sistemas"); }, get vazio() { return traduzirAtivo("vinculo.adicionar"); }, get item() { return traduzirAtivo("comum.sistema"); }, Icone: ICONE_CADASTRO.sistemas, cadastro: "sistemas" },
 ];
 
 /**
@@ -33,6 +35,7 @@ const LINHAS: InfoLinha[] = [
  * Usada igual no painel lateral e na edição no card.
  */
 export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaData; cliente: Cliente; alterar: (parcial: Partial<EtapaData>) => void }) {
+  const { t } = useI18n();
   const [aberta, setAberta] = useState<LinhaVinculo | null>(null);
   const fluxoId = useBlueprint((s) => s.fluxoId);
   const selecionar = useBlueprint((s) => s.selecionar);
@@ -41,21 +44,21 @@ export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaDat
   const responsavel = comp.gente.find((g) => g.papel === "responsavel")?.cargo ?? null;
 
   const cargos = (ligado: (id: string) => boolean): OpcaoVinculo[] =>
-    cliente.cargos.map((c) => ({ id: c.id, nome: c.nome, detalhe: c.custoHora > 0 ? formatarBRL(c.custoHora, "h") : "falta R$/h", ligado: ligado(c.id) }));
+    cliente.cargos.map((c) => ({ id: c.id, nome: c.nome, detalhe: c.custoHora > 0 ? formatarBRL(c.custoHora, "h") : t("vinculo.faltaTaxa"), ligado: ligado(c.id) }));
   const opcoesDe = (linha: LinhaVinculo): OpcaoVinculo[] => {
     if (linha === "responsavel") return cargos((id) => id === d.cargoId);
     if (linha === "participam") return cargos((id) => !!d.envolvidosIds?.includes(id)).filter((o) => o.id !== d.cargoId);
     if (linha === "recursos")
       return cliente.recursos.map((r) => {
         const custo = custoRecurso(r);
-        return { id: r.id, nome: r.nome, detalhe: `${r.quantidade} un. · ${custo.estado === "completo" ? formatarBRL(custo.mensal, "mês") : "falta custo"}`, ligado: !!d.recursoIds?.includes(r.id) };
+        return { id: r.id, nome: r.nome, detalhe: `${r.quantidade} ${t("vinculo.unidades")} · ${custo.estado === "completo" ? formatarBRL(custo.mensal, "mês") : t("vinculo.faltaCusto")}`, ligado: !!d.recursoIds?.includes(r.id) };
       });
     const outros = outrosFluxosPorSistema(cliente, fluxoId ?? "");
     return cliente.sistemas.map((s) => ({
       id: s.id,
       nome: s.nome,
       detalhe: [
-        formatarBRL(s.custoMensal, "mês") + (s.custoPorUso ? ` + ${formatarBRL(s.custoPorUso)}/uso` : ""),
+        formatarBRL(s.custoMensal, "mês") + (s.custoPorUso ? ` + ${formatarBRL(s.custoPorUso)}/${t("vinculo.uso")}` : ""),
         outros.get(s.id) ? textoCompartilhamento(outros.get(s.id)!) : "",
       ].filter(Boolean).join(" · "),
       ligado: d.sistemaIds.includes(s.id),
@@ -70,7 +73,7 @@ export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaDat
   const faltaSistema = (d.modo === "automatica" || d.modo === "sistema") && comp.sistemas.length === 0;
 
   return (
-    <section data-testid="composicao-caixa" aria-label="Quem faz e com o quê" className="text-sm">
+    <section data-testid="composicao-caixa" aria-label={t("vinculo.quemFaz")} className="text-sm">
       <span data-testid="resumo-composicao" aria-label={resumoComposicao(comp)} className="sr-only">{resumoComposicao(comp)}</span>
       <div className="divide-y divide-gray-100 border-y border-gray-100">
         {LINHAS.map((l) => (
@@ -81,7 +84,7 @@ export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaDat
             aberta={aberta === l.id}
             alternar={() => setAberta((a) => (a === l.id ? null : l.id))}
             logo={l.id === "sistemas" ? (id) => <LogoSistema sistema={comp.sistemas.find((s) => s.id === id)!} tamanho={14} /> : undefined}
-            aviso={l.id === "sistemas" && faltaSistema ? "Escolha o sistema que executa esta atividade." : undefined}
+            aviso={l.id === "sistemas" && faltaSistema ? t("vinculo.escolhaSistema") : undefined}
           >
             {(fechar) => (
               <Lista
@@ -110,14 +113,14 @@ export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaDat
 
       {responsavel && !(responsavel.custoHora > 0) && d.custoHoraManual === null && (
         <label data-testid="falta-taxa" className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          <span className="min-w-0 flex-1">Quanto custa a hora de {responsavel.nome}? Vale para todas as atividades deste cargo.</span>
+          <span className="min-w-0 flex-1">{t("vinculo.quantoCusta", { nome: responsavel.nome })}</span>
           <span className="w-24">
             <CampoNumero
               maximo={MAXIMO.custoHora}
               permiteVazio
               valor={null}
               placeholder="R$/h"
-              ariaLabel={`Custo/hora de ${responsavel.nome} (R$)`}
+              ariaLabel={t("vinculo.custoHoraDe", { nome: responsavel.nome })}
               aoTerminar={(n) => {
                 if (n) atualizarCliente(cliente.id, (c) => ({ ...c, cargos: c.cargos.map((k) => (k.id === responsavel.id ? { ...k, custoHora: n } : k)) }));
               }}
@@ -126,7 +129,7 @@ export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaDat
         </label>
       )}
 
-      <div role="radiogroup" aria-label="Modo de execução" className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1">
+      <div role="radiogroup" aria-label={t("vinculo.modoExecucao")} className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1">
         {ORDEM_MODOS.map((m) => {
           const ativo = d.modo === m;
           return (
@@ -145,10 +148,10 @@ export default function VinculosAtividade({ d, cliente, alterar }: { d: EtapaDat
           );
         })}
       </div>
-      <p className="mt-1 text-xs text-gray-600">{INFO_MODO[d.modo].descricao} <span className="text-gray-500">É o modo que entra na conta.</span></p>
+      <p className="mt-1 text-xs text-gray-600">{INFO_MODO[d.modo].descricao} <span className="text-gray-500">{t("vinculo.modoNaConta")}</span></p>
       {d.modo === "automatica" && d.tempoMinutos > 0 && (
         <button type="button" onClick={() => alterar({ tempoMinutos: 0 })} className={`mt-1 rounded-md text-left text-xs text-blue-700 hover:underline ${foco}`}>
-          Zerar tempo de pessoa (custo só dos sistemas)
+          {t("vinculo.zerarTempo")}
         </button>
       )}
     </section>
@@ -164,6 +167,7 @@ function Linha({ info, valores, aberta, alternar, logo, aviso, children }: {
   aviso?: string;
   children: (fechar: () => void) => React.ReactNode;
 }) {
+  const { t } = useI18n();
   const { Icone, rotulo, vazio } = info;
   const id = useId();
   const botao = useRef<HTMLButtonElement>(null);
@@ -180,7 +184,7 @@ function Linha({ info, valores, aberta, alternar, logo, aviso, children }: {
         onClick={alternar}
         aria-expanded={aberta}
         aria-controls={aberta ? id : undefined}
-        aria-label={`${rotulo}: ${valores.map((v) => v.nome).join(", ") || "nenhum"}`}
+        aria-label={`${rotulo}: ${valores.map((v) => v.nome).join(", ") || t("vinculo.nenhum")}`}
         className={`flex min-h-[40px] max-sm:min-h-[44px] w-full items-center gap-2 rounded-md px-1 py-1.5 text-left hover:bg-gray-50 ${foco}`}
       >
         <Icone size={16} aria-hidden="true" className="shrink-0 text-gray-500" />
@@ -210,6 +214,7 @@ function Lista({ info, opcoes, escolher, criar, gerenciar, fechar }: {
   gerenciar: () => void;
   fechar: () => void;
 }) {
+  const { t } = useI18n();
   const [busca, setBusca] = useState("");
   const caixa = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLInputElement>(null);
@@ -241,7 +246,7 @@ function Lista({ info, opcoes, escolher, criar, gerenciar, fechar }: {
   const opcao = `flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-white ${foco}`;
 
   return (
-    <div ref={caixa} data-testid={`lista-${info.id}`} role={unico ? "radiogroup" : "group"} aria-label={`Escolher ${info.rotulo.toLowerCase()}`} onKeyDown={teclado} className="mb-2 scroll-mb-36 rounded-lg bg-gray-100 p-1.5">
+    <div ref={caixa} data-testid={`lista-${info.id}`} role={unico ? "radiogroup" : "group"} aria-label={`${t("vinculo.escolher")} ${info.rotulo.toLowerCase()}`} onKeyDown={teclado} className="mb-2 scroll-mb-36 rounded-lg bg-gray-100 p-1.5">
       <input autoComplete="off"
         ref={campo}
         value={busca}
@@ -260,8 +265,8 @@ function Lista({ info, opcoes, escolher, criar, gerenciar, fechar }: {
           }
           setBusca("");
         }}
-        aria-label={`Buscar ou criar ${info.item}`}
-        placeholder={`Buscar ou criar ${info.item}`}
+        aria-label={`${t("vinculo.buscarCriar")} ${info.item}`}
+        placeholder={`${t("vinculo.buscarCriar")} ${info.item}`}
         className="mb-1 w-full rounded-md border bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       <ul className="nowheel max-h-44 overflow-y-auto">
@@ -276,19 +281,19 @@ function Lista({ info, opcoes, escolher, criar, gerenciar, fechar }: {
             </button>
           </li>
         ))}
-        {!visiveis.length && !podeCriar && <li className="px-2 py-1.5 text-xs text-gray-600">Nada cadastrado ainda. Digite um nome para criar.</li>}
+        {!visiveis.length && !podeCriar && <li className="px-2 py-1.5 text-xs text-gray-600">{t("vinculo.nada")}</li>}
         {podeCriar && (
           <li>
             <button type="button" data-opcao onClick={() => { criar(nome); setBusca(""); }} className={`${opcao} text-blue-700`}>
               <Plus size={16} aria-hidden="true" className="shrink-0" />
-              <span className="min-w-0 break-words [overflow-wrap:anywhere]">Criar “{nome}”</span>
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">{t("vinculo.criar")} “{nome}”</span>
             </button>
           </li>
         )}
       </ul>
       <div className="mt-1 flex items-center justify-between gap-2 border-t border-gray-200 px-2 pt-1 text-xs text-gray-600">
-        <span>{info.id === "participam" ? "Não soma custo" : unico ? "Define o custo da hora" : info.id === "recursos" ? "Conta 1× no fluxo" : "Mensalidade conta 1× no fluxo"}</span>
-        <button type="button" onClick={gerenciar} className={`rounded-md text-blue-700 hover:underline ${foco}`}>Abrir cadastro</button>
+        <span>{info.id === "participam" ? t("vinculo.naoSoma") : unico ? t("vinculo.defineCusto") : info.id === "recursos" ? t("vinculo.contaUmaVez") : t("vinculo.mensalidadeUmaVez")}</span>
+        <button type="button" onClick={gerenciar} className={`rounded-md text-blue-700 hover:underline ${foco}`}>{t("vinculo.abrirCadastro")}</button>
       </div>
     </div>
   );

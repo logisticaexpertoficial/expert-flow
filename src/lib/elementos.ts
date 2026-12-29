@@ -1,3 +1,4 @@
+import { t, traduzir } from "./i18n/index.ts";
 import { novoId } from "./id.ts";
 import type { Aresta, Cenario, EtapaNode, TipoNo } from "./tipos.ts";
 
@@ -13,25 +14,14 @@ export type InfoElemento = {
   temCusto: boolean;
 };
 
+// rotulo/descricao são getters: seguem o idioma ativo (pt-BR por padrão).
 export const INFO_ELEMENTO: Record<TipoNo, InfoElemento> = {
-  etapa: { rotulo: "Atividade", descricao: "Trabalho feito por pessoa e/ou sistema. Tem custo.", largura: 208, altura: 84, temCusto: true },
-  inicio: { rotulo: "Início", descricao: "Onde o processo começa. Sem custo.", largura: 56, altura: 56, temCusto: false },
-  fim: { rotulo: "Fim", descricao: "Onde o processo termina. Sem custo.", largura: 56, altura: 56, temCusto: false },
-  decisao: {
-    rotulo: "Decisão",
-    descricao: "O losango separa o fluxo em caminhos Sim/Não, sem custo próprio.",
-    largura: 104,
-    altura: 104,
-    temCusto: false,
-  },
-  subprocesso: {
-    rotulo: "Subprocesso",
-    descricao: "Aponta para outro fluxo do mesmo cliente; o custo dele entra neste.",
-    largura: 208,
-    altura: 84,
-    temCusto: true,
-  },
-  raia: { rotulo: "Fase", descricao: "Agrupa atividades do mesmo processo ou etapa dele e soma o custo. Sem custo próprio.", largura: 1100, altura: 200, temCusto: false },
+  etapa: { get rotulo() { return t("elemento.etapa"); }, get descricao() { return t("elemento.etapa.descricao"); }, largura: 208, altura: 84, temCusto: true },
+  inicio: { get rotulo() { return t("elemento.inicio"); }, get descricao() { return t("elemento.inicio.descricao"); }, largura: 56, altura: 56, temCusto: false },
+  fim: { get rotulo() { return t("elemento.fim"); }, get descricao() { return t("elemento.fim.descricao"); }, largura: 56, altura: 56, temCusto: false },
+  decisao: { get rotulo() { return t("elemento.decisao"); }, get descricao() { return t("elemento.decisao.descricao"); }, largura: 104, altura: 104, temCusto: false },
+  subprocesso: { get rotulo() { return t("elemento.subprocesso"); }, get descricao() { return t("elemento.subprocesso.descricao"); }, largura: 208, altura: 84, temCusto: true },
+  raia: { get rotulo() { return t("elemento.raia"); }, get descricao() { return t("elemento.raia.descricao"); }, largura: 1100, altura: 200, temCusto: false },
 };
 
 /** Nome padrão da fase: "Nova fase", depois "Nova fase 2", "Nova fase 3"… (`quantos` = fases que já existem). */
@@ -58,13 +48,15 @@ export function nomeDoElemento(node: Pick<EtapaNode, "type" | "data">): string {
   const tipo = INFO_ELEMENTO[tipoDoNo(node)].rotulo;
   const rotulo = node.data.label?.trim();
   if (!rotulo) return tipo;
-  return rotulo === tipo || rotulo.startsWith(`${tipo} `) ? rotulo : `${tipo} ${rotulo}`;
+  // O nome padrão gravado é sempre em pt-BR: não repetir o tipo traduzido na frente dele.
+  const repete = [tipo, traduzir("pt-BR", `elemento.${tipoDoNo(node)}`)].some((nome) => rotulo === nome || rotulo.startsWith(`${nome} `));
+  return repete ? rotulo : `${tipo} ${rotulo}`;
 }
 
 /** Nome acessível das conexões (o padrão do React Flow é em inglês e usa ids). Só exibição: não vai para os dados. */
 export function nomeadorDeConexoes(nodes: readonly EtapaNode[]): (aresta: Pick<Aresta, "source" | "target">) => string {
   const nomes = new Map(nodes.map((n) => [n.id, nomeDoElemento(n)]));
-  return (a) => `Conexão de ${nomes.get(a.source) ?? "elemento"} para ${nomes.get(a.target) ?? "elemento"}`;
+  return (a) => t("conexao.nome", { de: nomes.get(a.source) ?? t("conexao.elemento"), para: nomes.get(a.target) ?? t("conexao.elemento") });
 }
 
 export function ehAtividade(node: Pick<EtapaNode, "type">): boolean {
@@ -125,7 +117,8 @@ export function criarElemento(
     case "subprocesso":
       return { id, type: tipo, position: posicao, data: { ...base, label: "Subprocesso", fluxoRefId: null } };
     default:
-      return { id, type: tipo, position: posicao, data: { ...base, label: INFO_ELEMENTO[tipo].rotulo } };
+      // Nome padrão é dado gravado: sempre pt-BR, qualquer que seja o idioma da interface.
+      return { id, type: tipo, position: posicao, data: { ...base, label: traduzir("pt-BR", `elemento.${tipo}`) } };
   }
 }
 
@@ -200,8 +193,8 @@ const NAO = new Set(["nao", "não", "n", "no", "false", "falso"]);
 export function rotuloConector(rotulo: string | null | undefined): { texto: string; tom: TomRotulo } {
   const texto = (rotulo ?? "").trim();
   const chave = texto.toLowerCase();
-  if (SIM.has(chave)) return { texto: "SIM", tom: "sim" };
-  if (NAO.has(chave)) return { texto: "NÃO", tom: "nao" };
+  if (SIM.has(chave)) return { texto: t("conector.sim"), tom: "sim" };
+  if (NAO.has(chave)) return { texto: t("conector.nao"), tom: "nao" };
   return { texto, tom: null };
 }
 

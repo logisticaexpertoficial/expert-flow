@@ -1,15 +1,20 @@
+"use client";
+
 import type { ReactNode } from "react";
 import type { Comparativo } from "@/lib/comparativo";
 import type { Cliente, Fluxo } from "@/lib/tipos";
-import { formatarBRL as brl, formatarPercentual } from "@/lib/formato";
+import { formatarPercentual } from "@/lib/formato";
+import { brl } from "@/lib/i18n/formato";
 import {
   dadosComposicaoCustos, dadosCustoPorFase, dadosPayback, dadosPonteEconomia, dadosRankingEconomia,
 } from "@/lib/graficosExecutivos";
+import { useI18n } from "./IdiomaProvider";
+import type { Traduzir } from "@/lib/i18n";
 
 const tons = ["#1e3954", "#94a3b8", "#0f766e"];
 // Teste de 23/12: a ponte mostrava "−" para economia e o ranking "+" para a mesma economia. Os dois agora dizem
 // em palavras o que é (economia ou aumento), sempre com o valor positivo.
-const economiaOuAumento = (economia: number) => (economia < 0 ? "aumento de " : "economia de ") + brl(Math.abs(economia));
+const economiaOuAumento = (economia: number, t: Traduzir) => `${economia < 0 ? t("grafico.aumentoDe") : t("grafico.economiaDe")} ${brl(Math.abs(economia))}`;
 
 function Quadro({ titulo, resumo, children }: { titulo: string; resumo: string[]; children: ReactNode }) {
   return <figure role="img" aria-label={[titulo, ...resumo].join(". ")}
@@ -33,37 +38,40 @@ function Barra({ texto, trechos, eixo }: { texto: string; trechos: Trecho[]; eix
 }
 
 export function GraficoPonteEconomia({ c }: { c: Comparativo }) {
+  const { t } = useI18n();
   const { atual, proposto, degraus } = dadosPonteEconomia(c);
   const linhas = [
-    { texto: "Atual · " + brl(atual / 100), de: 0, ate: atual, cor: tons[0] },
-    ...degraus.map(d => ({ texto: d.nome + " · " + economiaOuAumento(-d.valor / 100), de: d.inicio, ate: d.fim, cor: d.valor < 0 ? tons[2] : "#b45309" })),
-    { texto: "Proposto · " + brl(proposto / 100), de: 0, ate: proposto, cor: tons[0] },
+    { texto: `${t("comum.atual")} · ${brl(atual / 100)}`, de: 0, ate: atual, cor: tons[0] },
+    ...degraus.map(d => ({ texto: d.nome + " · " + economiaOuAumento(-d.valor / 100, t), de: d.inicio, ate: d.fim, cor: d.valor < 0 ? tons[2] : "#b45309" })),
+    { texto: `${t("comum.proposto")} · ${brl(proposto / 100)}`, de: 0, ate: proposto, cor: tons[0] },
   ];
   const max = Math.max(1, ...linhas.map(l => l.ate));
-  return <Quadro titulo="Ponte Atual → Proposto · variação do custo mensal" resumo={linhas.map(l => l.texto)}>
+  return <Quadro titulo={t("grafico.ponte")} resumo={linhas.map(l => l.texto)}>
     {linhas.map(l => <Barra key={l.texto} texto={l.texto} trechos={[{ de: l.de / max * 100, ate: l.ate / max * 100, cor: l.cor }]} />)}
   </Quadro>;
 }
 
 export function GraficoRankingEconomia({ c }: { c: Comparativo }) {
+  const { t } = useI18n();
   const itens = dadosRankingEconomia(c);
   if (!itens.length) return null;
   const max = Math.max(...itens.map(i => Math.abs(i.valor)));
-  const textos = itens.map(i => i.nome + " · " + economiaOuAumento(i.valor));
-  return <Quadro titulo="Economia por atividade · custo direto mensal" resumo={["− aumento, + economia", ...textos]}>
-    <div className="flex justify-between text-xs"><span>− Aumento</span><span>0</span><span>+ Economia</span></div>
+  const textos = itens.map(i => i.nome + " · " + economiaOuAumento(i.valor, t));
+  return <Quadro titulo={t("grafico.ranking")} resumo={[t("grafico.rankingLegenda"), ...textos]}>
+    <div className="flex justify-between text-xs"><span>− {t("comparativo.aumento")}</span><span>0</span><span>+ {t("comparativo.economia")}</span></div>
     {itens.map(({ valor }, i) => <Barra key={i} texto={textos[i]} eixo={50}
       trechos={[{ de: 50, ate: 50 + valor / max * 50, cor: valor < 0 ? "#b45309" : tons[2] }]} />)}
   </Quadro>;
 }
 
 export function GraficoPayback({ investimento, economia }: { investimento?: number | null; economia: number }) {
+  const { t } = useI18n();
   const d = dadosPayback(investimento, economia);
   if (!d) return null;
-  const textos = ["Mês 0 · " + brl(d.inicio.saldo), "Retorno em " + d.rotulo + " · " + brl(0), "Mês " + d.fim.mes + " · " + brl(d.fim.saldo)];
+  const textos = [`${t("grafico.mes")} 0 · ${brl(d.inicio.saldo)}`, `${t("grafico.retornoEm")} ${d.rotulo} · ${brl(0)}`, `${t("grafico.mes")} ${d.fim.mes} · ${brl(d.fim.saldo)}`];
   const x = 100 * d.retorno.mes / d.fim.mes + "%";
   const y = 100 * d.fim.saldo / (d.fim.saldo - d.inicio.saldo) + "%";
-  return <Quadro titulo="Retorno do investimento · saldo acumulado" resumo={textos}>
+  return <Quadro titulo={t("grafico.payback")} resumo={textos}>
     <div>{textos[0]}</div>
     <svg width="100%" height="110" aria-hidden="true" className="overflow-visible">
       <title>{textos.join(". ")}</title>
@@ -78,6 +86,7 @@ export function GraficoPayback({ investimento, economia }: { investimento?: numb
 }
 
 export function GraficoComposicaoCustos({ atual, proposto }: PropsComposicao) {
+  const { t } = useI18n();
   const barras = dadosComposicaoCustos(atual, proposto);
   const max = Math.max(...barras.map(b => b.total)) || 1;
   const linhas = barras.map(b => {
@@ -89,10 +98,10 @@ export function GraficoComposicaoCustos({ atual, proposto }: PropsComposicao) {
     });
     return { trechos, texto: b.nome + " · " + brl(b.total), detalhes: b.fatias.map(f => f.nome + " " + brl(f.valor) + " (" + formatarPercentual(f.percentual) + ")") };
   });
-  return <Quadro titulo="Composição do custo mensal" resumo={linhas.flatMap(l => [l.texto, ...l.detalhes])}>
+  return <Quadro titulo={t("grafico.composicao")} resumo={linhas.flatMap(l => [l.texto, ...l.detalhes])}>
     {linhas.map(l => <div key={l.texto}>
       <Barra {...l} />
-      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">{l.detalhes.map((t, i) => <span key={t}>{i + 1}. {t}</span>)}</div>
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">{l.detalhes.map((detalhe, i) => <span key={detalhe}>{i + 1}. {detalhe}</span>)}</div>
     </div>)}
   </Quadro>;
 }
@@ -101,16 +110,17 @@ type PropsComposicao = { atual: Comparativo["atual"]; proposto?: Comparativo["pr
 type Contexto = { fluxo: Fluxo; cliente: Cliente };
 
 export function GraficoCustoPorFase({ fluxo, cliente }: Contexto) {
+  const { t } = useI18n();
   const fases = dadosCustoPorFase(fluxo.atual, fluxo.proposto, cliente);
   if (!fases.length) return null;
   const max = Math.max(...fases.flatMap(f => [f.atual, f.proposto ?? 0])) || 1;
   const grupos = fases.map(f => ({
     nome: f.nome,
     barras: [f.atual, f.proposto].flatMap((v, i) => v === null ? [] : [{
-      texto: (i ? "Proposto" : "Atual") + " · " + brl(v), trechos: [{ de: 0, ate: v / max * 100, cor: tons[i] }],
+      texto: (i ? t("comum.proposto") : t("comum.atual")) + " · " + brl(v), trechos: [{ de: 0, ate: v / max * 100, cor: tons[i] }],
     }]),
   }));
-  return <Quadro titulo="Custo direto mensal por fase" resumo={grupos.flatMap(g => [g.nome, ...g.barras.map(b => b.texto)])}>
+  return <Quadro titulo={t("grafico.porFase")} resumo={grupos.flatMap(g => [g.nome, ...g.barras.map(b => b.texto)])}>
     {grupos.map((g, i) => <div key={i} className="break-inside-avoid">
       <strong>{g.nome}</strong>
       {g.barras.map(b => <Barra key={b.texto} {...b} />)}

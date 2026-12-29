@@ -1,4 +1,5 @@
 import type { ResumoCenario } from "./custos.ts";
+import { t as tr } from "./i18n/index.ts";
 import { INFO_MODO, ORDEM_MODOS } from "./modos.ts";
 
 /** Base percentual é sempre o Atual; sem custo-base, a variação é indefinida. */
@@ -17,8 +18,8 @@ export function composicaoCusto(r: ResumoCenario) {
       id: modo, rotulo: INFO_MODO[modo].rotulo,
       cor: INFO_MODO[modo].cor, mensal: r.custosPorModo[modo],
     })),
-    { id: "assinaturas", rotulo: "Sistemas mensais", cor: "#d1d5db", mensal: r.sistemasMensal },
+    { id: "assinaturas", rotulo: tr("grafico.sistemasMensais"), cor: "#d1d5db", mensal: r.sistemasMensal },
     // v0.5.6: custo estimado dos equipamentos (só aparece quando o fluxo tem algum).
-    ...(r.equipamentosMensal > 0 ? [{ id: "equipamentos", rotulo: "Equipamentos", cor: COR_EQUIPAMENTOS, mensal: r.equipamentosMensal }] : []),
+    ...(r.equipamentosMensal > 0 ? [{ id: "equipamentos", rotulo: tr("composicao.equipamentos"),cor: COR_EQUIPAMENTOS, mensal: r.equipamentosMensal }] : []),
   ].map((parte) => ({ ...parte, percentual: r.totalMensal > 0 ? (parte.mensal / r.totalMensal) * 100 : 0 }));
 }

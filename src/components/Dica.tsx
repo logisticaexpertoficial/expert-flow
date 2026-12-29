@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useI18n } from "./IdiomaProvider";
 
 /**
  * B4 — Texto longo vira ⓘ: passa o mouse (title) ou toca/clica para abrir a nota; sai do foco, fecha.
@@ -18,6 +19,7 @@ export default function Dica({
   /** De que lado a nota se alinha ao ⓘ (direita = ⓘ perto da borda direita do painel). */
   lado?: "esquerda" | "direita";
 }) {
+  const { t } = useI18n();
   const [aberta, setAberta] = useState(false);
   const id = useId();
   return (
@@ -25,7 +27,7 @@ export default function Dica({
       <button
         type="button"
         data-testid={testid}
-        aria-label={`Sobre ${assunto}`}
+        aria-label={`${t("comum.sobre")} ${assunto}`}
         title={texto}
         aria-expanded={aberta}
         aria-controls={aberta ? id : undefined}

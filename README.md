@@ -5,7 +5,7 @@ English: [README.en.md](README.en.md)
 [![CI](https://github.com/logisticaexpertoficial/expert-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/logisticaexpertoficial/expert-flow/actions/workflows/ci.yml)
 [![Licença: MIT OR Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-MIT%20OR%20Apache--2.0-blue.svg)](#licença)
 
-Ferramenta de consultoria para desenhar processos, calcular custos e comparar o cenário **Atual** com o **Proposto**. Interface em português do Brasil e valores em reais (BRL). Tudo fica no navegador, em IndexedDB, sem backend e sem login.
+Ferramenta de consultoria para desenhar processos, calcular custos e comparar o cenário **Atual** com o **Proposto**. Interface em português do Brasil (padrão) ou em inglês, com valores em reais (BRL). Tudo fica no navegador, em IndexedDB, sem backend e sem login.
 
 Nasceu na logística, mas funciona para qualquer processo com pessoas, sistemas e custos.
 
@@ -17,6 +17,7 @@ Nasceu na logística, mas funciona para qualquer processo com pessoas, sistemas 
 
 - [O problema](#o-problema)
 - [Telas e atalhos](#telas-e-atalhos)
+- [Idioma da interface](#idioma-da-interface)
 - [Guias de uso](#guias-de-uso)
 - [Funcionalidades](#funcionalidades)
 - [Privacidade: local-first](#privacidade-local-first)
@@ -52,6 +53,15 @@ Atalhos do editor:
 Nenhum atalho apaga ou altera o que já está salvo.
 
 Na página inicial, o primeiro botão depende do navegador: quando há dados salvos, aparece **Continuar meu trabalho** (abre `/app`), ao lado de **Explorar exemplo pronto**, com **Começar do zero** logo abaixo. Sem dados salvos, aparecem **Explorar exemplo pronto** e **Começar do zero**.
+
+## Idioma da interface
+
+O padrão é o português do Brasil. Para usar em inglês, clique em **EN** no seletor **PT | EN**, que fica no topo da página inicial, no fim da navegação lateral do editor (no celular, no menu **Mais ações**), no relatório e na visão compartilhada.
+
+- **Escolha salva**: o clique no seletor fica guardado só naquele navegador e vale em todas as telas.
+- **Detecção**: sem escolha salva, um navegador em inglês abre em inglês; qualquer outro idioma abre em português.
+- **Moeda**: os valores continuam em reais (BRL) nos dois idiomas, sem conversão.
+- **Seus dados**: o que você digita e o conteúdo dos modelos prontos não são traduzidos.
 
 ## Guias de uso
 

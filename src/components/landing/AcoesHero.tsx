@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useI18n } from "@/components/IdiomaProvider";
 import { foco } from "@/lib/foco";
 import { haTrabalhoSalvo } from "@/lib/trabalhoSalvo";
 
@@ -17,6 +18,7 @@ const ESPERA_MAXIMA_MS = 1500;
  * espaço final; depois de aparecer, o rótulo não muda mais debaixo do cursor.
  */
 export default function AcoesHero() {
+  const { t } = useI18n();
   const [salvo, setSalvo] = useState<boolean | null>(null);
   useEffect(() => {
     let ativo = true;
@@ -25,9 +27,9 @@ export default function AcoesHero() {
     return () => { ativo = false; };
   }, []);
 
-  const explorar = { href: "/app?modelo=expedicao", texto: "Explorar exemplo pronto" };
-  const zero = { href: "/app?novo=1", texto: "Começar do zero" };
-  const [primeiro, segundo] = salvo ? [{ href: "/app", texto: "Continuar meu trabalho" }, explorar] : [explorar, zero];
+  const explorar = { href: "/app?modelo=expedicao", texto: t("hero.explorar") };
+  const zero = { href: "/app?novo=1", texto: t("landing.comecarZero") };
+  const [primeiro, segundo] = salvo ? [{ href: "/app", texto: t("hero.continuar") }, explorar] : [explorar, zero];
 
   return (
     <div className={`mt-8 ${salvo === null ? "invisible" : ""}`} data-testid="acoes-hero">
@@ -38,7 +40,7 @@ export default function AcoesHero() {
       <p className="mt-3 flex min-h-6 items-center text-sm text-gray-600">
         {salvo ? (
           <Link href={zero.href} prefetch={false} className={`rounded-md font-medium text-blue-700 hover:underline ${foco}`}>{zero.texto}</Link>
-        ) : "Abre direto no navegador, nada para instalar."}
+        ) : t("hero.nadaInstalar")}
       </p>
     </div>
   );

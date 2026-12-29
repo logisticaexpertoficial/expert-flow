@@ -1,5 +1,6 @@
 "use client";
 
+import { t as tr } from "@/lib/i18n";
 import { removerProposto } from "@/lib/operacoes";
 import { useBlueprint } from "@/lib/store";
 import type { Cliente, Fluxo } from "@/lib/tipos";
@@ -13,9 +14,9 @@ export function useExcluirProposto(cliente: Cliente | null | undefined, fluxo: F
   const selecionar = useBlueprint((s) => s.selecionar);
   return async () => {
     if (!cliente || !fluxo) return;
-    if (!(await confirmar(`Excluir o cenário Proposto de "${fluxo.nome}"? O Atual não é alterado.\n\nVocê pode desfazer logo em seguida (Ctrl+Z).`))) return;
+    if (!(await confirmar(tr("proposto.confirmarExcluirAtalho", { nome: fluxo.nome })))) return;
     atualizarFluxo(cliente.id, fluxo.id, removerProposto);
     selecionar({ cenario: "atual", visao: "desenho", etapaSelecionadaId: null });
-    avisarExclusao("Cenário Proposto excluído");
+    avisarExclusao(tr("proposto.excluido"));
   };
 }

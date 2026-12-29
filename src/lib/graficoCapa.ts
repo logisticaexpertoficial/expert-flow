@@ -1,4 +1,5 @@
 import { contarIncompletas, type ResumoCenario } from "./custos.ts";
+import { t as tr } from "./i18n/index.ts";
 
 // Gráfico da capa (F3-B): barras Atual × Proposto por componente de custo mensal.
 // Função pura: o componente só desenha. Sem Proposto = só a barra Atual, sem inventar comparação.
@@ -10,12 +11,12 @@ const sistemas = (r: ResumoCenario) => r.usoMensal + r.sistemasMensal;
 
 export function graficoCapa(atual: ResumoCenario, proposto: ResumoCenario | null): GraficoCapa {
   const barras: BarraCapa[] = [
-    { chave: "pessoas", rotulo: "Pessoas", atual: atual.pessoasMensal, proposto: proposto ? proposto.pessoasMensal : null },
-    { chave: "sistemas", rotulo: "Sistemas", atual: sistemas(atual), proposto: proposto ? sistemas(proposto) : null },
+    { chave: "pessoas", rotulo: tr("grafico.pessoas"), atual: atual.pessoasMensal, proposto: proposto ? proposto.pessoasMensal : null },
+    { chave: "sistemas", rotulo: tr("card.sistemas"), atual: sistemas(atual), proposto: proposto ? sistemas(proposto) : null },
     ...(atual.equipamentosMensal > 0 || (proposto?.equipamentosMensal ?? 0) > 0
-      ? [{ chave: "equipamentos" as const, rotulo: "Equipamentos", atual: atual.equipamentosMensal, proposto: proposto ? proposto.equipamentosMensal : null }]
+      ? [{ chave: "equipamentos" as const, rotulo: tr("composicao.equipamentos"), atual: atual.equipamentosMensal, proposto: proposto ? proposto.equipamentosMensal : null }]
       : []),
-    { chave: "total", rotulo: "Total", atual: atual.totalMensal, proposto: proposto ? proposto.totalMensal : null },
+    { chave: "total", rotulo: "Total",atual: atual.totalMensal, proposto: proposto ? proposto.totalMensal : null },
   ];
   const maximo = Math.max(0, ...barras.flatMap((b) => [b.atual, b.proposto ?? 0]));
   const incompleto =

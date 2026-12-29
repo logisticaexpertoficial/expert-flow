@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { foco, focoComRecuo } from "@/lib/foco";
+import { useI18n } from "./IdiomaProvider";
 
 const INTERVALO_VERIFICACAO = 60 * 60 * 1000;
 
@@ -11,6 +12,7 @@ const INTERVALO_VERIFICACAO = 60 * 60 * 1000;
  * Nunca recarrega sozinho: só depois do clique em "Atualizar", para não interromper uma edição.
  */
 export default function RegistroSW() {
+  const { t } = useI18n();
   const [disponivel, setDisponivel] = useState(false);
   const [atualizando, setAtualizando] = useState(false);
   const pedido = useRef(false);
@@ -74,12 +76,12 @@ export default function RegistroSW() {
   return (
     <div role="status" data-testid="aviso-versao"
       className="fixed bottom-14 right-4 z-[60] flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-lg border bg-white py-2 pl-4 pr-2 text-sm text-gray-700 shadow-lg print:hidden">
-      <span>Nova versão disponível</span>
+      <span>{t("sw.nova")}</span>
       <button type="button" onClick={() => void atualizar()} disabled={atualizando}
         className={`rounded-md bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-700 disabled:opacity-60 ${focoComRecuo}`}>
-        Atualizar
+        {t("sw.atualizar")}
       </button>
-      <button type="button" onClick={() => setDisponivel(false)} aria-label="Fechar aviso de nova versão"
+      <button type="button" onClick={() => setDisponivel(false)} aria-label={t("sw.fechar")}
         className={`rounded-md p-1.5 text-gray-600 hover:bg-gray-100 ${foco}`}>
         <X size={16} aria-hidden="true" />
       </button>

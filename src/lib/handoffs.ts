@@ -1,4 +1,5 @@
 import { ehAtividade, rotuloConector, tipoDoNo } from "./elementos.ts";
+import { t } from "./i18n/index.ts";
 import type { Cargo, Cenario } from "./tipos.ts";
 
 export const COR_HANDOFF = "#786657";
@@ -109,7 +110,7 @@ export function passagensEntreCargos(cenario: Cenario, cargos: readonly Cargo[])
       const a = cargos.find((c) => c.id === origem.data.cargoId);
       const b = cargos.find((c) => c.id === nos.get(destino)!.data.cargoId);
       const handoff = !!a && !!b && a.id !== b.id;
-      resultado.push({ origem: origem.id, destino, arestaIds: [...ids], handoff, semCargo: !a || !b, rotulo: handoff ? `Passagem: ${a.nome} → ${b.nome}` : null });
+      resultado.push({ origem: origem.id, destino, arestaIds: [...ids], handoff, semCargo: !a || !b, rotulo: handoff ? t("handoff.passagem", { origem: a.nome, destino: b.nome }) : null });
     }
   }
   return resultado;

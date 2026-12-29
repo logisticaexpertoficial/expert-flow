@@ -6,7 +6,9 @@ import { useReactFlow } from "reactflow";
 import { custoEtapa, situacaoCusto } from "@/lib/custos";
 import { taxaExibida } from "@/lib/edicaoRapida";
 import { foco } from "@/lib/foco";
-import { formatarBRL } from "@/lib/formato";
+import { brl as formatarBRL } from "@/lib/i18n/formato";
+import { localizarSituacao } from "@/lib/i18n/calculo";
+import { useI18n } from "./IdiomaProvider";
 import { MAXIMO } from "@/lib/limitesNumericos";
 import { duracaoAnimacao } from "@/lib/movimento";
 import { usePreferencias } from "@/lib/preferencias";
@@ -26,12 +28,13 @@ const FAIXA_ESTADO = 24;
  * Mostra as mesmas linhas do painel e grava do mesmo jeito.
  */
 export default function EdicaoRapida({ id, data, cliente }: { id: string; data: EtapaData; cliente: Cliente }) {
+  const { t } = useI18n();
   const atualizarCenario = useBlueprint((s) => s.atualizarCenarioAberto);
   const editar = usePreferencias((s) => s.editar);
   const raiz = useRef<HTMLDivElement>(null);
   const rf = useReactFlow();
   const custo = custoEtapa({ id, position: { x: 0, y: 0 }, data }, cliente);
-  const situacao = situacaoCusto(custo);
+  const situacao = localizarSituacao(situacaoCusto(custo));
   const taxa = taxaExibida(data, cliente.cargos);
   // Ao fechar, o foco volta ao card editado.
   useDevolverFoco(() => document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`));
@@ -83,7 +86,7 @@ export default function EdicaoRapida({ id, data, cliente }: { id: string; data: 
     <div
       ref={raiz}
       role="dialog"
-      aria-label={`Edição rápida: ${data.label}`}
+      aria-label={`${t("painel.edicaoRapida")}: ${data.label}`}
       data-testid="edicao-rapida"
       tabIndex={-1}
       className="nowheel nodrag nopan max-h-[calc(100dvh-10rem)] w-[21rem] overflow-y-auto rounded-lg border bg-white p-3 text-sm shadow-lg outline-none"
@@ -97,18 +100,18 @@ export default function EdicaoRapida({ id, data, cliente }: { id: string; data: 
     >
       <div className="mb-2 flex items-start gap-2">
         <h2 className="min-w-0 flex-1 break-words font-semibold text-gray-900">{data.label}</h2>
-        <button type="button" onClick={() => editar(null)} aria-label="Fechar edição" title="Fechar (Esc)" className={`-mr-1 -mt-0.5 rounded-md p-1 text-gray-600 hover:bg-gray-100 ${foco}`}>
+        <button type="button" onClick={() => editar(null)} aria-label={t("edicao.fechar")} title={t("edicao.fecharEsc")} className={`-mr-1 -mt-0.5 rounded-md p-1 text-gray-600 hover:bg-gray-100 ${foco}`}>
           <X size={16} aria-hidden="true" />
         </button>
       </div>
       <div className="mb-2 grid grid-cols-2 gap-2">
         <label>
-          <span className="mb-0.5 block text-xs text-gray-700">{data.modo === "automatica" ? "Tempo de pessoa (min)" : "Tempo (min)"}</span>
-          <CampoNumero maximo={MAXIMO.tempoMinutos} ariaLabel="Tempo (min)" permiteVazio valor={data.modo === "automatica" ? data.tempoMinutos : data.tempoMinutos || null} onChange={(n) => alterar({ tempoMinutos: n ?? 0 })} />
+          <span className="mb-0.5 block text-xs text-gray-700">{data.modo === "automatica" ? t("painel.tempoPessoa") : t("painel.tempoMin")}</span>
+          <CampoNumero maximo={MAXIMO.tempoMinutos} ariaLabel={t("painel.tempoMin")} permiteVazio valor={data.modo === "automatica" ? data.tempoMinutos : data.tempoMinutos || null} onChange={(n) => alterar({ tempoMinutos: n ?? 0 })} />
         </label>
         <label>
-          <span className="mb-0.5 block text-xs text-gray-700">Vezes / mês</span>
-          <CampoNumero maximo={MAXIMO.vezesPorMes} ariaLabel="Vezes / mês" permiteVazio valor={data.frequenciaMensal || null} onChange={(n) => alterar({ frequenciaMensal: n ?? 0 })} />
+          <span className="mb-0.5 block text-xs text-gray-700">{t("painel.vezesMes")}</span>
+          <CampoNumero maximo={MAXIMO.vezesPorMes} ariaLabel={t("painel.vezesMes")} permiteVazio valor={data.frequenciaMensal || null} onChange={(n) => alterar({ frequenciaMensal: n ?? 0 })} />
         </label>
       </div>
 
@@ -119,14 +122,14 @@ export default function EdicaoRapida({ id, data, cliente }: { id: string; data: 
           <span data-testid="custo-edicao" data-situacao={situacao.estado} className="block">
             {situacao.estado === "completo"
               ? <span className="text-base font-semibold text-gray-900">{formatarBRL(custo.mensal, "mês")}</span>
-              : <span className="text-xs text-amber-800">Custo incompleto: {situacao.texto}</span>}
+              : <span className="text-xs text-amber-800">{t("edicao.custoIncompleto")}: {situacao.texto}</span>}
           </span>
-          <span className="block text-xs text-gray-600" title={taxa.origem === "manual" ? "Valor próprio desta atividade, definido no painel lateral" : "Vem do cadastro do cargo"}>
-            <output aria-label="R$/hora" data-testid="taxa-edicao" data-origem={taxa.origem}>{taxa.valor === null ? "—" : formatarBRL(taxa.valor)}</output>/h
+          <span className="block text-xs text-gray-600" title={taxa.origem === "manual" ? t("edicao.valorProprio") : t("edicao.vemDoCargo")}>
+            <output aria-label={t("edicao.porHora")} data-testid="taxa-edicao" data-origem={taxa.origem}>{taxa.valor === null ? "—" : formatarBRL(taxa.valor)}</output>/h
           </span>
         </div>
         <button type="button" onClick={() => editar(null)} className={`rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 ${foco}`}>
-          Concluir
+          {t("edicao.concluir")}
         </button>
       </div>
     </div>

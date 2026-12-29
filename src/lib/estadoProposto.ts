@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.ts";
 import type { EstadoProposto, Fluxo } from "./tipos.ts";
 
 export function ehEstadoProposto(valor: unknown): valor is EstadoProposto {
@@ -10,5 +11,5 @@ export function estadoDoProposto(fluxo: Pick<Fluxo, "proposto" | "estadoProposto
 }
 
 export function rotuloEstadoProposto(estado: EstadoProposto): string {
-  return { rascunho: "Rascunho", em_validacao: "Em validação", aprovado: "Aprovado" }[estado];
+  return t(({ rascunho: "estado.rascunho", em_validacao: "estado.emValidacao", aprovado: "estado.aprovado" } as const)[estado]);
 }

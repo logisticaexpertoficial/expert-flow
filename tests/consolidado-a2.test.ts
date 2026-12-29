@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 import { compararCenarios } from "../src/lib/comparativo.ts";
 import { consolidarCenario, deltasAtividades, diagnosticoCenario } from "../src/lib/consolidado.ts";
 import { resumoCenario } from "../src/lib/custos.ts";
@@ -8,7 +9,7 @@ import { criarDadosExemplo } from "../src/lib/exemplo.ts";
 
 // A2 — painel consolidado por cenário: só derivação de resumoCenario/compararCenarios.
 const perto = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `${a} ≈ ${b}`);
-const ler = (c: string) => readFileSync(new URL(c, import.meta.url), "utf8");
+const ler = (c: string) => expandirPtBR(readFileSync(new URL(c, import.meta.url), "utf8"));
 function exemplo() {
   const cliente = criarDadosExemplo().clientes[0];
   return { cliente, fluxo: cliente.fluxos[0] };

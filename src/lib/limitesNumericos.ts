@@ -1,4 +1,5 @@
 import { formatarParaCampo, lerNumero } from "./formato.ts";
+import { t as tr } from "./i18n/index.ts";
 
 /**
  * Maior valor aceito ao digitar em cada tipo de campo. São tetos de bom senso, bem acima do uso real:
@@ -25,8 +26,8 @@ export type LeituraCampo = { valor: number | null; erro: string | null };
 export function lerCampo(texto: string, maximo: number): LeituraCampo {
   if (!texto.trim()) return { valor: null, erro: null };
   const n = lerNumero(texto);
-  if (n === null) return { valor: null, erro: "Use só números. Ex.: 1.234,56" };
-  if (n < 0) return { valor: null, erro: "Não pode ser negativo" };
-  if (n > maximo) return { valor: null, erro: `O máximo é ${formatarParaCampo(maximo)}` };
+  if (n === null) return { valor: null, erro: tr("erro.soNumeros") };
+  if (n < 0) return { valor: null, erro: tr("erro.negativo") };
+  if (n > maximo) return { valor: null, erro: tr("erro.maximo", { n: formatarParaCampo(maximo) }) };
   return { valor: n, erro: null };
 }

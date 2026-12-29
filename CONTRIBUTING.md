@@ -6,7 +6,7 @@ Obrigado pelo interesse no Expert Flow. Este guia é curto de propósito.
 
 - Abra uma **issue** descrevendo o problema (não a solução) antes de uma mudança grande.
 - Requer Node.js >= 24 (`nvm use` lê `.nvmrc`). Instale com `npm ci`.
-- Idioma: interface e documentação em português do Brasil, valores em BRL.
+- Idioma: documentação em português do Brasil e valores em BRL. Todo texto da interface entra nos dois catálogos, `src/lib/i18n/ptBR.ts` (padrão) e `src/lib/i18n/en.ts`; `tests/i18n.test.ts` falha se faltar uma chave.
 
 ## Fluxo de trabalho
 

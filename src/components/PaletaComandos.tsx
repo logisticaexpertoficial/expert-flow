@@ -3,7 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { buscarAtividades, comandosDisponiveis, filtrarComandos, itensDeAtividade, type IdComando } from "@/lib/busca";
-import { formatarBRL } from "@/lib/formato";
+import { brl as formatarBRL } from "@/lib/i18n/formato";
+import { useI18n } from "./IdiomaProvider";
 import { foco } from "@/lib/foco";
 import type { Cenario, Cliente } from "@/lib/tipos";
 import { useFocoNoModal } from "./useFocoNoModal";
@@ -20,6 +21,7 @@ export default function PaletaComandos({ cliente, cenario, visao, temProposto, o
   onAtividade: (id: string) => void;
   onComando: (id: IdComando) => void;
 }) {
+  const { t, idioma } = useI18n();
   const [aberta, setAberta] = useState(false);
   const [consulta, setConsulta] = useState("");
   const [ativo, setAtivo] = useState(0);
@@ -53,7 +55,10 @@ export default function PaletaComandos({ cliente, cenario, visao, temProposto, o
   }, [aberta]);
   const itens = useMemo(() => (aberta ? itensDeAtividade(cenario, cliente) : []), [aberta, cenario, cliente]);
   const atividades = useMemo(() => buscarAtividades(itens, consulta), [itens, consulta]);
-  const comandos = useMemo(() => filtrarComandos(comandosDisponiveis(visao, temProposto), consulta), [visao, temProposto, consulta]);
+  const comandos = useMemo(() => {
+    void idioma;
+    return filtrarComandos(comandosDisponiveis(visao, temProposto), consulta);
+  }, [visao, temProposto, consulta, idioma]);
   const total = atividades.length + comandos.length;
   if (!aberta) return null;
   const escolher = (i: number) => {
@@ -77,28 +82,28 @@ export default function PaletaComandos({ cliente, cenario, visao, temProposto, o
   );
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center bg-gray-950/40 p-4 pt-[12vh] max-sm:p-2 max-sm:pt-[8vh]" onPointerDown={(e) => e.target === e.currentTarget && setAberta(false)}>
-      <div ref={caixa} role="dialog" aria-modal="true" aria-label="Buscar atividade ou comando" data-testid="paleta" tabIndex={-1}
+      <div ref={caixa} role="dialog" aria-modal="true" aria-label={t("paleta.buscar")} data-testid="paleta" tabIndex={-1}
         className="w-full max-w-[520px] overflow-hidden rounded-xl border border-gray-300 bg-white shadow-2xl">
         <div className="flex items-center gap-2 border-b px-3 py-2.5">
           <Search className="h-4 w-4 shrink-0 text-gray-600" aria-hidden />
           <input autoComplete="off" ref={campo} data-testid="paleta-campo" value={consulta} role="combobox" aria-expanded aria-controls={listaId}
-            aria-activedescendant={total ? `${listaId}-${Math.min(ativo, total - 1)}` : undefined} aria-label="Buscar atividade ou comando"
+            aria-activedescendant={total ? `${listaId}-${Math.min(ativo, total - 1)}` : undefined} aria-label={t("paleta.buscar")}
             onChange={(e) => { setConsulta(e.target.value); setAtivo(0); }} onKeyDown={aoTeclarNoCampo}
-            placeholder="Buscar atividade, cargo ou comando…" className={`min-w-0 flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-600 ${foco} rounded-md`} />
+            placeholder={t("paleta.placeholder")} className={`min-w-0 flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-600 ${foco} rounded-md`} />
           <kbd className="rounded-md border bg-white px-1.5 py-0.5 text-micro text-gray-700">Esc</kbd>
         </div>
-        <ul id={listaId} role="listbox" aria-label="Resultados" className="max-h-[50vh] overflow-auto p-1.5">
-          {atividades.length > 0 && <li role="presentation" className="px-3 pb-1 pt-2 text-micro font-bold tracking-wide text-gray-600">IR PARA ATIVIDADE</li>}
+        <ul id={listaId} role="listbox" aria-label={t("paleta.resultados")} className="max-h-[50vh] overflow-auto p-1.5">
+          {atividades.length > 0 && <li role="presentation" className="px-3 pb-1 pt-2 text-micro font-bold tracking-wide text-gray-600">{t("paleta.irPara")}</li>}
           {atividades.map((a, i) => linha(i, a.nome, [a.cargo, a.mensal > 0 ? formatarBRL(a.mensal, "mês") : null].filter(Boolean).join(" · ") || null, a.id))}
-          {comandos.length > 0 && <li role="presentation" className="px-3 pb-1 pt-2 text-micro font-bold tracking-wide text-gray-600">AÇÕES</li>}
+          {comandos.length > 0 && <li role="presentation" className="px-3 pb-1 pt-2 text-micro font-bold tracking-wide text-gray-600">{t("paleta.acoes")}</li>}
           {comandos.map((c, j) => linha(atividades.length + j, c.rotulo, null, c.id))}
-          {total === 0 && <li role="presentation" data-testid="paleta-vazia" className="px-3 py-6 text-center text-sm text-gray-600">Nada encontrado para “{consulta}”.</li>}
+          {total === 0 && <li role="presentation" data-testid="paleta-vazia" className="px-3 py-6 text-center text-sm text-gray-600">{t("paleta.nada", { consulta })}</li>}
         </ul>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t bg-gray-50 px-3 py-2 text-micro text-gray-700">
-          <span><kbd className="rounded-md border bg-white px-1">↑</kbd> <kbd className="rounded-md border bg-white px-1">↓</kbd> navegar</span>
-          <span><kbd className="rounded-md border bg-white px-1">Enter</kbd> abrir</span>
-          <span><kbd className="rounded-md border bg-white px-1">Esc</kbd> fechar</span>
-          {visao === "desenho" && <span><kbd className="rounded-md border bg-white px-1">C</kbd> conectar no desenho</span>}
+          <span><kbd className="rounded-md border bg-white px-1">↑</kbd> <kbd className="rounded-md border bg-white px-1">↓</kbd> {t("paleta.navegar")}</span>
+          <span><kbd className="rounded-md border bg-white px-1">Enter</kbd> {t("paleta.abrir")}</span>
+          <span><kbd className="rounded-md border bg-white px-1">Esc</kbd> {t("paleta.fechar")}</span>
+          {visao === "desenho" && <span><kbd className="rounded-md border bg-white px-1">C</kbd> {t("paleta.conectar")}</span>}
         </div>
       </div>
     </div>

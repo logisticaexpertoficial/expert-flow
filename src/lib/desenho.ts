@@ -1,6 +1,7 @@
 import { HANDLE_DECISAO_NAO, HANDLE_ENTRADA_TOPO, HANDLE_SAIDA_BAIXO, tamanhoNo, tipoDoNo } from "./elementos.ts";
 import { passagensPorAresta, rotuloPassagem } from "./handoffs.ts";
 import { colisoes, conflitos, obstaculosProximos, rotaOrtogonal as rotaSeparada, trechosProximos, type Caixa, type Lado } from "./rotaAresta.ts";
+import { t as tr } from "./i18n/index.ts";
 import type { Cargo, Cenario, EtapaNode, TipoNo } from "./tipos.ts";
 
 // Geometria do desenho estático do fluxo (relatório). Parte das posições e tamanhos do
@@ -377,7 +378,7 @@ export function layoutDesenho(cenario: Cenario, cargos: readonly Cargo[] = [], c
         largura: larguraLegenda, altura: alturaLegenda,
       } : undefined;
       const cargoEmDuasLinhas = comCustos && tipo === "etapa" && linhasCargo(
-        cargos.find((c) => c.id === n.data.cargoId)?.nome ?? "Sem cargo",
+        cargos.find((c) => c.id === n.data.cargoId)?.nome ?? tr("card.semCargo"),
         larguraCargo(largura, new Set(n.data.sistemaIds ?? []).size),
       ).linhas.length > 1;
       const alturaTitulo = tipo === "etapa" || tipo === "subprocesso"

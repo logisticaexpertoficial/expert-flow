@@ -2,7 +2,9 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { foco } from "@/lib/foco";
+import { SELETOR_DESENHO } from "@/lib/seletorDesenho";
 import { deslocamentoAoAmpliar, inicioNaTela, limitarZoom } from "@/lib/zoom";
+import { useI18n } from "./IdiomaProvider";
 
 export const Compartilhado = createContext(false);
 const origem = { x: 0, y: 0 };
@@ -45,9 +47,10 @@ function alturaVisor(altura: number, zoom: number) {
   return Math.max(altura, 280, Math.min((altura * zoom) / 100 + 16, teto));
 }
 
-const elementoInicio = (visor: HTMLElement | null) => visor?.querySelector('svg[aria-label="Desenho do processo"] g[data-forma=inicio] ellipse');
+const elementoInicio = (visor: HTMLElement | null) => visor?.querySelector(`${SELETOR_DESENHO} g[data-forma=inicio] ellipse`);
 
-export default function VisorDesenho({ children, rotulo = "Desenho do fluxo" }: { children: ReactNode; rotulo?: string }) {
+export default function VisorDesenho({ children, rotulo }: { children: ReactNode; rotulo?: string }) {
+  const { t } = useI18n();
   const compartilhado = useContext(Compartilhado);
   const [zoom, definirZoom] = useState(100);
   const [posicao, mover] = useState(origem);
@@ -71,7 +74,7 @@ export default function VisorDesenho({ children, rotulo = "Desenho do fluxo" }: 
   const [inicioVisivel, definirInicioVisivel] = useState(true);
   useLayoutEffect(() => {
     const visor = quadro.current;
-    const svg = visor?.querySelector('svg[aria-label="Desenho do processo"]');
+    const svg = visor?.querySelector(SELETOR_DESENHO);
     if (!visor || !svg) return;
     const area = visor.getBoundingClientRect();
     const marca = elementoInicio(visor);
@@ -82,7 +85,7 @@ export default function VisorDesenho({ children, rotulo = "Desenho do fluxo" }: 
   }, [zoom, posicao, largura, cheia, continua]);
   useEffect(() => {
     const el = quadro.current;
-    const svg = el?.querySelector<SVGSVGElement>('svg[aria-label="Desenho do processo"]');
+    const svg = el?.querySelector<SVGSVGElement>(SELETOR_DESENHO);
     const vb = svg?.viewBox.baseVal;
     if (!el || !svg || !vb || !(vb.width > 0 && vb.height > 0)) return;
     definirProporcao(vb.width / vb.height);
@@ -120,13 +123,13 @@ export default function VisorDesenho({ children, rotulo = "Desenho do fluxo" }: 
   return (
     <div className={cheia ? "fixed inset-0 z-50 flex flex-col bg-white p-3 print:static print:block print:p-0" : ""}>
       <div className="mb-2 flex flex-wrap items-center gap-1 text-sm text-blue-800 print:hidden">
-        <button className={botao} title="Diminuir zoom" disabled={zoom === 25} onClick={() => ampliar(zoom - 25)}>-</button>
+        <button className={botao} title={t("desenho.diminuir")} disabled={zoom === 25} onClick={() => ampliar(zoom - 25)}>-</button>
         <output className="w-12 text-center tabular-nums">{zoom}%</output>
-        <button className={botao} title="Aumentar zoom" disabled={zoom === 800} onClick={() => ampliar(zoom + 25)}>+</button>
-        <button className={botao} onClick={ajustar}>Ajustar</button>
-        <button className={botao} aria-pressed={cheia} onClick={() => { ajustar(); expandir(!cheia); }}>{cheia ? "Sair da tela cheia" : "Tela cheia"}</button>
+        <button className={botao} title={t("desenho.aumentar")} disabled={zoom === 800} onClick={() => ampliar(zoom + 25)}>+</button>
+        <button className={botao} onClick={ajustar}>{t("desenho.ajustar")}</button>
+        <button className={botao} aria-pressed={cheia} onClick={() => { ajustar(); expandir(!cheia); }}>{cheia ? t("desenho.sairTelaCheia") : t("desenho.telaCheia")}</button>
       </div>
-      <div ref={quadro} role="group" tabIndex={0} aria-label={`${rotulo}: use as setas para deslocar (com Shift, em passos maiores)`}
+      <div ref={quadro} role="group" tabIndex={0} aria-label={`${rotulo ?? t("desenho.fluxo")}: ${t("desenho.usarSetas")}`}
         onKeyDown={e => {
           const seta = SETAS[e.key];
           if (!seta || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -152,7 +155,7 @@ export default function VisorDesenho({ children, rotulo = "Desenho do fluxo" }: 
       </div>
       {continua && inicioVisivel && !cheia && (
         <p role="status" data-testid="aviso-continuidade-visor" className="mt-1 text-xs text-gray-600 print:hidden">
-          Este é o começo do fluxo, que continua à direita: arraste para ver o resto ou toque em Ajustar para ver tudo.
+          {t("desenho.continua")}
         </p>
       )}
     </div>

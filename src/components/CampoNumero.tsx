@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { formatarMoedaParaCampo, formatarParaCampo } from "@/lib/formato";
 import { lerCampo } from "@/lib/limitesNumericos";
+import { useI18n } from "./IdiomaProvider";
 
 type Props = {
   valor: number | null;
@@ -59,6 +60,7 @@ function MensagemCampo({ id, texto }: { id: string; texto: string }) {
  * abaixo do campo; ao sair, o texto fica marcado em vermelho com o valor que continua na conta, até a correção.
  */
 export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permiteVazio = false, className = "", placeholder, ariaLabel, "data-testid": testId, moeda = false }: Props) {
+  const { t } = useI18n();
   const formatar = moeda ? formatarMoedaParaCampo : formatarParaCampo;
   const [texto, setTexto] = useState(formatar(valor));
   const [erro, setErro] = useState<string | null>(null);
@@ -76,8 +78,8 @@ export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permi
 
   useEffect(() => {
     if (!restaurado) return;
-    const t = setTimeout(() => setRestaurado(null), DURACAO_AVISO);
-    return () => clearTimeout(t);
+    const espera = setTimeout(() => setRestaurado(null), DURACAO_AVISO);
+    return () => clearTimeout(espera);
   }, [restaurado]);
 
   const mensagem = restaurado ?? erro;
@@ -109,7 +111,7 @@ export default function CampoNumero({ valor, onChange, aoTerminar, maximo, permi
             // Teste de 23/12: apagar o que a pessoa digitou irritava ("1.040 h" sumia). O texto fica, marcado em
             // vermelho, e a conta continua com o último valor válido até a correção.
             const valido = formatar(valor);
-            setRestaurado(`${erro}. Não entrou na conta${valido ? `: continua valendo ${valido}` : ""}.`);
+            setRestaurado(valido ? t("campo.continuaValendo", { erro, valor: valido }) : t("campo.naoEntrou", { erro }));
           } else if (texto.trim() === "") {
             if (permiteVazio) return;
             setTexto("0");

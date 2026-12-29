@@ -1,4 +1,5 @@
-import { textoExcedeLimite, ERRO_TAMANHO, limitarTextosImportados } from "./limitesEntrada.ts";
+import { textoExcedeLimite, limitarTextosImportados } from "./limitesEntrada.ts";
+import { t as tr } from "./i18n/index.ts";
 import { APP_BACKUP } from "./backup.ts";
 import { agoraISO } from "./id.ts";
 import { lerMarca, marcaPreenchida, MARCA_VAZIA, type MarcaConsultor } from "./marca.ts";
@@ -40,28 +41,28 @@ export function nomeArquivoPacoteConsultor(data = new Date()): string {
 }
 
 export function lerPacoteConsultor(texto: string): Resultado<PacoteConsultorLido> {
-  if (textoExcedeLimite(texto)) return { ok: false, erros: [ERRO_TAMANHO] };
+  if (textoExcedeLimite(texto)) return { ok: false, erros: [tr("erro.tamanho")] };
   let bruto: unknown;
   try {
     bruto = limitarTextosImportados(JSON.parse(texto));
   } catch {
-    return { ok: false, erros: ["O arquivo não é um pacote do consultor válido (JSON ilegível)."] };
+    return { ok: false, erros: [tr("erro.pacoteIlegivel")] };
   }
   if (!bruto || typeof bruto !== "object" || Array.isArray(bruto))
-    return { ok: false, erros: ["O arquivo não é um pacote do consultor."] };
+    return { ok: false, erros: [tr("erro.naoPacote", { dica: "" })] };
   const b = bruto as Record<string, unknown>;
-  if (b.app !== APP_BACKUP) return { ok: false, erros: ["O arquivo não é do Expert Flow."] };
+  if (b.app !== APP_BACKUP) return { ok: false, erros: [tr("erro.naoExpertFlow")] };
   if (b.tipo !== TIPO_PACOTE_CONSULTOR) {
-    const dica = b.tipo === "compartilhamento" ? " (é um fluxo compartilhado .obp — abra em Entregar › Abrir arquivo)" : Array.isArray(b.clientes) ? " (é um backup — use Importar backup)" : "";
-    return { ok: false, erros: [`O arquivo não é um pacote do consultor${dica}.`] };
+    const dica = b.tipo === "compartilhamento" ? ` ${tr("erro.dicaObp")}` : Array.isArray(b.clientes) ? ` ${tr("erro.dicaBackup")}` : "";
+    return { ok: false, erros: [tr("erro.naoPacote", { dica })] };
   }
   if (typeof b.versao !== "number" || b.versao > VERSAO_DADOS)
-    return { ok: false, erros: [`Versão de pacote não suportada: ${String(b.versao)}. Atualize o Expert Flow.`] };
+    return { ok: false, erros: [tr("erro.versaoPacote", { n: String(b.versao) })] };
   const lista = Array.isArray(b.modelos) ? b.modelos : [];
   // Modelos de versões anteriores são migrados na leitura (mesma regra de "Meus modelos").
   const modelos = lerModelosUsuario(lista.map((m) => (m && typeof m === "object" ? { versao: b.versao, ...m } : m)));
   const marca = lerMarca(b.marca);
-  if (!modelos.length && !marcaPreenchida(marca)) return { ok: false, erros: ["O pacote está vazio (sem modelos e sem marca)."] };
+  if (!modelos.length && !marcaPreenchida(marca)) return { ok: false, erros: [tr("erro.pacoteVazio")] };
   return {
     ok: true,
     valor: { modelos, marca, descartados: lista.length - modelos.length, geradoEm: typeof b.geradoEm === "string" ? b.geradoEm : "" },

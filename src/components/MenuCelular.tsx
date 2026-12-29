@@ -10,6 +10,8 @@ import type { Cliente, Fluxo } from "@/lib/tipos";
 import { ICONE_CADASTRO } from "./AtalhosCadastro";
 import { avisarExclusao } from "./AvisoDesfazer";
 import { useDialogo } from "./Dialogo";
+import { useI18n } from "./IdiomaProvider";
+import SeletorIdioma from "./SeletorIdioma";
 
 const item = `flex min-h-[44px] w-full items-center gap-2.5 rounded-md px-3 text-left text-sm text-gray-700 hover:bg-gray-100 ${foco}`;
 
@@ -31,6 +33,7 @@ export default function MenuCelular({
   /** Abre o painel na análise, com as sugestões. */
   abrirAnalise: () => void;
 }) {
+  const { t } = useI18n();
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
   const gatilho = useRef<HTMLButtonElement>(null);
@@ -80,8 +83,8 @@ export default function MenuCelular({
         ref={gatilho}
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
-        aria-label="Mais ações"
-        title="Cadastros, tabela, painel e proposto"
+        aria-label={t("comum.maisAcoes")}
+        title={t("menuCelular.titulo")}
         className={`relative flex h-11 w-11 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 ${foco} ${aberto ? "bg-blue-50 text-blue-700" : ""}`}
       >
         <MoreHorizontal size={20} aria-hidden="true" />
@@ -91,7 +94,7 @@ export default function MenuCelular({
       {aberto && (
         <div
           role="menu"
-          aria-label="Mais ações"
+          aria-label={t("comum.maisAcoes")}
           className="absolute right-0 top-full z-50 mt-1 max-h-[calc(100vh-4rem)] w-[min(20rem,calc(100vw-1rem))] overflow-y-auto rounded-lg border bg-white p-1.5 shadow-lg"
         >
           <div className="grid grid-cols-3 gap-1 border-b pb-1.5">
@@ -128,7 +131,7 @@ export default function MenuCelular({
                 className={item}
               >
                 <Search size={16} aria-hidden="true" className="text-gray-500" />
-                Buscar atividade ou comando
+                {t("menuCelular.buscar")}
               </button>
               {/* Em telas de 360 px o botão de Sugestões não cabe no topo. */}
               <button
@@ -142,7 +145,7 @@ export default function MenuCelular({
                 className={`${item} min-[390px]:hidden`}
               >
                 <Lightbulb size={16} aria-hidden="true" className="text-gray-500" />
-                Análise e sugestões
+                {t("comum.analiseSugestoes")}
               </button>
               <button
                 role="menuitem"
@@ -150,7 +153,7 @@ export default function MenuCelular({
                 className={item}
               >
                 <Table2 size={16} aria-hidden="true" className="text-gray-500" />
-                {visao === "tabela" ? "Voltar ao desenho" : "Tabela"}
+                {visao === "tabela" ? t("menuCelular.voltarDesenho") : t("comum.tabela")}
               </button>
               <button
                 role="menuitem"
@@ -158,22 +161,22 @@ export default function MenuCelular({
                 className={item}
               >
                 <PanelRight size={16} aria-hidden="true" className="text-gray-500" />
-                {painel ? "Ocultar painel do fluxo" : "Painel do fluxo"}
+                {painel ? t("menuCelular.ocultarPainel") : t("comum.painelFluxo")}
               </button>
               <hr className="!my-2 border-gray-300" />
               {fluxo.proposto ? (
                 <button
                   role="menuitem"
                   onClick={async () => {
-                    if (!(await confirmar(`Excluir o cenário Proposto de "${fluxo.nome}"? O Atual não é alterado.\n\nVocê pode desfazer logo em seguida.`))) return;
+                    if (!(await confirmar(t("proposto.confirmarExcluir", { nome: fluxo.nome })))) return;
                     atualizarFluxo(cliente.id, fluxo.id, removerProposto);
                     selecionar({ cenario: "atual", visao: visaoCenario, etapaSelecionadaId: null });
-                    avisarExclusao("Cenário Proposto excluído");
+                    avisarExclusao(t("proposto.excluido"));
                     setAberto(false);
                   }}
                   className={`${item} text-red-700 hover:bg-red-50`}
                 >
-                  <Trash2 size={16} aria-hidden="true" /> Excluir proposto
+                  <Trash2 size={16} aria-hidden="true" /> {t("proposto.excluir")}
                 </button>
               ) : (
                 <button
@@ -181,7 +184,7 @@ export default function MenuCelular({
                   onClick={fazer(() => usePreferencias.getState().abrirCriarProposto(true))}
                   className={`${item} text-blue-700`}
                 >
-                  <Plus size={16} aria-hidden="true" /> Criar proposto
+                  <Plus size={16} aria-hidden="true" /> {t("proposto.criar")}
                 </button>
               )}
             </div>
@@ -197,8 +200,9 @@ export default function MenuCelular({
               className={item}
             >
               <HelpCircle size={16} aria-hidden="true" className="text-gray-500" />
-              Ajuda e guias
+              {t("comum.ajudaGuias")}
             </button>
+            <SeletorIdioma className="mx-3 mt-1" />
           </div>
           <p role="status" className={`border-t px-3 pt-1.5 text-xs ${problema ? "font-semibold text-red-600" : "text-gray-500"}`}>
             {!problema && <span aria-hidden="true" className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-economia" />}

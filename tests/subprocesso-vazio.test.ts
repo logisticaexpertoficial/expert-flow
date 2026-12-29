@@ -4,9 +4,10 @@ import { readFileSync } from "node:fs";
 import { criarElemento } from "../src/lib/elementos.ts";
 import { criarFluxo, criarCliente } from "../src/lib/operacoes.ts";
 import { criarFluxoDoSubprocesso } from "../src/lib/criarSubprocesso.ts";
+import { expandirPtBR } from "./fontePtBR.ts";
 
-const canvas = readFileSync(new URL("../src/components/WorkflowCanvas.tsx", import.meta.url), "utf8");
-const noElemento = readFileSync(new URL("../src/components/NoElemento.tsx", import.meta.url), "utf8");
+const canvas = expandirPtBR(readFileSync(new URL("../src/components/WorkflowCanvas.tsx", import.meta.url), "utf8"));
+const noElemento = expandirPtBR(readFileSync(new URL("../src/components/NoElemento.tsx", import.meta.url), "utf8"));
 
 function pai(label: string) {
   const c = criarCliente("Cliente");

@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 import { fonteDistante, fonteValorDistante, tamanhoPontoDistante } from "../src/lib/lod.ts";
 
 // GAP 2: pendência na face da caixa é só um ponto âmbar (texto no tooltip); o aviso em texto fica no consolidado.
-const noEtapa = readFileSync(new URL("../src/components/NoEtapa.tsx", import.meta.url), "utf8");
-const consolidado = readFileSync(new URL("../src/components/ConsolidadoFluxo.tsx", import.meta.url), "utf8");
+const noEtapa = expandirPtBR(readFileSync(new URL("../src/components/NoEtapa.tsx", import.meta.url), "utf8"));
+const consolidado = expandirPtBR(readFileSync(new URL("../src/components/ConsolidadoFluxo.tsx", import.meta.url), "utf8"));
 const pontos = (fonte: string) => fonte.match(/<PontoPendente\b[^>]*\/>/g) ?? [];
 
 test("ponto pendente: âmbar, 2,5 × 2,5, com papel de imagem, nome acessível e o que falta no title", () => {

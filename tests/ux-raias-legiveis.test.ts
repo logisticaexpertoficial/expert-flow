@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 import { alturaResumoDistante, ALTURA_PALETA, enquadramentoAbertura, enquadramentoLegivel, fonteDistante, fonteNomeRaia, fonteTituloAtividade, larguraCalhaRaia, LARGURA_CABECALHO_RAIA_DISTANTE, MARGEM_CONSOLIDADO, MARGEM_PALETA, nivelDetalhe, PISO_TELA_TITULO, ZOOM_ABERTURA_MINIMO, ZOOM_MINIMO, zoomArredondado } from "../src/lib/lod.ts";
 
 test("fonte-base da fase compensa o zoom e os cards mantêm 9 px a partir de 0,5x", () => {
@@ -125,7 +126,7 @@ test("celular (direita = 0): fluxo centralizado não reenquadra por causa da mar
 });
 
 test("botão Enquadrar usa o mesmo enquadramento da abertura (com a margem do consolidado), sem fitView direto", () => {
-  const canvas = ["WorkflowCanvas.tsx", "ControlesCanvas.tsx", "useNavegacaoCanvas.ts"].map((nome) => readFileSync(new URL(`../src/components/${nome}`, import.meta.url), "utf8")).join("\n");
+  const canvas = ["WorkflowCanvas.tsx", "ControlesCanvas.tsx", "useNavegacaoCanvas.ts"].map((nome) => expandirPtBR(readFileSync(new URL(`../src/components/${nome}`, import.meta.url), "utf8"))).join("\n");
   assert.match(canvas, /aria-label="Enquadrar fluxo"\s+onClick=\{enquadrar\}/);
   const fn = canvas.match(/const enquadrar = \(\) => \{[\s\S]*?\n  \};/)?.[0] ?? "";
   assert.match(fn, /getViewportForBounds\(limites, width, height, ZOOM_MINIMO, ENQUADRAR\.maxZoom, ENQUADRAR\.padding\)/);

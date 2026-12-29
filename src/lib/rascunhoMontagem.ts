@@ -1,4 +1,5 @@
 import { INFO_ELEMENTO } from "./elementos.ts";
+import { t as tr } from "./i18n/index.ts";
 import { agoraISO, novoId } from "./id.ts";
 import type { Aresta, Cargo, Cenario, EtapaNode, Fluxo, ModoExecucao, TipoNo } from "./tipos.ts";
 import { passosDe, passosNosRamos, PREFIXO_RASCUNHO, semAcento, type Cadastro, type PassoLido, type RascunhoLido } from "./rascunhoLeitura.ts";
@@ -48,7 +49,7 @@ export function aplicarEquivalencias(r: RascunhoLido, equivalencias: Record<stri
   return {
     ...r,
     itens: r.itens.map((i) => (i.tipo === "passo" ? { ...i, passo: troca(i.passo) } : { ...i, sim: i.sim.map(troca), nao: i.nao.map(troca) })),
-    avisos: r.avisos.filter((a) => !resolvidos.some((n) => a.startsWith(`"${n}" será criado como cargo novo`))),
+    avisos: r.avisos.filter((a) => !resolvidos.some((n) => a.startsWith(tr("leitura.cargoNovo", { novo: n })))),
   };
 }
 

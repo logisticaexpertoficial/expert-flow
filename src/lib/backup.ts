@@ -1,4 +1,5 @@
-import { textoExcedeLimite, ERRO_TAMANHO, limitarTextosImportados } from "./limitesEntrada.ts";
+import { textoExcedeLimite, limitarTextosImportados } from "./limitesEntrada.ts";
+import { t } from "./i18n/index.ts";
 import { versaoApp } from "./versao.ts";
 import { agoraISO } from "./id.ts";
 import { clientesParaVersaoAtual, ehFormatoV01, migrarV01 } from "./migracao.ts";
@@ -38,28 +39,28 @@ export function nomeArquivoBackup(escopo: ArquivoBackup["escopo"], nomeCliente?:
  * e o formato antigo { nodes, edges } da v0.1.
  */
 export function lerBackup(texto: string): Resultado<Cliente[]> {
-  if (textoExcedeLimite(texto)) return { ok: false, erros: [ERRO_TAMANHO] };
+  if (textoExcedeLimite(texto)) return { ok: false, erros: [t("limite.tamanho")] };
   let bruto: unknown;
   try {
     bruto = limitarTextosImportados(JSON.parse(texto));
   } catch {
-    return { ok: false, erros: ["O arquivo não é um JSON válido."] };
+    return { ok: false, erros: [t("backup.jsonInvalido")] };
   }
   if (ehFormatoV01(bruto)) {
     const migrado = migrarV01(bruto);
-    return migrado ? { ok: true, valor: migrado.clientes } : { ok: false, erros: ["Formato v0.1 inválido."] };
+    return migrado ? { ok: true, valor: migrado.clientes } : { ok: false, erros: [t("backup.v01Invalido")] };
   }
   if (typeof bruto !== "object" || bruto === null || Array.isArray(bruto)) {
-    return { ok: false, erros: ["O arquivo não é um backup do Expert Flow."] };
+    return { ok: false, erros: [t("backup.naoBackup")] };
   }
   const b = bruto as Record<string, unknown>;
-  if (b.app !== APP_BACKUP) return { ok: false, erros: ["O arquivo não é um backup do Expert Flow (campo \"app\" ausente)."] };
+  if (b.app !== APP_BACKUP) return { ok: false, erros: [t("backup.semCampoApp")] };
   if (typeof b.versao !== "number" || b.versao > VERSAO_DADOS) {
-    return { ok: false, erros: [`Versão de backup não suportada: ${String(b.versao)}. Atualize o Expert Flow.`] };
+    return { ok: false, erros: [t("backup.versaoNaoSuportada", { versao: String(b.versao) })] };
   }
   const clientes = clientesParaVersaoAtual(b.versao, b.clientes);
   if (!clientes.ok) return clientes;
-  if (clientes.valor.length === 0) return { ok: false, erros: ["O backup não contém clientes."] };
+  if (clientes.valor.length === 0) return { ok: false, erros: [t("backup.semClientes")] };
   return clientes;
 }
 
@@ -91,7 +92,7 @@ export function avisoVersaoBackup(texto: string): string | null {
     const origem = b.appVersao.split(".").map(Number);
     const atual = versaoApp.split(".").map(Number);
     for (let i = 0; i < 3; i++) {
-      if (origem[i] > atual[i]) return `Este backup foi exportado por uma versão mais nova (${b.appVersao}). Alguns campos podem não ser reconhecidos nesta versão (${versaoApp}).`;
+      if (origem[i] > atual[i]) return t("backup.versaoMaisNova", { origem: b.appVersao, atual: versaoApp });
       if (origem[i] < atual[i]) return null;
     }
   } catch { /* O leitor de backup informa erros de formato. */ }

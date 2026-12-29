@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { expandirPtBR } from "./fontePtBR.ts";
 
 // GAP 7: em 1024 px o consolidado começa em 1 linha e os itens à direita do cabeçalho não se sobrepõem.
-const ler = (caminho: string) => readFileSync(new URL(caminho, import.meta.url), "utf8");
+const ler = (caminho: string) => expandirPtBR(readFileSync(new URL(caminho, import.meta.url), "utf8"));
 
 test("consolidado começa recolhido e opaco em qualquer largura", () => {
   const card = ler("../src/components/ConsolidadoFluxo.tsx");

@@ -5,6 +5,7 @@ import { criarDadosExemplo } from "../src/lib/exemplo.ts";
 import { adicionarProxima } from "../src/lib/proximaAtividade.ts";
 import { resumoCenario } from "../src/lib/custos.ts";
 import { criarElemento } from "../src/lib/elementos.ts";
+import { expandirPtBR } from "./fontePtBR.ts";
 
 const base = () => { const c = criarDadosExemplo().clientes[0]; return { c, f: c.fluxos[0] }; };
 
@@ -73,7 +74,7 @@ test("UX-28: só soma o custo da atividade nova; o resto do motor não muda", ()
 });
 
 test("UX-28: o botão só aparece no card selecionado, fora da edição rápida, e um clique grava num único passo", () => {
-  const src = readFileSync(new URL("../src/components/NoEtapa.tsx", import.meta.url), "utf8");
+  const src = expandirPtBR(readFileSync(new URL("../src/components/NoEtapa.tsx", import.meta.url), "utf8"));
   assert.match(src, /selected && !editando && cliente &&/);
   assert.match(src, /aria-label="Adicionar próxima atividade"/);
   assert.equal((src.match(/atualizarCenarioAberto\(/g) ?? []).length, 1, "uma gravação só (um passo de desfazer)");

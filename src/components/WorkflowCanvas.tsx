@@ -13,6 +13,9 @@ import { useCelular } from "./useCelular";
 import AnunciosCanvas from "./AnunciosCanvas";
 import { duracaoAnimacao } from "@/lib/movimento";
 import EstadoVazio from "./EstadoVazio";
+import { T, useI18n } from "./IdiomaProvider";
+import TextoRico from "./TextoRico";
+import type { Traduzir } from "@/lib/i18n";
 
 import { memo, type ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -68,7 +71,7 @@ import { ControlesCanvas } from "./ControlesCanvas";
 export { MINIMAPA_MIN_NOS, MINIMAPA_MAX_NOS, corMinimapa } from "./ControlesCanvas";
 
 function Carregando() {
-  return <span role="status" className="p-2 text-sm text-gray-500">Carregando…</span>;
+  return <span role="status" className="p-2 text-sm text-gray-500"><T k="comum.carregando" /></span>;
 }
 
 const InvestimentoUnico = dynamic(() => import("./InvestimentoUnico"), { loading: Carregando });
@@ -85,24 +88,25 @@ const PainelEtapa = dynamic(() => import("./PainelEtapa"), { loading: Carregando
 const PainelFluxo = dynamic(() => import("./PainelFluxo"), { loading: Carregando });
 
 /** O React Flow 11 traz instruções para leitor de tela só em inglês e sem opção de tradução. */
-function traduzirAcessibilidade(area: HTMLElement | null) {
+function traduzirAcessibilidade(area: HTMLElement | null, t: Traduzir) {
   const escrever = (seletor: string, texto: string) => {
     const el = area?.querySelector(seletor);
     if (el) el.textContent = texto;
   };
-  escrever('[id^="react-flow__node-desc"]', "Pressione Enter para selecionar. Com o elemento selecionado, use as setas para mover (com Shift, em passos maiores), Delete para excluir e Esc para desmarcar.");
-  escrever('[id^="react-flow__edge-desc"]', "Pressione Enter para abrir a conexão, Delete para excluir e Esc para desmarcar.");
+  escrever('[id^="react-flow__node-desc"]', t("canvas.ajudaNo"));
+  escrever('[id^="react-flow__edge-desc"]', t("canvas.ajudaAresta"));
   // O aviso de movimento do React Flow é em inglês; quem anuncia é o AnunciosCanvas.
   const aviso = area?.querySelector('[id^="react-flow__aria-live"]');
   aviso?.setAttribute("aria-live", "off");
   aviso?.setAttribute("aria-hidden", "true");
-  area?.querySelector(".react-flow__attribution a")?.setAttribute("aria-label", "Créditos do React Flow");
+  area?.querySelector(".react-flow__attribution a")?.setAttribute("aria-label", t("canvas.creditos"));
 }
 
 /** O React Flow 11 usa esse valor também para afastar a pega da área de captura do handle do card. */
 const RAIO_ATUALIZADOR_ARESTA = 25;
 
 export default function WorkflowCanvas({ pedidoAnalise }: { pedidoAnalise: number }) {
+  const { t } = useI18n();
   const celular = useCelular();
   const cliente = useClienteAtual();
   const fluxo = useFluxoAtual();
@@ -115,13 +119,13 @@ export default function WorkflowCanvas({ pedidoAnalise }: { pedidoAnalise: numbe
         <AnunciosCanvas />
         {celular && cliente && fluxo && (
           <div className="flex shrink-0 items-center gap-1 border-b bg-white px-3 py-1 text-sm">
-            {["Lista", "Mapa"].map(nome => (
-              <button key={nome} aria-pressed={visao === "desenho" && mapa === (nome === "Mapa")}
+            {(["lista", "mapa"] as const).map(nome => (
+              <button key={nome} aria-pressed={visao === "desenho" && mapa === (nome === "mapa")}
                 className="min-h-11 rounded-lg px-4 font-medium text-gray-600 aria-pressed:bg-blue-50 aria-pressed:text-blue-800"
                 onClick={() => {
-                  setMapa(nome === "Mapa");
+                  setMapa(nome === "mapa");
                   selecionar({ visao: "desenho", etapaSelecionadaId: null });
-                }}>{nome}</button>
+                }}>{nome === "mapa" ? t("canvas.mapa") : t("canvas.lista")}</button>
             ))}
             <div className="ml-auto">
               <CompartilharFluxo cliente={cliente} fluxo={fluxo} classeBotao="flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-3 font-medium text-white" />
@@ -158,6 +162,7 @@ const ConsolidadoFluxoCanvas = memo(function ConsolidadoFluxoCanvas({
 });
 
 function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolean }) {
+  const { t, idioma } = useI18n();
   const { screenToFlowPosition, getViewport, setViewport } = useReactFlow();
   const lojaFluxo = useStoreApi();
   const raioConexao = useStore((s) => Math.min(64, Math.round(28 / s.transform[2])));
@@ -257,6 +262,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
   const clienteCalculos = selecionarCalculos(cliente);
   const fluxoId = fluxo?.id;
   const calculos = useMemo(() => {
+    void idioma; // Os avisos saem no idioma ativo: a troca refaz a lista.
     const cliente = clienteCalculos;
     const fluxo = cliente?.fluxos.find((f) => f.id === fluxoId);
     if (!cliente || !fluxo) return null;
@@ -286,13 +292,13 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
         ...checarFluxo(cenario, cliente),
         ...(proposto ? [] : novasSoNoAtual(fluxo).map((n) => ({
           gravidade: "atencao" as const,
-          texto: `"${n.data.label}" foi criada depois do Proposto e só existe no Atual: decida em Atual × Proposto.`,
+          texto: t("canvas.novaNoAtual", { nome: n.data.label }),
           elementoId: n.id,
         }))),
       ],
       cards: { clienteCalculos: cliente, custos: custosDoCenario(cenario), classes, rollupRaias, deltaRaias, deltaEtapas },
     };
-  }, [clienteCalculos, fluxoId, aberto, custosDoCenario]);
+  }, [clienteCalculos, fluxoId, aberto, custosDoCenario, idioma, t]);
   const tetoTitulo = useTetoTitulo(calculos?.cenario);
   const valorCanvas = useMemo<ValorCanvas>(() => ({
     tetoTitulo, lenteCargoId, renomeacao,
@@ -304,16 +310,19 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
     [valorCanvas.classes, calculos],
   );
 
+  // Instruções do React Flow: escritas ao abrir o desenho (aoIniciar) e de novo a cada troca de idioma.
+  useEffect(() => { traduzirAcessibilidade(areaDesenho.current, t); }, [areaDesenho, t]);
   const arestasCanvas = useMemo(() => {
+    void idioma;
     if (!cenario) return [];
     const nomear = nomeadorDeConexoes(cenario.nodes);
     return cenario.edges.map((e) => ({ ...arestaVisual(e, destaqueAresta(e, arestaId, etapaSelecionadaId), handoffsVisuais?.get(e.id)), ariaLabel: nomear(e) })) as unknown as Edge[];
-  }, [cenario, arestaId, etapaSelecionadaId, handoffsVisuais]);
+  }, [cenario, arestaId, etapaSelecionadaId, handoffsVisuais, idioma]);
   // "Checar fluxo": avisos de sempre + checagens de estrutura (calculado uma vez por mudança, nunca por render).
   const problemasMemo = calculos?.problemas ?? [];
   if (!cliente || !fluxo || !cenario || !calculos) {
     if (cliente && cliente.fluxos.length === 0) return <EstadoVazio tipo="sem-fluxo" />;
-    return <div className="p-8 text-gray-500">Abra o menu (☰) e selecione um fluxo.</div>;
+    return <div className="p-8 text-gray-500">{t("canvas.selecioneFluxo")}</div>;
   }
 
   /**
@@ -356,7 +365,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
     setArestaId(null);
     selecionar({ etapaSelecionadaId: id });
     // UX-01: se o novo elemento caiu sob a paleta/legenda/minimapa ou fora da tela, o desenho anda o mínimo para ele aparecer.
-    const t = tamanhoNovo(tipo);
+    const tamanho = tamanhoNovo(tipo);
     // Os painéis (ex.: a lista "Checar fluxo") mudam de tamanho logo após criar: mede em dois momentos (a 2ª é idempotente).
     const garantir = () => {
       const quadro = areaDesenho.current?.getBoundingClientRect();
@@ -366,7 +375,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
       const area = { left: quadro.left, top: quadro.top, right: quadro.right, bottom: Math.min(quadro.bottom, folha ?? quadro.bottom) };
       const vp = getViewport();
       const left = area.left + vp.x + posicao.x * vp.zoom, top = area.top + vp.y + posicao.y * vp.zoom;
-      const no = { left, top, right: left + t.largura * vp.zoom, bottom: top + t.altura * vp.zoom };
+      const no = { left, top, right: left + tamanho.largura * vp.zoom, bottom: top + tamanho.altura * vp.zoom };
       const paineis = [...(areaDesenho.current?.querySelectorAll(".react-flow__panel, [data-testid=estado-proposto-badge], [data-testid=barra-status]") ?? [])]
         .map((e) => e.getBoundingClientRect())
         .filter((r) => r.width > 0 && r.height > 0);
@@ -428,10 +437,10 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
   /** Ao abrir o desenho com uma atividade selecionada (ex.: vinda da tabela), centraliza nela. */
   const aoIniciar = (inst: ReactFlowInstance) => {
     setMontagem((m) => m + 1);
-    traduzirAcessibilidade(areaDesenho.current);
+    traduzirAcessibilidade(areaDesenho.current, t);
     if (!selecionada) return;
-    const t = tamanhoNo(selecionada);
-    inst.setCenter(selecionada.position.x + t.largura / 2, selecionada.position.y + t.altura / 2, { zoom: 1 });
+    const { largura, altura } = tamanhoNo(selecionada);
+    inst.setCenter(selecionada.position.x + largura / 2, selecionada.position.y + altura / 2, { zoom: 1 });
   };
   // Seleção abre o painel sob demanda; durante a edição rápida no card ele fica fechado
   // (a não ser que o painel esteja fixado pelo botão).
@@ -561,8 +570,8 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
         >
           {cenario.nodes.length === 0 && (
             <div data-testid="canvas-vazio" className="pointer-events-none absolute inset-x-0 top-24 z-10 mx-auto max-w-sm rounded-lg border border-dashed border-gray-300 bg-white/90 px-4 py-3 text-center text-sm text-gray-600">
-              <p className="font-medium text-gray-800">Este fluxo está vazio</p>
-              <p className="mt-1">Clique em <b>Atividade</b> na paleta à esquerda ou use <b>Rascunho a partir de texto</b> para gerar um desenho inicial.</p>
+              <p className="font-medium text-gray-800">{t("canvas.vazioTitulo")}</p>
+              <p className="mt-1"><TextoRico texto={t("canvas.vazioTexto")} /></p>
             </div>
           )}
           <ContextoCanvas.Provider value={valorCanvas}>
@@ -668,7 +677,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
               {conectando && (
                 <Panel position="top-center" className="pointer-events-none max-sm:!top-12">
                   <p role="status" data-testid="dica-conectar" className="rounded-md border border-blue-200 bg-white/95 px-2 py-1 text-xs text-blue-900 shadow-sm">
-                    {origemConexao ? "Conectar: agora clique no destino" : "Conectar: clique na origem"} · Esc cancela
+                    {origemConexao ? t("canvas.conectarDestino") : t("canvas.conectarOrigem")} · {t("canvas.escCancela")}
                   </p>
                 </Panel>
               )}
@@ -714,7 +723,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
               {continua && (
                 <Panel position="bottom-center" className="pointer-events-none">
                   <p role="status" data-testid="aviso-continuidade" className="whitespace-nowrap rounded-full border border-gray-200 bg-white/95 px-3 py-1 text-xs text-gray-600 shadow-sm">
-                    Arraste para ver o restante →
+                    {t("canvas.continua")}
                   </p>
                 </Panel>
               )}
@@ -752,7 +761,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
           ref={painelLateral}
           // Celular: início, fim e decisão têm pouco a editar, e a folha fica só da altura do conteúdo.
           className={`relative w-80 shrink-0 border-l bg-white overflow-auto max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:w-full max-sm:rounded-t-xl max-sm:border-l-0 max-sm:border-t max-sm:shadow-2xl ${selecionada && ["inicio", "fim", "decisao"].includes(tipoDoNo(selecionada)) ? "max-sm:max-h-[62%]" : "max-sm:h-[62%]"}`}
-          aria-label="Painel lateral"
+          aria-label={t("canvas.painelLateral")}
           onClickCapture={(e) => {
             if (!engolirClique.current) return;
             engolirClique.current = false;
@@ -786,8 +795,8 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
         >
           <button
             onClick={fecharPainel}
-            aria-label="Fechar painel"
-            title="Fechar painel (atalho: ])"
+            aria-label={t("canvas.fecharPainel")}
+            title={t("canvas.fecharPainelTitulo")}
             className="absolute right-2 top-2 z-10 rounded-md p-1 text-gray-600 hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             <X size={16} aria-hidden="true" />
@@ -806,7 +815,7 @@ function Canvas({ pedidoAnalise, lista }: { pedidoAnalise: number; lista: boolea
               fluxo={fluxo}
               cenario={cenario}
               cliente={cliente}
-              titulo={`${fluxo.nome} · ${aberto === "proposto" ? "Proposto" : "Atual"}`}
+              titulo={`${fluxo.nome} · ${aberto === "proposto" ? t("comum.proposto") : t("comum.atual")}`}
             />
           )}
         </aside>

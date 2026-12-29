@@ -5,7 +5,9 @@ import { memo, useLayoutEffect, useRef } from "react";
 import { Handle, Position, NodeResizer, useStore, type NodeProps } from "reactflow";
 import { useBlueprint } from "@/lib/store";
 import { contarIncompletas, resumoCenario } from "@/lib/custos";
-import { formatarBRL, formatarBRLCanvas, formatarDuracao, plural } from "@/lib/formato";
+import { formatarDuracao, plural } from "@/lib/formato";
+import { brl as formatarBRL, brlCanvas as formatarBRLCanvas } from "@/lib/i18n/formato";
+import { useI18n } from "./IdiomaProvider";
 import { chaveFase, useFasesRecolhidas } from "@/lib/fasesRecolhidas";
 import { focoLente, subprocessoTemCargo } from "@/lib/lente";
 import { fonteDistante, fonteNomeRaia, fonteQueCabe, fonteRotuloElemento, fonteTituloAtividade, fonteValorDistante, larguraCalhaRaia, nivelDetalhe, zoomArredondado } from "@/lib/lod";
@@ -46,6 +48,7 @@ function NoElemento({
   type,
   selected,
 }: NodeProps<EtapaData>) {
+  const { idioma, t } = useI18n();
   const { tetoTitulo, previa, clienteCalculos, rollupRaias, deltaRaias, lenteCargoId } = useContextoCanvas();
   const encerrarRenomeacao = useRenomeacao(id);
   const selecionar = useBlueprint((s) => s.selecionar);
@@ -93,18 +96,19 @@ function NoElemento({
   const rollup = raia ? rollupRaias.get(id) : undefined;
   const delta = raia ? deltaRaias.get(id) : undefined;
   // Dica do cabeçalho: repete tudo o que as linhas mostram, porque linha escondida por falta de espaço leva a própria dica junto.
-  const incompletas = rollup?.incompletas
-    ? `⚠ ${rollup.incompletas === 1 ? "1 atividade com custo incompleto" : `${rollup.incompletas} atividades com custo incompleto`}: valor subestimado.`
-    : null;
+  const textoIncompletas = rollup?.incompletas
+    ? rollup.incompletas === 1 ? t("raia.umaIncompleta") : t("raia.variasIncompletas", { n: rollup.incompletas })
+    : "";
+  const incompletas = textoIncompletas ? `⚠ ${textoIncompletas}: ${t("raia.subestimado")}.` : null;
   const dicaFase = rollup || delta !== undefined
     ? [
         data.label,
-        rollup && rollup.mensal > 0 ? `Custo direto da fase: ${formatarBRL(rollup.mensal, "mês")}` : null,
-        rollup && rollup.atividades > 0 && rollup.mensal <= 0 ? "Custo direto da fase: sem dados" : null,
+        rollup && rollup.mensal > 0 ? `${t("raia.custoDireto")}: ${formatarBRL(rollup.mensal, "mês")}` : null,
+        rollup && rollup.atividades > 0 && rollup.mensal <= 0 ? `${t("raia.custoDireto")}: ${t("raia.semDados")}` : null,
         incompletas,
-        rollup && rollup.cicloMinutos > 0 ? `Ciclo: ${formatarDuracao(rollup.cicloMinutos)}` : null,
+        rollup && rollup.cicloMinutos > 0 ? `${t("raia.cicloTitulo")}: ${formatarDuracao(rollup.cicloMinutos)}` : null,
         delta !== undefined && Math.abs(delta) >= 0.005
-          ? `${delta < 0 ? "↓ economia de" : "↑ aumento de"} ${formatarBRL(Math.abs(delta), "mês")} vs Atual`
+          ? `${delta < 0 ? t("delta.economia") : t("delta.aumento")} ${formatarBRL(Math.abs(delta), "mês")} ${t("raia.vsAtualMaiusculo")}`
           : null,
       ].filter(Boolean).join("\n")
     : undefined;
@@ -230,7 +234,7 @@ function NoElemento({
           {/* v0.7.0 — De longe: nome e valor compacto empilhados na calha esquerda (não passam por baixo dos cards). */}
           <div
             ref={cabecalho}
-            lang="pt-BR"
+            lang={idioma}
             className={`raia-pega w-fit origin-top-left rounded-br bg-white/80 ${previa ? "" : "cursor-move"} ${distante ? "flex flex-col gap-0.5 px-1.5 py-1" : "flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-2 py-1.5"}`}
             style={distante ? { width: calha, maxWidth: "100%" } : { maxWidth: "100%" }}
             data-testid="cabecalho-raia"
@@ -241,9 +245,9 @@ function NoElemento({
               {!previa && <button
                 type="button"
                 className="nodrag nopan shrink-0 self-start rounded-md px-1 text-sm leading-none text-gray-500 hover:bg-gray-200 hover:text-gray-800"
-                aria-label={recolhida ? `Expandir fase ${data.label}` : `Recolher fase ${data.label}`}
+                aria-label={recolhida ? `${t("raia.expandir")} ${data.label}` : `${t("raia.recolher")} ${data.label}`}
                 aria-expanded={!recolhida}
-                title={recolhida ? "Expandir fase" : "Recolher fase (só neste navegador)"}
+                title={recolhida ? t("raia.expandir") : t("raia.recolherTitulo")}
                 data-testid="recolher-fase"
                 style={distante ? { fontSize: Math.max(Math.min(16, fonte * 0.8), Math.ceil(LETRA_MINIMA_TELA / zoomReal)) } : undefined}
                 onPointerDown={(e) => e.stopPropagation()}
@@ -255,7 +259,7 @@ function NoElemento({
               </button>}
               {encerrarRenomeacao ? (
                 <span className="min-w-0" style={{ width: calha }}>
-                  <NomeInline id={id} nome={data.label} fechar={encerrarRenomeacao} rotulo="Nome da fase no desenho" />
+                  <NomeInline id={id} nome={data.label} fechar={encerrarRenomeacao} rotulo={t("raia.nomeNoDesenho")} />
                 </span>
               ) : (
                 <TituloCanvas nome={data.label} linhas={2} fonte={fonteRaia} fonteMinima={12} testId="nome-raia"
@@ -264,7 +268,7 @@ function NoElemento({
             </span>
             {rollup && rollup.atividades > 0 && rollup.mensal <= 0 && (
               <span className="text-cartao italic text-gray-500" style={distante ? { fontSize: Math.max(13, fonte * 0.65) } : undefined} data-fonte={distante ? Math.max(13, fonte * 0.65) : undefined} data-testid="rollup-raia-sem-dados">
-                sem dados <span className="font-medium not-italic">custo direto</span>
+                {t("raia.semDados")} <span className="font-medium not-italic">{t("raia.custoDiretoCurto")}</span>
                 {rollup.incompletas > 0 && <span className="ml-1 text-amber-700">⚠</span>}
               </span>
             )}
@@ -272,59 +276,59 @@ function NoElemento({
               <span
                 className={`whitespace-nowrap font-semibold text-blue-700 tabular-nums ${distante ? "" : "text-sm"}`}
                 data-testid="rollup-raia"
-                title={`Custo direto da fase: ${formatarBRL(rollup.mensal, "mês")}\nSoma dos cartões desta fase: pessoas + uso de sistemas.\nEquipamentos e mensalidade dos sistemas contam 1× no fluxo, fora da fase. Subprocessos aparecem no consolidado do fluxo.${rollup.incompletas > 0 ? `\n⚠ ${rollup.incompletas === 1 ? "1 atividade com custo incompleto" : `${rollup.incompletas} atividades com custo incompleto`}: valor subestimado.` : ""}`}
+                title={`${t("raia.custoDireto")}: ${formatarBRL(rollup.mensal, "mês")}\n${t("raia.regra")}${incompletas ? `\n${incompletas}` : ""}`}
                 style={distante ? { fontSize: fonteQueCabe(`${formatarBRLCanvas(rollup.mensal, "mês")}${rollup.incompletas > 0 ? " ⚠" : ""}`, calha - 12, fonte * 0.8, true) } : undefined}
                 data-fonte={distante ? fonteQueCabe(`${formatarBRLCanvas(rollup.mensal, "mês")}${rollup.incompletas > 0 ? " ⚠" : ""}`, calha - 12, fonte * 0.8, true) : undefined}
               >
                 {/* Bloco 1 — rótulo "custo direto" legível sem tooltip: perto, ao lado do valor; de longe, linha curta abaixo. */}
                 {formatarBRLCanvas(rollup.mensal, "mês")}
-                {!distante && <span className="ml-1.5 text-xs font-medium text-gray-600" data-testid="rotulo-custo-raia">custo direto</span>}
+                {!distante && <span className="ml-1.5 text-xs font-medium text-gray-600" data-testid="rotulo-custo-raia">{t("raia.custoDiretoCurto")}</span>}
                 {rollup.incompletas > 0 && (
-                  <span className="ml-1 text-amber-700" title={`${rollup.incompletas === 1 ? "1 atividade com custo incompleto" : `${rollup.incompletas} atividades com custo incompleto`}: valor subestimado`}>⚠</span>
+                  <span className="ml-1 text-amber-700" title={`${textoIncompletas}: ${t("raia.subestimado")}`}>⚠</span>
                 )}
               </span>
             )}
             {distante && rollup && rollup.mensal > 0 && (
               <span
                 className="-mt-0.5 whitespace-nowrap font-medium leading-none text-gray-600"
-                style={{ fontSize: fonteQueCabe("custo direto", calha - 12, fonte * 0.55, true) }}
-                data-fonte={distante ? fonteQueCabe("custo direto", calha - 12, fonte * 0.55, true) : undefined}
+                style={{ fontSize: fonteQueCabe(t("raia.custoDiretoCurto"), calha - 12, fonte * 0.55, true) }}
+                data-fonte={distante ? fonteQueCabe(t("raia.custoDiretoCurto"), calha - 12, fonte * 0.55, true) : undefined}
                 data-testid="rotulo-custo-raia"
                 aria-hidden
               >
-                custo direto
+                {t("raia.custoDiretoCurto")}
               </span>
             )}
             {rollup && rollup.cicloMinutos > 0 && (
               <span
                 className={`whitespace-nowrap text-gray-700 tabular-nums ${distante ? "" : "text-sm"}`}
-                style={distante ? { fontSize: fonteQueCabe(`ciclo ${formatarDuracao(rollup.cicloMinutos)}`, calha - 12, fonte * 0.6, true) } : undefined}
-                data-fonte={distante ? fonteQueCabe(`ciclo ${formatarDuracao(rollup.cicloMinutos)}`, calha - 12, fonte * 0.6, true) : undefined}
+                style={distante ? { fontSize: fonteQueCabe(`${t("raia.ciclo")} ${formatarDuracao(rollup.cicloMinutos)}`, calha - 12, fonte * 0.6, true) } : undefined}
+                data-fonte={distante ? fonteQueCabe(`${t("raia.ciclo")} ${formatarDuracao(rollup.cicloMinutos)}`, calha - 12, fonte * 0.6, true) : undefined}
                 data-testid="ciclo-raia"
-                title="Tempo do ciclo: soma do tempo por execução das atividades da fase"
+                title={t("raia.cicloDica")}
               >
-                ciclo {formatarDuracao(rollup.cicloMinutos)}
+                {t("raia.ciclo")} {formatarDuracao(rollup.cicloMinutos)}
               </span>
             )}
             {delta !== undefined && Math.abs(delta) >= 0.005 && (
               <span
                 className={`whitespace-nowrap font-semibold tabular-nums ${distante ? "" : "text-sm"} ${delta < 0 ? "text-economia" : "text-red-700"}`}
-                style={distante ? { fontSize: fonteQueCabe(`↓ ${formatarBRLCanvas(Math.abs(delta), "mês")} vs atual`, calha - 12, fonte * 0.6, true) } : undefined}
-                data-fonte={distante ? fonteQueCabe(`↓ ${formatarBRLCanvas(Math.abs(delta), "mês")} vs atual`, calha - 12, fonte * 0.6, true) : undefined}
+                style={distante ? { fontSize: fonteQueCabe(`↓ ${formatarBRLCanvas(Math.abs(delta), "mês")} ${t("raia.vsAtual")}`, calha - 12, fonte * 0.6, true) } : undefined}
+                data-fonte={distante ? fonteQueCabe(`↓ ${formatarBRLCanvas(Math.abs(delta), "mês")} ${t("raia.vsAtual")}`, calha - 12, fonte * 0.6, true) : undefined}
                 data-testid="delta-raia"
-                title={`Diferença do custo direto desta fase vs. o Atual: ${delta < 0 ? "↓ economia de" : "↑ aumento de"} ${formatarBRL(Math.abs(delta), "mês")}`}
+                title={`${t("raia.diferenca")}: ${delta < 0 ? t("delta.economia") : t("delta.aumento")} ${formatarBRL(Math.abs(delta), "mês")}`}
               >
-                {delta < 0 ? "↓" : "↑"} {formatarBRLCanvas(Math.abs(delta), "mês")} vs atual
+                {delta < 0 ? "↓" : "↑"} {formatarBRLCanvas(Math.abs(delta), "mês")} {t("raia.vsAtual")}
               </span>
             )}
             {!distante && recolhida && rollup && (
               <span className="whitespace-nowrap text-xs text-gray-500" data-testid="fase-recolhida-resumo">
-                {rollup.atividades === 1 ? "1 atividade oculta" : `${rollup.atividades} atividades ocultas`}
+                {rollup.atividades === 1 ? t("raia.umaOculta") : t("raia.variasOcultas", { n: rollup.atividades })}
               </span>
             )}
             {!distante && !rollup && (
               <span className="whitespace-nowrap text-xs text-gray-500" data-testid="fase-vazia">
-                {recolhida || previa ? "fase vazia" : "fase vazia · arraste atividades para cá"}
+                {recolhida || previa ? t("raia.vazia") : t("raia.vaziaArraste")}
               </span>
             )}
           </div>
@@ -344,30 +348,30 @@ function NoElemento({
           />
           {type !== "inicio" && (
             <>
-              <Handle type="target" isConnectableStart={false} position={Position.Left} className={classeHandle} title="Entrada: solte aqui uma ligação" />
-              <Handle id={HANDLE_ENTRADA_TOPO} type="target" isConnectableStart={false} position={Position.Top} className={classeHandle} title="Entrada por cima" />
+              <Handle type="target" isConnectableStart={false} position={Position.Left} className={classeHandle} title={t("alca.entrada")} />
+              <Handle id={HANDLE_ENTRADA_TOPO} type="target" isConnectableStart={false} position={Position.Top} className={classeHandle} title={t("alca.entradaCima")} />
             </>
           )}
           {type === "subprocesso" && !data.fluxoRefId && !previa ? (
             <div className="relative w-full space-y-1 px-2"><button className="nodrag nopan relative block w-full text-left text-xs text-blue-700"
               onClick={(e) => { e.stopPropagation(); selecionar({ etapaSelecionadaId: id }); }}
-              title="Escolher fluxo no painel">
+              title={t("sub.escolherNoPainel")}>
               <TituloCanvas nome={data.label} fonte={fonteTitulo} testId="titulo-subprocesso" className="font-medium leading-snug" />
-              <span className="block underline">Escolher fluxo existente</span>
-            </button><button className="nodrag nopan block px-2 text-left text-xs text-blue-700 underline" onClick={(e) => { e.stopPropagation(); if (cliente && fluxoId) useBlueprint.getState().atualizarCliente(cliente.id, (c) => criarFluxoDoSubprocesso(c, fluxoId, nomeCenario, id)); }} title="Cria um fluxo novo, vazio, e liga a este subprocesso">Criar fluxo novo</button></div>
+              <span className="block underline">{t("sub.escolherExistente")}</span>
+            </button><button className="nodrag nopan block px-2 text-left text-xs text-blue-700 underline" onClick={(e) => { e.stopPropagation(); if (cliente && fluxoId) useBlueprint.getState().atualizarCliente(cliente.id, (c) => criarFluxoDoSubprocesso(c, fluxoId, nomeCenario, id)); }} title={t("sub.criarTitulo")}>{t("sub.criarNovo")}</button></div>
           ) : type === "subprocesso" && distante ? (
             // De longe: nome + rollup do subprocesso em fonte grande.
             // Sobreposição (tamanho do nó estável); título sem prefixo "[...]" e rollup curto, tooltip completo.
             <span
               className="absolute left-0 right-0 top-0 z-[1] min-h-full rounded-lg border-2 bg-white px-2 py-1 text-left leading-[1.3]"
               style={{ borderColor: cor }}
-              title={`Subprocesso ${data.label}${resumoRef ? ` · ${formatarBRL(resumoRef.totalMensal, "mês")}${incompletasRef > 0 ? ` (subestimado: ${plural(incompletasRef, "atividade incompleta", "atividades incompletas")})` : ""}` : " · sem fluxo apontado"}`}
+              title={`${t("elemento.subprocesso")} ${data.label}${resumoRef ? ` · ${formatarBRL(resumoRef.totalMensal, "mês")}${incompletasRef > 0 ? ` (${t("sub.subestimado")}: ${plural(incompletasRef, t("sub.atividadeIncompleta"), t("sub.atividadesIncompletas"))})` : ""}` : ` · ${t("sub.semFluxo")}`}`}
             >
               <TituloCanvas nome={data.label} testId="titulo-subprocesso" fonte={fonteTitulo} className="font-semibold leading-[1.3] tracking-tight" />
               {resumoRef && (
                 <span className="block whitespace-nowrap font-medium text-gray-600 tabular-nums" style={{ fontSize: fonteValorDistante(fonteTitulo) }} data-testid="rollup-subprocesso">
                   {formatarBRLCanvas(resumoRef.totalMensal)}
-                  <span className="font-normal text-gray-500" style={{ fontSize: Math.round(fonteValorDistante(fonteTitulo) * 0.6) }}>/mês</span>
+                  <span className="font-normal text-gray-500" style={{ fontSize: Math.round(fonteValorDistante(fonteTitulo) * 0.6) }}>{t("unidade.porMes")}</span>
                   {incompletasRef > 0 ? " *" : ""}
                 </span>
               )}
@@ -397,17 +401,17 @@ function NoElemento({
                     abrir();
                   }}
                   disabled={!podeAbrir}
-                  aria-label={`Abrir subprocesso ${data.label}`}
-                  title={podeAbrir ? `Abrir o fluxo "${ref?.nome}"` : "Escolha um fluxo válido no painel para abrir"}
+                  aria-label={`${t("sub.abrirAria")} ${data.label}`}
+                  title={podeAbrir ? t("sub.abrirFluxo", { nome: ref?.nome ?? "" }) : t("sub.escolhaValido")}
                 >
-                  <span className="block text-micro">Subprocesso · {ref?.nome}</span>
-                  Abrir
+                  <span className="block text-micro">{t("elemento.subprocesso")} · {ref?.nome}</span>
+                  {t("sub.abrir")}
                   {resumoRef && (
                     <small className="block font-normal text-gray-500 tabular-nums" data-testid="rollup-subprocesso">
                       {formatarBRLCanvas(resumoRef.totalMensal)}
-                      /mês · {formatarDuracao(resumoRef.cicloMinutos)}
+                      {t("unidade.porMes")} · {formatarDuracao(resumoRef.cicloMinutos)}
                       {incompletasRef > 0 && (
-                        <span className="ml-0.5" aria-label={`${plural(incompletasRef, "atividade incompleta", "atividades incompletas")} no subprocesso`} title="Valor subestimado: há atividades incompletas">*</span>
+                        <span className="ml-0.5" aria-label={`${plural(incompletasRef, t("sub.atividadeIncompleta"), t("sub.atividadesIncompletas"))} ${t("sub.noSubprocesso")}`} title={t("sub.subestimadoTitulo")}>*</span>
                       )}
                     </small>
                   )}
@@ -417,8 +421,8 @@ function NoElemento({
           )}
           {type !== "fim" && (
             <>
-              <Handle type="source" position={Position.Right} className={classeHandle} title={decisao ? "Saída à direita: arraste para ligar" : "Saída: arraste para ligar a outro elemento"} />
-              <Handle id={decisao ? HANDLE_DECISAO_NAO : HANDLE_SAIDA_BAIXO} type="source" position={Position.Bottom} className={classeHandle} title={decisao ? "Saída por baixo: arraste para ligar" : "Saída por baixo"} />
+              <Handle type="source" position={Position.Right} className={classeHandle} title={decisao ? t("alca.saidaDireita") : t("alca.saida")} />
+              <Handle id={decisao ? HANDLE_DECISAO_NAO : HANDLE_SAIDA_BAIXO} type="source" position={Position.Bottom} className={classeHandle} title={decisao ? t("alca.saidaBaixoLigar") : t("alca.saidaBaixo")} />
             </>
           )}
         </>

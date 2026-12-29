@@ -1,13 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 import { consolidarCenario, estadoDadosCusto } from "../src/lib/consolidado.ts";
 import { resumoCenario } from "../src/lib/custos.ts";
 import { criarDadosExemplo } from "../src/lib/exemplo.ts";
 import type { Cenario, Cliente } from "../src/lib/tipos.ts";
 
 // Pacote (a) — 2.1 "Sem dados de custo" + completude + aviso de decisões. Só derivação: totais inalterados.
-const ler = (c: string) => readFileSync(new URL(c, import.meta.url), "utf8");
+const ler = (c: string) => expandirPtBR(readFileSync(new URL(c, import.meta.url), "utf8"));
 
 test("estadoDadosCusto: completo / sem-dados / parcial", () => {
   assert.equal(estadoDadosCusto(5, 0, 100), "completo");

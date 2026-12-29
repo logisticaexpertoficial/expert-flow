@@ -1,6 +1,7 @@
 // UX-29: busca de atividades e comandos da paleta (Ctrl/Cmd + K). Funções puras, sem tocar em dados.
 import type { ContextoCusto } from "./custos.ts";
 import { atividadesDoCenario, custoEtapa } from "./custos.ts";
+import { t as tr } from "./i18n/index.ts";
 import type { Cenario } from "./tipos.ts";
 
 export type ItemAtividade = { id: string; nome: string; cargo: string | null; mensal: number };
@@ -45,13 +46,13 @@ export function buscarAtividades(itens: ItemAtividade[], consulta: string, limit
 /** Só navegação e abertura de telas. Nenhum comando grava, exclui, envia ou publica. */
 export function comandosDisponiveis(visao: "desenho" | "comparativo" | "tabela", temProposto: boolean): Comando[] {
   const todos: Comando[] = [
-    { id: "desenho", rotulo: "Ver desenho do fluxo", palavras: "desenho canvas mapa fluxo" },
-    { id: "tabela", rotulo: "Abrir tabela de atividades", palavras: "tabela lista atividades" },
-    { id: "atual", rotulo: "Abrir cenário Atual", palavras: "atual as-is cenario" },
+    { id: "desenho", rotulo: tr("paleta.verDesenho"), palavras: "desenho canvas mapa fluxo drawing map flow" },
+    { id: "tabela", rotulo: tr("paleta.abrirTabela"), palavras: "tabela lista atividades table list activities" },
+    { id: "atual", rotulo: tr("paleta.abrirAtual"), palavras: "atual as-is cenario current scenario" },
   ];
   if (temProposto) {
-    todos.push({ id: "proposto", rotulo: "Abrir cenário Proposto", palavras: "proposto to-be cenario" });
-    todos.push({ id: "comparativo", rotulo: "Ver Atual × Proposto", palavras: "comparativo comparar economia atual proposto" });
+    todos.push({ id: "proposto", rotulo: tr("paleta.abrirProposto"), palavras: "proposto to-be cenario proposed scenario" });
+    todos.push({ id: "comparativo", rotulo: tr("paleta.verComparativo"), palavras: "comparativo comparar economia atual proposto compare savings current proposed" });
   }
   return todos.filter((c) => !(c.id === "desenho" && visao === "desenho") && !(c.id === "tabela" && visao === "tabela") && !(c.id === "comparativo" && visao === "comparativo"));
 }

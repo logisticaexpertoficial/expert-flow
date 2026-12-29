@@ -1,5 +1,6 @@
 import { custoHoraEfetivo } from "./custos.ts";
-import { formatarBRL } from "./formato.ts";
+import { brl } from "./i18n/formato.ts";
+import { t } from "./i18n/index.ts";
 import { custoRecurso, rotuloTipoRecurso, tiposDoCliente, type CustoRecurso } from "./recursos.ts";
 import type { Cargo, Cliente, EtapaData, Recurso, Sistema } from "./tipos.ts";
 
@@ -40,10 +41,10 @@ export function nivelComplexidade(total: number): NivelComplexidade {
 }
 
 export const ROTULO_NIVEL: Record<NivelComplexidade, string> = {
-  vazia: "Sem vínculos",
-  simples: "Simples",
-  moderada: "Moderada",
-  alta: "Alta",
+  get vazia() { return t("nivel.vazia"); },
+  get simples() { return t("nivel.simples"); },
+  get moderada() { return t("nivel.moderada"); },
+  get alta() { return t("nivel.alta"); },
 };
 
 export const REGRA_NIVEL = "Complexidade = nº de vínculos da caixa (cargos + equipamentos + sistemas): até 2 simples, 3–4 moderada, 5+ alta.";
@@ -90,12 +91,12 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 /** Linha de leitura imediata: "2 cargos · 1 recurso · 3 sistemas". */
 export function resumoComposicao(c: Pick<ComposicaoAtividade, "contagem">): string {
   const { gente, recursos, sistemas } = c.contagem;
-  return [plural(gente, "cargo", "cargos"), plural(recursos, "equipamento", "equipamentos"), plural(sistemas, "sistema", "sistemas")].join(" · ");
+  return [plural(gente, t("comum.cargo"), t("comum.cargos")), plural(recursos, t("comum.equipamento"), t("comum.equipamentos")), plural(sistemas, t("comum.sistema"), t("comum.sistemas"))].join(" · ");
 }
 
 /** Recurso no formato do tooltip (mantido desde a v0.5.5): "Empilhadeira (2) ≈ R$ 12.000,00/mês". */
 export function textoRecurso(r: ItemRecurso): string {
-  return `${r.recurso.nome} (${r.recurso.quantidade})${r.custo.estado === "completo" ? ` ≈ ${formatarBRL(r.custo.mensal)}/mês` : ""}`;
+  return `${r.recurso.nome} (${r.recurso.quantidade})${r.custo.estado === "completo" ? ` ≈ ${brl(r.custo.mensal)}${t("unidade.porMes")}` : ""}`;
 }
 
 /**
@@ -105,10 +106,10 @@ export function textoRecurso(r: ItemRecurso): string {
 export function tooltipComposicao(nome: string, c: ComposicaoAtividade): string {
   const linhas = [nome, resumoComposicao(c)];
   if (c.gente.length)
-    linhas.push(`Gente: ${c.gente.map((g) => (g.papel === "responsavel" ? `${g.cargo.nome} (responsável)` : g.cargo.nome)).join(", ")}`);
-  if (c.recursos.length) linhas.push(`Equipamentos: ${c.recursos.map(textoRecurso).join(", ")} (custo conta 1× no total do fluxo)`);
-  if (c.sistemas.length) linhas.push(`Sistemas: ${c.sistemas.map((s) => s.nome).join(", ")}`);
-  linhas.push("(clique: composição no painel · duplo clique: edição rápida)");
+    linhas.push(`${t("composicao.gente")}: ${c.gente.map((g) => (g.papel === "responsavel" ? `${g.cargo.nome} (${t("composicao.responsavel")})` : g.cargo.nome)).join(", ")}`);
+  if (c.recursos.length) linhas.push(`${t("composicao.equipamentos")}: ${c.recursos.map(textoRecurso).join(", ")} (${t("composicao.contaUmaVez")})`);
+  if (c.sistemas.length) linhas.push(`${t("card.sistemas")}: ${c.sistemas.map((s) => s.nome).join(", ")}`);
+  linhas.push(t("composicao.dicaClique"));
   return linhas.join("\n");
 }
 

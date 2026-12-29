@@ -4,17 +4,22 @@ import { Compartilhado as ContextoCompartilhado } from "@/components/VisorDesenh
 // Visão compartilhada SOMENTE LEITURA (F2). Não importa store, storage nem IndexedDB:
 // o pacote vem do fragmento da URL (#p=...) ou de um arquivo .obp e vive só na memória da aba.
 
-import { arquivoExcedeLimite, ERRO_TAMANHO } from "@/lib/limitesEntrada";
+import { arquivoExcedeLimite } from "@/lib/limitesEntrada";
 
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/components/IdiomaProvider";
 import RelatorioConsultoria from "@/components/RelatorioConsultoria";
 import RelatorioHoras from "@/components/RelatorioHoras";
+import SeletorIdioma from "@/components/SeletorIdioma";
+import TextoRico from "@/components/TextoRico";
 import { codigoDoHash, decodificarPacote, lerPacoteTexto, type Compartilhado } from "@/lib/compartilhar";
-import { formatarData } from "@/lib/formato";
+import { dataLocal } from "@/lib/i18n/formato";
+import { t as tr } from "@/lib/i18n";
 
 type Estado = { tipo: "carregando" } | { tipo: "vazio" } | { tipo: "erro"; erros: string[] } | { tipo: "ok"; valor: Compartilhado; origem: "arquivo" | "link" };
 
 export default function PaginaCompartilhar() {
+  const { t, idioma } = useI18n();
   const [estado, setEstado] = useState<Estado>({ tipo: "carregando" });
   const arquivo = useRef<HTMLInputElement>(null);
 
@@ -52,7 +57,7 @@ export default function PaginaCompartilhar() {
 
   async function abrirArquivo(f: File | undefined) {
     if (!f) return;
-    if (arquivoExcedeLimite(f)) { setEstado({ tipo: "erro", erros: [ERRO_TAMANHO] }); return; }
+    if (arquivoExcedeLimite(f)) { setEstado({ tipo: "erro", erros: [tr("erro.tamanho")] }); return; }
     const r = lerPacoteTexto(await f.text());
     // Arquivo aberto: limpa o hash para o link antigo não "voltar" num recarregar.
     if (r.ok) history.replaceState(null, "", window.location.pathname);
@@ -60,17 +65,18 @@ export default function PaginaCompartilhar() {
   }
 
   const seletor = (
-    <input ref={arquivo} type="file" accept=".obp,.json,application/json" className="hidden" aria-label="Arquivo de compartilhamento" onChange={(e) => void abrirArquivo(e.target.files?.[0])} />
+    <input ref={arquivo} type="file" accept=".obp,.json,application/json" className="hidden" aria-label={t("compartilhar.arquivo")} onChange={(e) => void abrirArquivo(e.target.files?.[0])} />
   );
 
-  if (estado.tipo === "carregando") return <main id="conteudo-principal" tabIndex={-1} className="p-8 text-gray-500">Abrindo compartilhamento…</main>;
+  if (estado.tipo === "carregando") return <main id="conteudo-principal" tabIndex={-1} className="p-8 text-gray-500">{t("compartilhar.abrindo")}</main>;
 
   if (estado.tipo !== "ok") {
     return (
       <main id="conteudo-principal" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-gray-100 p-6">
         <div className="max-w-md rounded-lg bg-white p-8 text-center shadow">
+          <div className="mb-4 flex justify-center"><SeletorIdioma /></div>
           <div className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">Expert Flow</div>
-          <h1 className="mt-3 text-xl font-semibold">{estado.tipo === "erro" ? "Não foi possível abrir" : "Visão compartilhada"}</h1>
+          <h1 className="mt-3 text-xl font-semibold">{estado.tipo === "erro" ? t("compartilhar.naoAbriu") : t("compartilhar.titulo")}</h1>
           {estado.tipo === "erro" ? (
             <ul className="mt-3 text-sm text-red-700" data-testid="erro-compartilhamento">
               {estado.erros.slice(0, 3).map((e) => (
@@ -78,11 +84,11 @@ export default function PaginaCompartilhar() {
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-slate-600">Abra o link recebido do consultor ou o arquivo <strong>.obp</strong> para ver o fluxo Atual × Proposto com custos em R$ ou só em horas, conforme o modo escolhido. Nada é salvo neste navegador.</p>
+            <p className="mt-3 text-sm text-slate-600"><TextoRico texto={t("compartilhar.explica")} /></p>
           )}
-          <p className="mt-2 text-sm text-slate-700">Peça ao consultor para reenviar.</p>
+          <p className="mt-2 text-sm text-slate-700">{t("compartilhar.reenviar")}</p>
           <button onClick={() => arquivo.current?.click()} className="mt-6 rounded-md bg-blue-600 px-4 py-2 text-sm text-white shadow">
-            Abrir arquivo .obp
+            {t("compartilhar.abrirObp")}
           </button>
           {seletor}
         </div>
@@ -95,16 +101,17 @@ export default function PaginaCompartilhar() {
     <div className="min-h-screen bg-gray-100 pb-10 print:bg-white print:pb-0">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3 px-4 py-4 print:hidden">
         <span data-testid="selo-somente-leitura" className="rounded-full bg-slate-800 px-3 py-1 text-xs font-medium text-white">
-          Somente leitura
+          {t("compartilhar.somenteLeitura")}
         </span>
         <span className="mr-auto text-xs text-gray-600">
-          Compartilhado em {formatarData(new Date(pacote.geradoEm))} · nada é salvo neste navegador
+          {t("compartilhar.em", { data: dataLocal(new Date(pacote.geradoEm), idioma) })}
         </span>
+        <SeletorIdioma />
         <button onClick={() => arquivo.current?.click()} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700">
-          Abrir outro arquivo
+          {t("compartilhar.abrirOutro")}
         </button>
         <button onClick={() => window.print()} className="rounded-md bg-blue-600 px-4 py-2 text-sm text-white shadow">
-          Imprimir / Salvar PDF
+          {t("relatorio.imprimir")}
         </button>
         {seletor}
       </div>

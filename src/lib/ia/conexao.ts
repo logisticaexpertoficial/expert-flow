@@ -1,5 +1,6 @@
 // Conexão com o OpenRouter: login do próprio usuário (OAuth com PKCE), sem servidor e sem segredo no app.
 // A chave pertence à conta do usuário. Fica fora do IndexedDB: nunca entra em backup, link ou .obp.
+import { t as tr } from "../i18n/index.ts";
 
 export const ORIGEM_IA = "https://openrouter.ai";
 const CHAVE_API = "expertflow:ia:chave:v1";
@@ -40,13 +41,13 @@ export function apagarChave(a: Armazens): void {
 /** Conecta com uma chave que a pessoa já tem. Só guarda depois de o OpenRouter confirmar. Devolve o erro, ou `null`. */
 export async function conectarComChave(a: Armazens, digitada: string, lembrar: boolean, buscar: typeof fetch = fetch): Promise<string | null> {
   const chave = digitada.trim();
-  if (!/^sk-or-[\w-]{8,}$/.test(chave)) return "Cole a chave inteira do OpenRouter. Ela começa com sk-or-.";
+  if (!/^sk-or-[\w-]{8,}$/.test(chave)) return tr("iaErro.chaveIncompleta");
   try {
     const r = await buscar(`${ORIGEM_IA}/api/v1/key`, { headers: { Authorization: `Bearer ${chave}` } });
-    if (r.status === 401 || r.status === 403) return "O OpenRouter recusou esta chave. Confira se ela está ativa.";
-    if (!r.ok) return "O OpenRouter não respondeu direito. Tente de novo em um minuto.";
+    if (r.status === 401 || r.status === 403) return tr("iaErro.chaveRecusada");
+    if (!r.ok) return tr("iaErro.semResposta");
   } catch {
-    return "Não foi possível falar com o OpenRouter. Confira a internet e tente de novo.";
+    return tr("iaErro.semRede");
   }
   apagarChave(a);
   (lembrar ? a.local : a.sessao).setItem(CHAVE_API, chave);
@@ -87,8 +88,8 @@ export async function concluirLogin(a: Armazens, parametros: URLSearchParams, bu
   const codigo = parametros.get("code");
   if (!codigo) return { situacao: "cancelada", texto: p.texto };
   // O OpenRouter devolve o `state` em todo login autorizado: sem ele, ou com outro, a volta não é a que pedimos.
-  if (parametros.get("state") !== p.estado) return falha("A resposta do login não confere com o pedido. Tente conectar de novo.");
-  if (Date.now() - p.em > VALIDADE_LOGIN_MS) return falha("O login demorou demais e expirou. Tente conectar de novo.");
+  if (parametros.get("state") !== p.estado) return falha(tr("iaErro.loginNaoConfere"));
+  if (Date.now() - p.em > VALIDADE_LOGIN_MS) return falha(tr("iaErro.loginExpirou"));
   try {
     const r = await buscar(`${ORIGEM_IA}/api/v1/auth/keys`, {
       method: "POST",
@@ -96,11 +97,11 @@ export async function concluirLogin(a: Armazens, parametros: URLSearchParams, bu
       body: JSON.stringify({ code: codigo, code_verifier: p.verificador, code_challenge_method: "S256" }),
     });
     const corpo = (await r.json()) as { key?: unknown };
-    if (!r.ok || typeof corpo.key !== "string" || !corpo.key) return falha("O OpenRouter não concluiu a conexão. Tente conectar de novo.");
+    if (!r.ok || typeof corpo.key !== "string" || !corpo.key) return falha(tr("iaErro.loginIncompleto"));
     apagarChave(a);
     (p.lembrar ? a.local : a.sessao).setItem(CHAVE_API, corpo.key);
     return { situacao: "conectada", texto: p.texto };
   } catch {
-    return falha("Não foi possível falar com o OpenRouter. Confira a internet e tente de novo.");
+    return falha(tr("iaErro.semRede"));
   }
 }

@@ -4,41 +4,49 @@
 //  - operacional: quem executa — fluxo, tempos e horas, SEM valores em R$ (visão em horas);
 //  - personalizado: parte de um modelo e liga/desliga seções.
 // Puro: só decide o que entra. Nada aqui calcula ou altera custos.
+import { t as tr } from "./i18n/index.ts";
 
 export type SecaoRelatorio = "capa" | "sumario" | "oportunidades" | "atencao" | "fluxoAtual" | "custosAtual" | "fluxoProposto" | "custosProposto" | "comparativo" | "premissas";
 export type ModeloRelatorio = "estrategico" | "tatico" | "operacional" | "personalizado";
 
-export const SECOES: { id: SecaoRelatorio; rotulo: string; precisaProposto?: boolean }[] = [
-  { id: "capa", rotulo: "Capa" },
-  { id: "sumario", rotulo: "Sumário executivo" },
-  { id: "oportunidades", rotulo: "Oportunidades priorizadas" },
-  { id: "atencao", rotulo: "Pontos de atenção" },
-  { id: "fluxoAtual", rotulo: "Fluxo atual (desenho)" },
-  { id: "custosAtual", rotulo: "Custos do cenário atual" },
-  { id: "fluxoProposto", rotulo: "Fluxo proposto (desenho)", precisaProposto: true },
-  { id: "custosProposto", rotulo: "Custos do cenário proposto", precisaProposto: true },
-  { id: "comparativo", rotulo: "Comparativo por atividade", precisaProposto: true },
-  { id: "premissas", rotulo: "Premissas e metodologia" },
+/** O rótulo é lido na hora de mostrar, no idioma ativo. */
+const secao = (id: SecaoRelatorio, precisaProposto?: boolean) => ({
+  id,
+  get rotulo(): string { return tr(`secao.${id}`); },
+  ...(precisaProposto ? { precisaProposto } : {}),
+});
+
+export const SECOES: { id: SecaoRelatorio; readonly rotulo: string; precisaProposto?: boolean }[] = [
+  secao("capa"),
+  secao("sumario"),
+  secao("oportunidades"),
+  secao("atencao"),
+  secao("fluxoAtual"),
+  secao("custosAtual"),
+  secao("fluxoProposto", true),
+  secao("custosProposto", true),
+  secao("comparativo", true),
+  secao("premissas"),
 ];
 
 export function tituloCenariosRelatorio(temProposto: boolean): string {
-  return temProposto ? "Atual × Proposto" : "Atual";
+  return temProposto ? tr("comum.atualXProposto") : tr("comum.atual");
 }
 
 export const TODAS_SECOES: SecaoRelatorio[] = SECOES.map((s) => s.id);
 
-export const ROTULO_MODELO: Record<ModeloRelatorio, string> = {
-  estrategico: "Estratégico",
-  tatico: "Tático",
-  operacional: "Operacional",
-  personalizado: "Personalizado",
+export const ROTULO_MODELO: Readonly<Record<ModeloRelatorio, string>> = {
+  get estrategico() { return tr("modeloRelatorio.estrategico"); },
+  get tatico() { return tr("modeloRelatorio.tatico"); },
+  get operacional() { return tr("modeloRelatorio.operacional"); },
+  get personalizado() { return tr("modeloRelatorio.personalizado"); },
 };
 
-export const DESCRICAO_MODELO: Record<ModeloRelatorio, string> = {
-  estrategico: "Diretoria: economia, horas liberadas, oportunidades e riscos. Enxuto, sem desenho detalhado nem R$/h por cargo.",
-  tatico: "Gerência e coordenação: o relatório completo, com fluxos, custos por atividade e comparativo.",
-  operacional: "Quem executa: fluxo, tempos e horas por mês, sem nenhum valor em R$.",
-  personalizado: "Escolha as seções (parte do Tático).",
+export const DESCRICAO_MODELO: Readonly<Record<ModeloRelatorio, string>> = {
+  get estrategico() { return tr("modeloRelatorio.estrategicoTexto"); },
+  get tatico() { return tr("modeloRelatorio.taticoTexto"); },
+  get operacional() { return tr("modeloRelatorio.operacionalTexto"); },
+  get personalizado() { return tr("modeloRelatorio.personalizadoTexto"); },
 };
 
 const ESTRATEGICO: SecaoRelatorio[] = ["capa", "sumario", "oportunidades", "atencao", "premissas"];

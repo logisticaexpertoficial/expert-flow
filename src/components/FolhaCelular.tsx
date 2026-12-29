@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { foco } from "@/lib/foco";
 import { useDevolverFoco } from "./useDevolverFoco";
+import { useI18n } from "./IdiomaProvider";
 
 /** Vale só para o gesto em curso: se ele virar arrasto (sem clique), o próximo toque desarma. */
 function engolirProximoClique() {
@@ -21,6 +22,7 @@ function engolirProximoClique() {
  * Fecha no X, com Esc ou ao tocar fora.
  */
 export default function FolhaCelular({ titulo, testId, fechar, children }: { titulo: string; testId: string; fechar: () => void; children: ReactNode }) {
+  const { t } = useI18n();
   const caixa = useRef<HTMLDivElement>(null);
   useDevolverFoco();
   useEffect(() => {
@@ -55,7 +57,7 @@ export default function FolhaCelular({ titulo, testId, fechar, children }: { tit
     >
       <div className="sticky top-0 z-10 flex items-center justify-between bg-white pl-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-600">{titulo}</h2>
-        <button type="button" onClick={fechar} aria-label="Fechar detalhes do custo" className={`flex items-center justify-center rounded-md text-gray-600 ${foco}`}><X size={18} aria-hidden="true" /></button>
+        <button type="button" onClick={fechar} aria-label={t("folha.fechar")} className={`flex items-center justify-center rounded-md text-gray-600 ${foco}`}><X size={18} aria-hidden="true" /></button>
       </div>
       {children}
     </div>,

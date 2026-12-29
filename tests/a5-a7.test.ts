@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 import { formatarBRL, formatarBRLCanvas, formatarBRLCompacto, LIMITE_COMPACTO_CANVAS } from "../src/lib/formato.ts";
 
 // A5–A7 — só apresentação (conexões, formato R$ no canvas, acabamento). Modelo/cálculo intactos.
-const ler = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
+const ler = (p: string) => expandirPtBR(readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8"));
 const canvas = ler("components/WorkflowCanvas.tsx") + ler("components/ControlesCanvas.tsx");
 const ferramentas = ler("components/FerramentasCanvas.tsx");
 

@@ -4,6 +4,7 @@ import { useBlueprint } from "@/lib/store";
 import { CHAVE_ULTIMO_BACKUP, lerRegistro } from "@/lib/storage";
 import { regraBackup } from "@/lib/lembreteBackup";
 import { exportarBackupGeral } from "./exportarBackup";
+import { useI18n } from "./IdiomaProvider";
 
 export function useUltimoBackup() {
   const [ultimo, setUltimo] = useState<unknown>();
@@ -17,6 +18,7 @@ export function useUltimoBackup() {
 const CHAVE_DISPENSA = "opsbp:backup-dispensado:v1";
 
 export default function AvisoBackup() {
+  const { t } = useI18n();
   const ultimo = useUltimoBackup();
   const alterado = useBlueprint((s) => s.houveAlteracoes);
   const persistencia = useBlueprint((s) => s.persistencia);
@@ -43,9 +45,9 @@ export default function AvisoBackup() {
     }
   }, [persistenciaPendente]);
   if (!backup && !persistenciaPendente) return null;
-  return <aside aria-label="Proteção dos dados" className="border-b bg-amber-50 px-3 py-1 text-xs text-amber-950 max-sm:flex max-sm:items-center max-sm:gap-x-3 max-sm:py-0">
-    <span data-testid={backup ? "aviso-backup" : undefined}>Seus dados ficam só neste navegador. Baixe uma cópia de segurança. </span>
-    <button type="button" className="sm:mr-3 max-sm:min-w-min font-medium underline" onClick={() => { exportarBackupGeral(); setPersistenciaVista(true); }}>Exportar agora</button>
-    <button type="button" aria-label="Dispensar aviso" className="underline max-sm:ml-auto max-sm:shrink-0" onClick={() => { setDispensado(true); setPersistenciaVista(true); }}>Dispensar<span className="max-sm:hidden"> aviso</span></button>
+  return <aside aria-label={t("avisoBackup.protecao")} className="border-b bg-amber-50 px-3 py-1 text-xs text-amber-950 max-sm:flex max-sm:items-center max-sm:gap-x-3 max-sm:py-0">
+    <span data-testid={backup ? "aviso-backup" : undefined}>{t("avisoBackup.texto")} </span>
+    <button type="button" className="sm:mr-3 max-sm:min-w-min font-medium underline" onClick={() => { exportarBackupGeral(); setPersistenciaVista(true); }}>{t("avisoBackup.exportar")}</button>
+    <button type="button" aria-label={t("avisoBackup.dispensarAria")} className="underline max-sm:ml-auto max-sm:shrink-0" onClick={() => { setDispensado(true); setPersistenciaVista(true); }}>{t("avisoBackup.dispensar")}<span className="max-sm:hidden"> {t("avisoBackup.aviso")}</span></button>
   </aside>;
 }

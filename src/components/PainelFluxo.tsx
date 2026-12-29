@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { contarIncompletas, rankingCusto, resumoCenario, type ResumoCenario } from "@/lib/custos";
-import { plural, formatarBRL, formatarHoras, formatarNumero } from "@/lib/formato";
+import { plural, formatarHoras, formatarNumero } from "@/lib/formato";
+import { brl as formatarBRL } from "@/lib/i18n/formato";
+import { localizarSituacao, nomeCalculado } from "@/lib/i18n/calculo";
+import { useI18n } from "./IdiomaProvider";
 import { useBlueprint } from "@/lib/store";
 import type { Cenario, Cliente, Fluxo } from "@/lib/tipos";
 import { economiaDoProposto } from "@/lib/painel-fluxo";
@@ -11,7 +14,6 @@ import AnaliseFluxo from "./AnaliseFluxo";
 import ResumoTiposAtividade from "./ResumoTiposAtividade";
 import SugestoesAutomacao from "./SugestoesAutomacao";
 import LogoSistema from "./LogoSistema";
-import { REGRA_SUBPROCESSOS, REGRA_ANTIDUPLICIDADE, REGRA_EQUIPAMENTOS, REGRA_PESSOAS, REGRA_SISTEMAS } from "./textos";
 import { nomesOutrosFluxos, outrosFluxosPorSistema, textoCompartilhamento } from "@/lib/bloco5-painel";
 import { custoRecurso } from "@/lib/recursos";
 
@@ -29,6 +31,7 @@ export default function PainelFluxo({
   pedidoAnalise: number;
   fluxo: Fluxo;
 }) {
+  const { t } = useI18n();
   const selecionar = useBlueprint((s) => s.selecionar);
   const analise = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -47,27 +50,27 @@ export default function PainelFluxo({
   return (
     <div className="min-w-0 p-6 space-y-5 text-sm [&_h2]:break-words [&_h3]:break-words [&_summary]:break-words">
       <div>
-        <h2 className="font-semibold">Painel do fluxo</h2>
+        <h2 className="font-semibold">{t("comum.painelFluxo")}</h2>
         <div className="text-xs text-gray-500">
-          {titulo} · clique numa atividade para editar
+          {titulo} · {t("fluxoPainel.cliqueEditar")}
         </div>
       </div>
 
-      <section className="rounded-xl bg-blue-600 p-4 text-white" aria-label="Custo total mensal">
-        <div className="text-xs text-white">Total / mês</div>
+      <section className="rounded-xl bg-blue-600 p-4 text-white" aria-label={t("fluxoPainel.totalMensal")}>
+        <div className="text-xs text-white">{t("fluxoPainel.totalMes")}</div>
         <div className="mt-1 overflow-x-auto numero-heroi whitespace-nowrap">{formatarBRL(r.totalMensal)}</div>
       </section>
 
       {economia && (
         <section className={`text-xs ${economia.mensal > 0 ? "text-economia" : economia.mensal < 0 ? "text-red-700" : "text-gray-500"}`}>
-          <h3>{economia.mensal < 0 ? "Aumento com o Proposto" : "Economia com o Proposto"}</h3>
+          <h3>{economia.mensal < 0 ? t("fluxoPainel.aumento") : t("fluxoPainel.economia")}</h3>
           {/* Quebra em linhas em vez de truncar (painel estreito, valores grandes). */}
           <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-base font-semibold tabular-nums">
             <span className="whitespace-nowrap">{formatarBRL(Math.abs(economia.mensal), "mês")}</span>
-            <span className="text-xs font-normal">{economia.percentual === null ? "Percentual sem base no Atual" : `${formatarNumero(Math.abs(Math.round(economia.percentual)))}% do Atual`}</span>
+            <span className="text-xs font-normal">{economia.percentual === null ? t("fluxoPainel.semBase") : `${formatarNumero(Math.abs(Math.round(economia.percentual)))}% ${t("fluxoPainel.doAtual")}`}</span>
           </p>
           <p className="mt-1 whitespace-normal break-words leading-snug text-gray-500" data-testid="economia-legenda">
-            Comparação Atual → Proposto, incluindo subprocessos
+            {t("fluxoPainel.comparacao")}
           </p>
         </section>
       )}
@@ -76,7 +79,7 @@ export default function PainelFluxo({
         <p className="flex items-start gap-1.5 rounded-md bg-amber-50 p-2 text-xs text-amber-800 ring-1 ring-amber-200" data-testid="aviso-incompletas">
           <AlertTriangle size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
           <span>
-            Total subestimado: {plural(incompletas, "atividade sem", "atividades sem")} dados completos de custo (tempo, frequência ou custo/hora).{incompletas > r.etapasIncompletas.length && " Há pendências em subprocessos."}
+            {t("fluxoPainel.subestimado")}: {plural(incompletas, t("fluxoPainel.atividadeSem"), t("fluxoPainel.atividadesSem"))} {t("fluxoPainel.dadosCompletos")}{incompletas > r.etapasIncompletas.length && ` ${t("fluxoPainel.pendenciasSub")}`}
           </span>
         </p>
       )}
@@ -84,7 +87,7 @@ export default function PainelFluxo({
         <p className="flex items-start gap-1.5 rounded-md bg-amber-50 p-2 text-xs text-amber-800 ring-1 ring-amber-200" data-testid="aviso-equipamentos-incompletos">
           <AlertTriangle size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
           <span>
-            Total subestimado: {plural(r.recursosIncompletos.length, "equipamento sem", "equipamentos sem")} horas previstas ou custo/hora (contam R$ 0). Complete em Equipamentos.
+            {t("fluxoPainel.subestimado")}: {plural(r.recursosIncompletos.length, t("fluxoPainel.equipamentoSem"), t("fluxoPainel.equipamentosSem"))} {t("fluxoPainel.horasPrevistas")}
           </span>
         </p>
       )}
@@ -94,7 +97,7 @@ export default function PainelFluxo({
       </div>
 
       <details open className="rounded-lg border p-3">
-        <summary className="cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-blue-500">Atividades e custos</summary>
+        <summary className="cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-blue-500">{t("fluxoPainel.atividadesCustos")}</summary>
         <RankingCusto
           key={aberto}
           fluxo={fluxo}
@@ -109,7 +112,7 @@ export default function PainelFluxo({
       </details>
 
       <details ref={analise} className="rounded-lg border p-3">
-        <summary className="cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-blue-500">Análise e sugestões</summary>
+        <summary className="cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-blue-500">{t("fluxoPainel.analise")}</summary>
         <SugestoesAutomacao fluxo={fluxo} cliente={cliente} />
 
         <AnaliseFluxo cenario={cenario} cliente={cliente} compacto />
@@ -117,25 +120,25 @@ export default function PainelFluxo({
       </details>
 
       <details className="text-xs text-gray-600 rounded-lg border p-3">
-        <summary className="cursor-pointer font-medium">{r.recursosConsolidados.length > 0 ? "Pessoas, sistemas, equipamentos e indicadores" : "Pessoas, sistemas e indicadores"}</summary>
+        <summary className="cursor-pointer font-medium">{r.recursosConsolidados.length > 0 ? t("fluxoPainel.indicadoresEquip") : t("fluxoPainel.indicadores")}</summary>
         <div className="mt-3 space-y-4">
           <dl className="grid grid-cols-2 gap-3">
-            <Kpi rotulo="Total / ano" valor={formatarBRL(r.totalAnual)} />
-            <Kpi rotulo="Horas / mês" valor={formatarHoras(r.horasMes)} />
-            <Kpi rotulo="Pessoas / mês" valor={formatarBRL(r.pessoasMensal)} />
-            <Kpi rotulo="Sistemas / mês" valor={formatarBRL(r.sistemasMensal + r.usoMensal)} />
-            {r.recursosConsolidados.length > 0 && <Kpi rotulo="Equipamentos / mês" valor={formatarBRL(r.equipamentosMensal)} />}
-            <Kpi rotulo="Atividades" valor={formatarNumero(r.etapas.length)} />
+            <Kpi rotulo={t("fluxoPainel.totalAno")} valor={formatarBRL(r.totalAnual)} />
+            <Kpi rotulo={t("fluxoPainel.horasMes")} valor={formatarHoras(r.horasMes)} />
+            <Kpi rotulo={t("fluxoPainel.pessoasMes")} valor={formatarBRL(r.pessoasMensal)} />
+            <Kpi rotulo={t("fluxoPainel.sistemasMes")} valor={formatarBRL(r.sistemasMensal + r.usoMensal)} />
+            {r.recursosConsolidados.length > 0 && <Kpi rotulo={t("fluxoPainel.equipamentosMes")} valor={formatarBRL(r.equipamentosMensal)} />}
+            <Kpi rotulo={t("painel.atividades")} valor={formatarNumero(r.etapas.length)} />
           </dl>
           {r.subprocessosMensal > 0 && (
-            <p>Inclui subprocessos: {formatarBRL(r.subprocessosMensal, "mês")}</p>
+            <p>{t("fluxoPainel.incluiSub")}: {formatarBRL(r.subprocessosMensal, "mês")}</p>
           )}
           <section>
-            <h3 className="font-medium mb-1">Sistemas do fluxo</h3>
-            <p className="mb-2 text-gray-500">Mensalidade: 1× por fluxo e 1× na visão do cliente. Uso em Atual ou Proposto, incluindo subprocessos.</p>
+            <h3 className="font-medium mb-1">{t("fluxoPainel.sistemasFluxo")}</h3>
+            <p className="mb-2 text-gray-500">{t("fluxoPainel.regraMensalidade")}</p>
             {r.sistemasConsolidados.length === 0 ? (
               <p className="text-gray-500">
-                Nenhum sistema marcado nas atividades.
+                {t("fluxoPainel.nenhumSistema")}
               </p>
             ) : (
               <ul className="space-y-1">
@@ -144,7 +147,7 @@ export default function PainelFluxo({
                     <LogoSistema sistema={s} tamanho={16} />
                     <span className="min-w-0 mr-auto">
                       <span className="block break-words">{s.nome}</span>
-                      <span className="block text-gray-500" title={nomesOutrosFluxos(cliente, fluxo.id, s.id).join(", ")}>{textoCompartilhamento(compartilhados.get(s.id) ?? 0)}<span className="block">No total do cliente a mensalidade conta 1×</span></span>
+                      <span className="block text-gray-500" title={nomesOutrosFluxos(cliente, fluxo.id, s.id).join(", ")}>{textoCompartilhamento(compartilhados.get(s.id) ?? 0)}<span className="block">{t("fluxoPainel.totalClienteUmaVez")}</span></span>
                     </span>
                     <span className="whitespace-nowrap">
                       {formatarBRL(s.custoMensal, "mês")}
@@ -152,13 +155,13 @@ export default function PainelFluxo({
                   </li>
                 ))}
                 <li className="flex justify-between border-t pt-1">
-                  <span>{r.subprocessos.length > 0 ? "Mensal (1× por sistema, inclui subprocessos)" : "Mensal deste fluxo (1×)"}</span>
+                  <span>{r.subprocessos.length > 0 ? t("fluxoPainel.mensalSub") : t("fluxoPainel.mensalFluxo")}</span>
                   <span>
                     {formatarBRL(r.sistemasMensal)}
                   </span>
                 </li>
                 <li className="flex justify-between">
-                  <span>Por uso (inclui subprocessos)</span>
+                  <span>{t("fluxoPainel.porUso")}</span>
                   <span>{formatarBRL(r.usoMensal)}</span>
                 </li>
               </ul>
@@ -166,7 +169,7 @@ export default function PainelFluxo({
           </section>
           {r.recursosConsolidados.length > 0 && (
             <section data-testid="equipamentos-fluxo">
-              <h3 className="font-medium mb-1">Equipamentos do fluxo</h3>
+              <h3 className="font-medium mb-1">{t("fluxoPainel.equipamentosFluxo")}</h3>
               <ul className="space-y-1">
                 {r.recursosConsolidados.map((x) => {
                   const c = custoRecurso(x);
@@ -174,13 +177,13 @@ export default function PainelFluxo({
                     <li key={x.id} className="flex items-center gap-2" title={c.estado === "completo" ? undefined : c.texto}>
                       <span className="min-w-0 break-words [hyphens:none] mr-auto" title={x.nome}>{x.nome}</span>
                       <span className={`whitespace-nowrap tabular-nums ${c.estado === "completo" ? "" : "text-amber-700"}`}>
-                        {c.estado === "completo" ? `${formatarBRL(c.mensal, "mês")}` : "R$ 0 · incompleto"}
+                        {c.estado === "completo" ? `${formatarBRL(c.mensal, "mês")}` : `R$ 0 · ${t("lente.incompleta")}`}
                       </span>
                     </li>
                   );
                 })}
                 <li className="flex justify-between border-t pt-1">
-                  <span>{r.subprocessos.length > 0 ? "Estimado (1× por equipamento, inclui subprocessos)" : "Estimado deste fluxo (1×)"}</span>
+                  <span>{r.subprocessos.length > 0 ? t("fluxoPainel.estimadoSub") : t("fluxoPainel.estimadoFluxo")}</span>
                   <span className="tabular-nums">{formatarBRL(r.equipamentosMensal)}</span>
                 </li>
               </ul>
@@ -190,15 +193,14 @@ export default function PainelFluxo({
       </details>
 
       <details className="text-xs text-gray-600">
-        <summary className="cursor-pointer">Como calculamos</summary>
-        <p className="mt-1">{REGRA_PESSOAS}</p>
-        <p className="mt-1">{REGRA_SUBPROCESSOS}</p>
-        <p className="mt-1">{REGRA_SISTEMAS}</p>
-        <p className="mt-1">{REGRA_EQUIPAMENTOS}</p>
-        <p className="mt-1">{REGRA_ANTIDUPLICIDADE}</p>
+        <summary className="cursor-pointer">{t("fluxoPainel.comoCalculamos")}</summary>
+        <p className="mt-1">{t("regra.pessoas")}</p>
+        <p className="mt-1">{t("regra.subprocessos")}</p>
+        <p className="mt-1">{t("regra.sistemas")}</p>
+        <p className="mt-1">{t("regra.equipamentos")}</p>
+        <p className="mt-1">{t("regra.antiduplicidade")}</p>
         <p className="mt-1">
-          Total do fluxo = pessoas + sistemas por uso + sistemas mensais + equipamentos,
-          incluindo os subprocessos. O ranking compara só atividades (pessoas + uso).
+          {t("fluxoPainel.formulaTotal")}
         </p>
       </details>
     </div>
@@ -221,6 +223,7 @@ function RankingCusto({
   resumoAberto: ResumoCenario;
   onAbrir: (cenario: "atual" | "proposto", id: string) => void;
 }) {
+  const { t } = useI18n();
   const [escolha, setEscolha] = useState<"atual" | "proposto" | null>(null);
   const [todas, setTodas] = useState(false);
   const nome = fluxo.proposto ? (escolha ?? aberto) : "atual";
@@ -236,7 +239,7 @@ function RankingCusto({
     <button
       aria-pressed={nome === n}
       onClick={() => setEscolha(n)}
-      title={`Ranking do cenário ${rotulo}`}
+      title={t("fluxoPainel.rankingCenario", { cenario: rotulo })}
       className={`rounded-md px-2 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${nome === n ? "bg-white text-blue-700 font-medium shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
     >
       {rotulo}
@@ -244,43 +247,44 @@ function RankingCusto({
   );
 
   return (
-    <section className="text-xs" aria-label="Ranking de custo das atividades" data-testid="ranking-custo">
+    <section className="text-xs" aria-label={t("fluxoPainel.rankingAria")} data-testid="ranking-custo">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="font-medium text-gray-700">Ranking de custo / mês</h3>
+        <h3 className="font-medium text-gray-700">{t("fluxoPainel.ranking")}</h3>
         {fluxo.proposto && (
-          <div role="group" aria-label="Cenário do ranking" className="flex rounded-md bg-gray-100 p-0.5">
-            {aba("atual", "Atual")}
-            {aba("proposto", "Proposto")}
+          <div role="group" aria-label={t("fluxoPainel.cenarioRanking")} className="flex rounded-md bg-gray-100 p-0.5">
+            {aba("atual", t("comum.atual"))}
+            {aba("proposto", t("comum.proposto"))}
           </div>
         )}
       </div>
       {ranking.length === 0 ? (
-        <p className="text-gray-500">Nenhuma atividade ainda.</p>
+        <p className="text-gray-500">{t("fluxoPainel.nenhumaAtividade")}</p>
       ) : (
         <ol className="space-y-1.5">
           {lista.map((e, i) => {
             const sub = e.tipo === "subprocesso";
             // Atividade incompleta esconde o valor; subprocesso mostra o rollup e sinaliza se está subestimado.
             const ok = sub || e.situacao.estado === "completo";
-            const alerta = sub ? (e.incompletas > 0 ? `Subestimado: ${e.incompletas} atividade${e.incompletas > 1 ? "s" : ""} incompleta${e.incompletas > 1 ? "s" : ""} no subprocesso` : "") : e.situacao.texto;
+            const alerta = sub ? (e.incompletas > 0 ? `${t("fluxoPainel.subestimadoSub")}: ${plural(e.incompletas, t("sub.atividadeIncompleta"), t("sub.atividadesIncompletas"))} ${t("sub.noSubprocesso")}` : "") : localizarSituacao(e.situacao).texto;
+            const nomeItem = nomeCalculado(e.nome);
             return (
               <li key={e.id} data-tipo={e.tipo}>
                 <button
                   onClick={() => onAbrir(nome, e.id)}
                   title={
                     sub
-                      ? `Subprocesso "${e.nome}": total do fluxo apontado${alerta ? `. ${alerta}` : ""}`
+                      ? `${t("fluxoPainel.totalApontado", { nome: nomeItem })}${alerta ? `. ${alerta}` : ""}`
                       : ok
-                        ? `Abrir "${e.nome}"`
-                        : `${alerta} — abrir "${e.nome}" para completar`
+                        ? `${t("sub.abrir")} "${nomeItem}"`
+                        : `${alerta} — ${t("fluxoPainel.abrirCompletar", { nome: nomeItem })}`
                   }
                   className="w-full rounded-md text-left hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <div className="flex justify-between gap-2">
                     <span className="min-w-0 break-words [hyphens:none] text-gray-700">
                       <span className="tabular-nums text-gray-500">{i + 1}.</span>{" "}
-                      {sub && <span className="mr-1 rounded-md bg-gray-100 px-1 text-micro text-gray-600">Subprocesso</span>}
-                      {e.nome}
+                      {sub && <span className="mr-1 rounded-md bg-gray-100 px-1 text-micro text-gray-600">{t("elemento.subprocesso")}</span>}
+                      {nomeItem}
                     </span>
                     {ok ? (
                       <span className="flex items-center gap-1 font-medium whitespace-nowrap tabular-nums text-gray-800">
@@ -311,7 +315,7 @@ function RankingCusto({
           onClick={() => setTodas((v) => !v)}
           className="mt-2 text-blue-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         >
-          {todas ? "Mostrar só as 5 maiores" : `Ver todas (${ranking.length})`}
+          {todas ? t("fluxoPainel.so5") : `${t("fluxoPainel.verTodas")} (${ranking.length})`}
         </button>
       )}
     </section>

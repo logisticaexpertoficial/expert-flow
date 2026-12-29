@@ -3,6 +3,7 @@ import "@fontsource-variable/inter/index.css";
 import "./globals.css";
 import { DialogoProvider } from "@/components/Dialogo";
 import PularParaConteudo from "@/components/PularParaConteudo";
+import { IdiomaProvider } from "@/components/IdiomaProvider";
 
 export const metadata: Metadata = {
   title: "Expert Flow",
@@ -13,8 +14,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR">
       <body className="bg-gray-50 text-gray-900">
-        <PularParaConteudo />
-        <DialogoProvider>{children}</DialogoProvider>
+        <IdiomaProvider>
+          <PularParaConteudo />
+          <DialogoProvider>{children}</DialogoProvider>
+        </IdiomaProvider>
       </body>
     </html>
   );

@@ -16,6 +16,8 @@ import { versaoApp } from "@/lib/versao";
 import Link from "next/link";
 import MarcaConsultor from "./MarcaConsultor";
 import { useRegistros } from "@/lib/registros";
+import { useI18n } from "./IdiomaProvider";
+import SeletorIdioma from "./SeletorIdioma";
 
 
 /**
@@ -23,6 +25,7 @@ import { useRegistros } from "@/lib/registros";
  * fluxos abrem no canvas e cadastros abrem num painel lateral sobre o canvas.
  */
 export default function Sidebar({ onboardingVisivel = false }: { onboardingVisivel?: boolean }) {
+  const { t } = useI18n();
   const marca = useRegistros((s) => s.marca);
   const carregarMarca = useRegistros((s) => s.carregar);
   useEffect(() => { void carregarMarca(); }, [carregarMarca]);
@@ -68,7 +71,7 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
       className="fixed inset-0 z-30 bg-black/30 sm:hidden print:hidden"
     />
     <aside
-      aria-label="Navegação"
+      aria-label={t("sidebar.navegacao")}
       className="relative z-40 flex w-60 shrink-0 flex-col border-r bg-gray-50/60 print:hidden max-sm:fixed max-sm:inset-y-0 max-sm:left-0 max-sm:w-[min(18rem,85vw)] max-sm:overflow-y-auto max-sm:bg-white max-sm:shadow-2xl"
     >
       <div className="border-b px-2 py-2">
@@ -78,11 +81,11 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
           {/* No celular com cliente, a ajuda fica no "Mais ações" do topo (MenuCelular). */}
           <div ref={menuGeral} className={`ml-auto ${cliente ? "max-sm:hidden" : ""}`}>
             <MenuMais
-              rotulo="Mais ações"
+              rotulo={t("comum.maisAcoes")}
               testId="menu-geral"
               classeBotao="flex items-center justify-center rounded-md p-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 max-sm:h-11 max-sm:w-11"
               itens={[{
-                rotulo: "Ajuda e guias",
+                rotulo: t("comum.ajudaGuias"),
                 icone: HelpCircle,
                 onClick: () => {
                   // O item some com o menu: o foco volta ao botão "Mais ações" quando a ajuda fechar.
@@ -95,7 +98,7 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
           <button
             ref={fecharNav}
             onClick={() => definirLayout({ nav: false })}
-            aria-label="Fechar navegação"
+            aria-label={t("sidebar.fecharNav")}
             className={`rounded-md p-2 text-gray-600 hover:bg-gray-100 sm:hidden ${foco}`}
           >
             <X size={18} aria-hidden="true" />
@@ -106,17 +109,17 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
           <button
             onClick={() => abrirCadastro(setup.abaPendente)}
             data-abre-cadastro
-            title={setup.abaPendente === "gente" ? "Cadastrar cargos em Gente" : "Cadastrar sistemas em Sistemas"}
+            title={setup.abaPendente === "gente" ? t("sidebar.cadastrarCargos") : t("sidebar.cadastrarSistemas")}
             className={`ml-2 mt-0.5 rounded-md text-micro text-blue-600 hover:underline ${foco}`}
           >
-            Completar cadastro
+            {t("sidebar.completarCadastro")}
           </button>
         )}
       </div>
 
       {cliente && (
         <>
-          <nav aria-label="Seções do cliente" className="max-sm:hidden space-y-0.5 border-b px-2 py-2">
+          <nav aria-label={t("sidebar.secoesCliente")} className="max-sm:hidden space-y-0.5 border-b px-2 py-2">
             {CADASTROS.map((c) => {
               const Icone = ICONE[c.id];
               const ativo = cadastro === c.id;
@@ -127,7 +130,7 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
                   onClick={() => abrirCadastro(ativo ? null : c.id)}
                   aria-label={c.label}
                   aria-pressed={ativo}
-                  title={`${ativo ? "Fechar" : "Abrir"} ${c.label} ao lado do fluxo`}
+                  title={t(ativo ? "sidebar.fecharAoLado" : "sidebar.abrirAoLado", { nome: c.label })}
                   className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-sm ${foco} ${ativo ? "bg-blue-50 font-medium text-blue-700" : "text-gray-700 hover:bg-gray-100"}`}
                 >
                   <Icone size={15} aria-hidden="true" className={ativo ? "text-blue-600" : "text-gray-500"} />
@@ -148,12 +151,13 @@ export default function Sidebar({ onboardingVisivel = false }: { onboardingVisiv
             fecharNoCelular();
             abrirModelos(true);
           }}
-          title="PCP, expedição, inventário cíclico, devoluções e o modelo de referência de armazém — com Atual × Proposto. Nada é apagado."
+          title={t("sidebar.modelosTitulo")}
           className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 ${foco}`}
         >
-          <LayoutTemplate size={15} aria-hidden="true" className="text-gray-500" /> Modelos por área
+          <LayoutTemplate size={15} aria-hidden="true" className="text-gray-500" /> {t("sidebar.modelos")}
         </button>
-        <p className="px-2 pt-1 text-micro text-gray-600"><Link href="/" title="Ir para a página inicial" className={`rounded-md hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center ${foco}`}>Expert Flow</Link> · v{versaoApp} · PT-BR · BRL</p>
+        <SeletorIdioma className="mx-2 mt-1" />
+        <p className="px-2 pt-1 text-micro text-gray-600"><Link href="/" title={t("sidebar.irInicio")} className={`rounded-md hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center ${foco}`}>Expert Flow</Link> · v{versaoApp} · {t("sidebar.localidade")}</p>
       </div>
     </aside>
     </>

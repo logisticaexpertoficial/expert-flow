@@ -5,7 +5,9 @@ import { useDialogo } from "./Dialogo";
 
 import { useState } from "react";
 import { Wrench, Plus } from "lucide-react";
-import { plural, formatarBRL, formatarHoras, formatarNumero } from "@/lib/formato";
+import { plural, formatarHoras, formatarNumero } from "@/lib/formato";
+import { brl as formatarBRL } from "@/lib/i18n/formato";
+import { useI18n } from "./IdiomaProvider";
 import { novoId } from "@/lib/id";
 import { removerRecurso } from "@/lib/operacoes";
 import {
@@ -26,7 +28,6 @@ import {
 } from "@/lib/recursos";
 import { useBlueprint, useClienteAtual } from "@/lib/store";
 import type { Recurso } from "@/lib/tipos";
-import { REGRA_ANTIDUPLICIDADE, REGRA_EQUIPAMENTOS } from "./textos";
 import { ItemRecurso, type AcoesTipos } from "./ItemRecurso";
 
 const primario = `inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow hover:bg-blue-700 ${foco}`;
@@ -36,6 +37,7 @@ const primario = `inline-flex shrink-0 items-center justify-center gap-1.5 white
  * e custo operacional. Lista enxuta (nome, conta e custo); o editor abre no próprio item.
  */
 export default function Recursos() {
+  const { t } = useI18n();
   const { confirmar } = useDialogo();
   const cliente = useClienteAtual();
   const atualizarCliente = useBlueprint((s) => s.atualizarCliente);
@@ -72,7 +74,7 @@ export default function Recursos() {
   const acoesTipos: AcoesTipos = {
     criar: (nome) => {
       const atual = tiposDoCliente(useBlueprint.getState().dados?.clientes.find((c) => c.id === cliente.id) ?? cliente);
-      const existente = atual.find((t) => chaveNomeTipo(t.nome) === chaveNomeTipo(nome));
+      const existente = atual.find((tipo) => chaveNomeTipo(tipo.nome) === chaveNomeTipo(nome));
       const id = novoId("tipo-");
       const res = adicionarTipo(atual, id, nome);
       if (!res.ok) return existente ? { id: existente.id, existente: true } : { erro: res.erro };
@@ -85,22 +87,22 @@ export default function Recursos() {
       atualizarCliente(cliente.id, (c) => ({ ...c, tiposRecurso: res.tipos }));
       return null;
     },
-    excluir: async (t) => {
-      const n = usoTipos.get(t.id) ?? 0;
+    excluir: async (alvo) => {
+      const n = usoTipos.get(alvo.id) ?? 0;
       if (n > 0) {
         const ok = await confirmar(
-          `Excluir o tipo "${t.nome}"?\n\n${plural(n, "equipamento usa", "equipamentos usam")} este tipo e ${n === 1 ? "passa" : "passam"} para "${nomeTipo(tipos, TIPO_OUTRO)}" com a descrição "${t.nome}" — nada se perde.`,
+          `${t("recurso.excluirTipoPergunta", { nome: alvo.nome })}\n\n${plural(n, t("recurso.equipamentoUsa"), t("recurso.equipamentosUsam"))} ${t("recurso.esteTipo")} ${n === 1 ? t("recurso.passa") : t("recurso.passam")} ${t("recurso.paraOutro", { outro: nomeTipo(tipos, TIPO_OUTRO), nome: alvo.nome })}`,
         );
         if (!ok) return;
       }
-      atualizarCliente(cliente.id, (c) => excluirTipo(c, t.id));
+      atualizarCliente(cliente.id, (c) => excluirTipo(c, alvo.id));
     },
   };
 
   const remover = async (r: Recurso) => {
     const total = usos.get(r.id)!.total;
-    const aviso = total ? `\n\nEle será desmarcado de ${plural(total, "atividade", "atividades")}.` : "";
-    if (await confirmar(`Excluir o equipamento "${r.nome}"?${aviso}`)) {
+    const aviso = total ? `\n\n${t("cadastro.seraDesmarcado")} ${plural(total, t("comum.atividade"), t("comum.atividades"))}.` : "";
+    if (await confirmar(`${t("recurso.confirmarExclusao", { nome: r.nome })}${aviso}`)) {
       atualizarCliente(cliente.id, (c) => removerRecurso(c, r.id));
     }
   };
@@ -109,12 +111,12 @@ export default function Recursos() {
     <section aria-labelledby="titulo-recursos" className="p-4">
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="titulo-recursos" className="sr-only">Equipamentos</h2>
-          <p className="text-sm font-medium text-gray-900 tabular-nums">{plural(cliente.recursos.length, "equipamento", "equipamentos")}</p>
-          <p className="mt-0.5 text-xs text-gray-500">Quantos são, quantas horas trabalham e quanto custa a hora.</p>
+          <h2 id="titulo-recursos" className="sr-only">{t("composicao.equipamentos")}</h2>
+          <p className="text-sm font-medium text-gray-900 tabular-nums">{plural(cliente.recursos.length, t("comum.equipamento"), t("comum.equipamentos"))}</p>
+          <p className="mt-0.5 text-xs text-gray-500">{t("recurso.subtitulo")}</p>
         </div>
         {cliente.recursos.length > 0 && (
-          <button onClick={adicionar} className={primario}><Plus size={15} aria-hidden="true" />Adicionar equipamento</button>
+          <button onClick={adicionar} className={primario}><Plus size={15} aria-hidden="true" />{t("recurso.adicionar")}</button>
         )}
       </header>
 
@@ -123,31 +125,31 @@ export default function Recursos() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
             <Wrench size={24} aria-hidden="true" />
           </div>
-          <h3 className="font-semibold text-gray-900">Traga o chão da operação para o mapa</h3>
-          <p className="mx-auto mb-5 mt-2 max-w-sm text-sm text-gray-600">Cadastre empilhadeiras, esteiras, docas e impressoras, com horas previstas e custo/hora, e vincule-os às atividades. O custo estimado entra no total do fluxo.</p>
-          <button onClick={adicionar} className={primario}><Plus size={16} aria-hidden="true" />Adicionar equipamento</button>
+          <h3 className="font-semibold text-gray-900">{t("recurso.vazioTitulo")}</h3>
+          <p className="mx-auto mb-5 mt-2 max-w-sm text-sm text-gray-600">{t("recurso.vazioTexto")}</p>
+          <button onClick={adicionar} className={primario}><Plus size={16} aria-hidden="true" />{t("recurso.adicionar")}</button>
         </div>
       ) : (
         <>
           <div data-testid="total-equipamentos" className="mb-3 rounded-lg border border-gray-200 bg-white p-3">
-            <p className="text-xs text-gray-500">Custo estimado dos equipamentos</p>
+            <p className="text-xs text-gray-500">{t("recurso.custoEstimado")}</p>
             <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 tabular-nums">
               <span className="numero-heroi text-gray-900">{formatarBRL(resumo.custoMensal, "mês")}</span>
               <span className="text-sm text-gray-500">· {formatarBRL(resumo.custoAnual, "ano")}</span>
             </p>
             <p className="mt-1 text-xs text-gray-500 tabular-nums">
-              {plural(resumo.unidades, "unidade", "unidades")} · {formatarHoras(resumo.horasTotais)} previstas/mês
+              {plural(resumo.unidades, t("recurso.unidade"), t("recurso.unidades"))} · {formatarHoras(resumo.horasTotais)} {t("recurso.previstasMes")}
               {resumo.incompletos > 0 && (
-                <span className="text-amber-700"> · {plural(resumo.incompletos, "equipamento com dado faltando", "equipamentos com dados faltando")}</span>
+                <span className="text-amber-700"> · {plural(resumo.incompletos, t("recurso.comDadoFaltando"), t("recurso.comDadosFaltando"))}</span>
               )}
             </p>
             {semVinculo.length > 0 && (
               <p className="mt-1 text-xs text-gray-500" data-testid="aviso-sem-vinculo">
-                {formatarBRL(semVinculoMensal, "mês")} de {plural(semVinculo.length, "equipamento sem vínculo", "equipamentos sem vínculo")}: vincule a uma atividade para entrar no total do fluxo.
+                {formatarBRL(semVinculoMensal, "mês")} {t("recurso.de")} {plural(semVinculo.length, t("recurso.semVinculo"), t("recurso.variosSemVinculo"))}: {t("recurso.vincule")}
               </p>
             )}
           </div>
-          <ul aria-label="Equipamentos do cliente" className="space-y-2">
+          <ul aria-label={t("recurso.lista")} className="space-y-2">
             {cliente.recursos.map((r) => (
               <ItemRecurso
                 key={r.id}
@@ -155,7 +157,7 @@ export default function Recursos() {
                 usoTotal={usos.get(r.id)!.total}
                 usoTitulo={(() => {
                   const u = usos.get(r.id)!;
-                  return `Atual: ${formatarNumero(u.atual)} · Proposto: ${formatarNumero(u.proposto)} · ${plural(u.fluxos, "fluxo", "fluxos")}. Cada versão conta separadamente.`;
+                  return `${t("comum.atual")}: ${formatarNumero(u.atual)} · ${t("comum.proposto")}: ${formatarNumero(u.proposto)} · ${plural(u.fluxos, t("compartilhado.fluxo"), t("compartilhado.fluxos"))}. ${t("cadastro.cadaVersao")}`;
                 })()}
                 sistemas={cliente.sistemas}
                 tipos={tipos}
@@ -170,9 +172,9 @@ export default function Recursos() {
             ))}
           </ul>
           <details className="mt-4 text-xs text-gray-500">
-            <summary className={`w-fit cursor-pointer rounded-md ${foco}`}>Como os equipamentos entram na conta</summary>
-            <p className="mt-2 max-w-xl">{REGRA_EQUIPAMENTOS}</p>
-            <p className="mt-2 max-w-xl">{REGRA_ANTIDUPLICIDADE}</p>
+            <summary className={`w-fit cursor-pointer rounded-md ${foco}`}>{t("recurso.comoEntram")}</summary>
+            <p className="mt-2 max-w-xl">{t("regra.equipamentos")}</p>
+            <p className="mt-2 max-w-xl">{t("regra.antiduplicidade")}</p>
           </details>
         </>
       )}

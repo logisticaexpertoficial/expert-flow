@@ -8,8 +8,9 @@ import { resumoCenario } from "../src/lib/custos.ts";
 import { composicaoCusto, economiaDoProposto } from "../src/lib/painel-fluxo.ts";
 import { compararCenarios } from "../src/lib/comparativo.ts";
 import { subprocessosTabela } from "../src/lib/tabela.ts";
+import { expandirPtBR } from "./fontePtBR.ts";
 
-const ler = (nome: string) => readFileSync(new URL(`../src/components/${nome}.tsx`, import.meta.url), "utf8");
+const ler = (nome: string) => expandirPtBR(readFileSync(new URL(`../src/components/${nome}.tsx`, import.meta.url), "utf8"));
 
 function exemplo() {
   const cliente = criarCliente("Consolidado");

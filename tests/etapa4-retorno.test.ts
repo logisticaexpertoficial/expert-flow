@@ -10,6 +10,7 @@ import { gerarBackup, lerBackup } from "../src/lib/backup.ts";
 import { criarPacote, lerPacote } from "../src/lib/compartilhar.ts";
 import { duplicarFluxo, removerProposto } from "../src/lib/operacoes.ts";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 
 const nb = (s: string) => s.replace(/ /g, " ");
 const base = () => { const c = criarDadosExemplo().clientes[0]; return { c, f: c.fluxos[0] }; };
@@ -115,7 +116,7 @@ test("Etapa 4 payback: UI — campo só na tela do Comparativo, bloco de retorno
   assert.match(wf, /<InvestimentoUnico cliente=\{cliente\} fluxo=\{fluxo\} \/>\s*<Comparativo/);
   const rel = readFileSync("src/components/RelatorioConsultoria.tsx", "utf8");
   assert.doesNotMatch(rel, /InvestimentoUnico/, "o campo de edição não entra no relatório impresso");
-  const cmp = readFileSync("src/components/Comparativo.tsx", "utf8");
+  const cmp = expandirPtBR(readFileSync("src/components/Comparativo.tsx", "utf8"));
   assert.match(cmp, /data-testid="comparativo-retorno"/);
   assert.match(cmp, /Não considera prazo de implantação, desconto nem inflação/);
 });

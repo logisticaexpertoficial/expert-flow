@@ -1,4 +1,7 @@
-import { formatarBRL } from "@/lib/formato";
+"use client";
+
+import { brl as formatarBRL } from "@/lib/i18n/formato";
+import { useI18n } from "./IdiomaProvider";
 import { graficoCapa, proporcao } from "@/lib/graficoCapa";
 import type { ResumoCenario } from "@/lib/custos";
 
@@ -11,17 +14,18 @@ const ESPACO = 6;
 const GRUPO = 2 * ALTURA_BARRA + ESPACO + 18;
 
 export default function GraficoCapa({ atual, proposto }: { atual: ResumoCenario; proposto: ResumoCenario | null }) {
+  const { t } = useI18n();
   const g = graficoCapa(atual, proposto);
   const util = LARGURA - ROTULO - VALOR;
   const altura = g.barras.length * GRUPO;
   return (
     <figure data-testid="capa-grafico" className="mt-10 print:mt-5">
       <figcaption className="mb-2 flex items-center gap-4 text-xs text-slate-500">
-        <span className="font-semibold uppercase tracking-wider">Custo mensal</span>
-        <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-md bg-slate-400" /> Atual</span>
-        {g.temProposto && <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-md bg-blue-600" /> Proposto</span>}
+        <span className="font-semibold uppercase tracking-wider">{t("grafico.custoMensal")}</span>
+        <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-md bg-slate-400" /> {t("comum.atual")}</span>
+        {g.temProposto && <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-md bg-blue-600" /> {t("comum.proposto")}</span>}
       </figcaption>
-      <svg viewBox={`0 0 ${LARGURA} ${altura}`} width="100%" role="img" aria-label={`Custo mensal Atual${g.temProposto ? " × Proposto" : ""}: ${g.barras.map((b) => `${b.rotulo} ${formatarBRL(b.atual)}${b.proposto !== null ? ` → ${formatarBRL(b.proposto)}` : ""}`).join("; ")}`}>
+      <svg viewBox={`0 0 ${LARGURA} ${altura}`} width="100%" role="img" aria-label={`${t("grafico.custoMensal")} ${t("comum.atual")}${g.temProposto ? ` × ${t("comum.proposto")}` : ""}: ${g.barras.map((b) => `${b.rotulo} ${formatarBRL(b.atual)}${b.proposto !== null ? ` → ${formatarBRL(b.proposto)}` : ""}`).join("; ")}`}>
         {g.barras.map((b, i) => {
           const y = i * GRUPO;
           const linhas = [{ v: b.atual, cor: "#94a3b8", cen: "atual" }, ...(b.proposto !== null ? [{ v: b.proposto, cor: "#2563eb", cen: "proposto" }] : [])];
@@ -43,7 +47,7 @@ export default function GraficoCapa({ atual, proposto }: { atual: ResumoCenario;
           );
         })}
       </svg>
-      {g.incompleto && <p className="mt-1 text-xs text-amber-800">Há atividades com custo incompleto: barras subestimadas.</p>}
+      {g.incompleto && <p className="mt-1 text-xs text-amber-800">{t("grafico.incompleto")}</p>}
     </figure>
   );
 }

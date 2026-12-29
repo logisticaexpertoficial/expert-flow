@@ -1,4 +1,5 @@
 import { ehAtividade } from "./elementos.ts";
+import { t as tr, type Chave } from "./i18n/index.ts";
 import type { UsoCargo } from "./gente.ts";
 import type { Cenario, Cliente, ModoCustoRecurso, Recurso, Sistema, TipoRecurso, TipoRecursoItem } from "./tipos.ts";
 
@@ -30,6 +31,16 @@ export const TIPOS_RECURSO_PADRAO: readonly TipoRecursoItem[] = [
   { id: TIPO_OUTRO, nome: "Outro" },
 ];
 
+const CHAVE_TIPO: Record<string, Chave> = {
+  empilhadeira: "tipoRecurso.empilhadeira",
+  esteira: "tipoRecurso.esteira",
+  doca: "tipoRecurso.doca",
+  coletor: "tipoRecurso.coletor",
+  impressora: "tipoRecurso.impressora",
+  armazenagem: "tipoRecurso.armazenagem",
+  [TIPO_OUTRO]: "tipoRecurso.outro",
+};
+
 /** Compat (≤ v0.5.8): ids e rótulos dos tipos sugeridos. */
 export const TIPOS_RECURSO: TipoRecurso[] = TIPOS_RECURSO_PADRAO.map((t) => t.id);
 export const ROTULO_TIPO_RECURSO: Record<string, string> = Object.fromEntries(TIPOS_RECURSO_PADRAO.map((t) => [t.id, t.nome]));
@@ -56,7 +67,7 @@ export function tiposDoCliente(c: Pick<Cliente, "tiposRecurso"> | null | undefin
   for (const t of base) {
     if (!t || !t.id || vistos.has(t.id)) continue;
     vistos.add(t.id);
-    const item = { id: t.id, nome: t.nome.trim() || ROTULO_TIPO_RECURSO[t.id] || "Sem nome" };
+    const item = { id: t.id, nome: t.nome.trim() || ROTULO_TIPO_RECURSO[t.id] || tr("recurso.semNome") };
     if (t.id === TIPO_OUTRO) outro = item;
     else lista.push(item);
   }
@@ -66,7 +77,14 @@ export function tiposDoCliente(c: Pick<Cliente, "tiposRecurso"> | null | undefin
 
 /** Nome do tipo pelo id; id desconhecido (ex.: tipo de outro cliente) cai no rótulo sugerido ou em "Outro". */
 export function nomeTipo(tipos: TipoRecursoItem[], id: string): string {
-  return tipos.find((t) => t.id === id)?.nome ?? ROTULO_TIPO_RECURSO[id] ?? tipos.find((t) => t.id === TIPO_OUTRO)?.nome ?? "Outro";
+  return nomeExibido(id, tipos.find((t) => t.id === id)?.nome ?? ROTULO_TIPO_RECURSO[id] ?? tipos.find((t) => t.id === TIPO_OUTRO)?.nome ?? "Outro");
+}
+
+/** Nome de tipo sugerido que ninguém renomeou é texto do app e segue o idioma; o gravado continua em pt-BR. */
+function nomeExibido(id: string, nome: string): string {
+  const chave = CHAVE_TIPO[id];
+  if (chave && nome === ROTULO_TIPO_RECURSO[id]) return tr(chave);
+  return nome === "Outro" ? tr("tipoRecurso.outro") : nome;
 }
 
 /**
@@ -84,10 +102,10 @@ export function rotuloTipoRecurso(r: Pick<Recurso, "tipo" | "tipoPersonalizado">
 /** Erro de nome (vazio ou repetido) em PT-BR, ou null se o nome serve. `ignorarId` = o próprio tipo ao renomear. */
 export function erroNomeTipo(tipos: TipoRecursoItem[], nome: string, ignorarId?: string): string | null {
   const limpo = nome.trim();
-  if (!limpo) return "Dê um nome ao tipo.";
+  if (!limpo) return tr("recurso.deNomeTipo");
   const chave = chaveNomeTipo(limpo);
   const igual = tipos.find((t) => t.id !== ignorarId && chaveNomeTipo(t.nome) === chave);
-  return igual ? `Já existe o tipo “${igual.nome}”.` : null;
+  return igual ? tr("recurso.jaExiste", { nome: igual.nome }) : null;
 }
 
 export type ResultadoTipos = { ok: true; tipos: TipoRecursoItem[] } | { ok: false; erro: string };
@@ -103,7 +121,7 @@ export function adicionarTipo(tipos: TipoRecursoItem[], id: string, nome: string
 
 /** Renomeia pelo id (sugeridos inclusive). Recursos guardam o id, então todos passam a mostrar o nome novo. */
 export function renomearTipo(tipos: TipoRecursoItem[], id: string, nome: string): ResultadoTipos {
-  if (!tipos.some((t) => t.id === id)) return { ok: false, erro: "Tipo não encontrado." };
+  if (!tipos.some((t) => t.id === id)) return { ok: false, erro: tr("recurso.tipoNaoEncontrado") };
   const erro = erroNomeTipo(tipos, nome, id);
   if (erro) return { ok: false, erro };
   return { ok: true, tipos: tipos.map((t) => (t.id === id ? { ...t, nome: nome.trim().slice(0, MAX_NOME_TIPO) } : t)) };
@@ -216,11 +234,11 @@ export function custoHoraRecurso(r: Pick<Recurso, "modoCusto" | "custoHora" | "c
 
 export type PendenciaRecurso = "quantidade" | "horas" | "custo" | "referencia";
 
-const TEXTO_PENDENCIA: Record<PendenciaRecurso, string> = {
-  quantidade: "quantidade",
-  horas: "horas previstas",
-  custo: "custo",
-  referencia: "horas de referência > 0",
+const TEXTO_PENDENCIA: Record<PendenciaRecurso, Chave> = {
+  quantidade: "recurso.falta.quantidade",
+  horas: "recurso.falta.horas",
+  custo: "recurso.falta.custo",
+  referencia: "recurso.falta.referencia",
 };
 
 export type CustoRecurso = {
@@ -256,8 +274,8 @@ export function custoRecurso(r: Recurso): CustoRecurso {
   const vazio = horasPrevistas === 0 && ch.problema === "sem-custo";
   const estado = faltando.length === 0 ? "completo" : vazio ? "vazio" : "incompleto";
   const ref = r.modoCusto === "mensal" && typeof r.horasReferencia === "number" && r.horasReferencia > 0 ? r.horasReferencia : null;
-  const lista = faltando.map((p) => TEXTO_PENDENCIA[p]);
-  const juntar = lista.length <= 1 ? (lista[0] ?? "") : `${lista.slice(0, -1).join(", ")} e ${lista[lista.length - 1]}`;
+  const lista = faltando.map((p) => tr(TEXTO_PENDENCIA[p]));
+  const juntar = lista.length <= 1 ? (lista[0] ?? "") : `${lista.slice(0, -1).join(", ")} ${tr("comum.e")} ${lista[lista.length - 1]}`;
   return {
     id: r.id,
     quantidade,
@@ -269,7 +287,7 @@ export function custoRecurso(r: Recurso): CustoRecurso {
     utilizacao: ref !== null && horasPrevistas > 0 ? horasPrevistas / ref : null,
     estado,
     faltando,
-    texto: estado === "completo" ? "" : estado === "vazio" ? "Sem horas e sem custo" : `Falta ${juntar}`,
+    texto: estado === "completo" ? "" : estado === "vazio" ? tr("recurso.semHorasCusto") : tr("custo.faltaLista", { lista: juntar }),
   };
 }
 

@@ -1,12 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { expandirPtBR } from "./fontePtBR.ts";
 
 // B1–B8 — painel lateral da atividade: só apresentação (sem mudar modelo/cálculo).
-const painel = readFileSync(new URL("../src/components/PainelEtapa.tsx", import.meta.url), "utf8");
-const comp = readFileSync(new URL("../src/components/VinculosAtividade.tsx", import.meta.url), "utf8");
-const taxa = readFileSync(new URL("../src/components/TaxaDaAtividade.tsx", import.meta.url), "utf8");
-const dica = readFileSync(new URL("../src/components/Dica.tsx", import.meta.url), "utf8");
+const ler = (nome: string) => expandirPtBR(readFileSync(new URL(`../src/components/${nome}.tsx`, import.meta.url), "utf8"));
+const painel = ler("PainelEtapa");
+const comp = ler("VinculosAtividade");
+const taxa = ler("TaxaDaAtividade");
+const dica = ler("Dica");
 
 test("ordem do painel: nome → tempo e vezes → quem faz e com o quê → custo/hora → custo", () => {
   const atividade = painel.slice(painel.indexOf("const comp = composicaoAtividade"));
@@ -17,7 +19,7 @@ test("ordem do painel: nome → tempo e vezes → quem faz e com o quê → cust
 });
 
 test("linhas na ordem da leitura; modo sempre visível; custo/hora próprio recolhido", () => {
-  assert.deepEqual([...comp.matchAll(/\{ id: "(\w+)", rotulo/g)].map((m) => m[1]), ["responsavel", "participam", "recursos", "sistemas"]);
+  assert.deepEqual([...comp.matchAll(/\{ id: "(\w+)", get rotulo/g)].map((m) => m[1]), ["responsavel", "participam", "recursos", "sistemas"]);
   assert.match(comp, /role="radiogroup" aria-label="Modo de execução"/);
   assert.doesNotMatch(comp, /<details/);
   assert.match(taxa, /<details data-testid="taxa-da-atividade"/);

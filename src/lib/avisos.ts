@@ -1,5 +1,6 @@
 import { custoHoraEfetivo } from "./custos.ts";
 import { INFO_ELEMENTO, tipoDoNo } from "./elementos.ts";
+import { t as tr } from "./i18n/index.ts";
 import { INFO_MODO } from "./modos.ts";
 import type { Cenario, Cliente, EtapaNode } from "./tipos.ts";
 
@@ -30,24 +31,24 @@ export function avisosDoCenario(cenario: Cenario, cliente: Pick<Cliente, "cargos
   const entradas = (id: string) => porDestino.get(id) ?? semLigacoes;
   const doTipo = (t: string) => elementos.filter((n) => tipoDoNo(n) === t);
 
-  if (doTipo("inicio").length === 0) avisos.push({ texto: "O fluxo não tem Início." });
-  if (doTipo("fim").length === 0) avisos.push({ texto: "O fluxo não tem Fim." });
+  if (doTipo("inicio").length === 0) avisos.push({ texto: tr("aviso.semInicio") });
+  if (doTipo("fim").length === 0) avisos.push({ texto: tr("aviso.semFim") });
 
   for (const n of elementos) {
     const tipo = tipoDoNo(n);
     const sai = saidas(n.id);
     const entra = entradas(n.id);
     if (tipo === "inicio" && sai.length === 0 && elementos.length > 1) {
-      avisos.push({ texto: `"${nome(n)}" não leva a nenhum elemento.`, elementoId: n.id });
+      avisos.push({ texto: tr("aviso.naoLeva", { nome: nome(n) }), elementoId: n.id });
     } else if (tipo === "fim" && entra.length === 0 && elementos.length > 1) {
-      avisos.push({ texto: `Nada chega ao "${nome(n)}".`, elementoId: n.id });
+      avisos.push({ texto: tr("aviso.nadaChega", { nome: nome(n) }), elementoId: n.id });
     } else if (tipo === "decisao") {
-      if (sai.length < 2) avisos.push({ texto: `Decisão "${nome(n)}" tem ${sai.length} saída(s); o normal são 2 ou mais.`, elementoId: n.id });
+      if (sai.length < 2) avisos.push({ texto: tr("aviso.decisaoSaidas", { nome: nome(n), n: sai.length }), elementoId: n.id });
       if (sai.some((e) => !e.data?.rotulo?.trim())) {
-        avisos.push({ texto: `Decisão "${nome(n)}" tem saída sem rótulo (ex.: Sim/Não).`, elementoId: n.id });
+        avisos.push({ texto: tr("aviso.decisaoSemRotulo", { nome: nome(n) }), elementoId: n.id });
       }
     } else if ((tipo === "etapa" || tipo === "subprocesso") && sai.length === 0 && entra.length === 0 && elementos.length > 1) {
-      avisos.push({ texto: `"${nome(n)}" não está ligada a nada.`, elementoId: n.id });
+      avisos.push({ texto: tr("aviso.solta", { nome: nome(n) }), elementoId: n.id });
     }
 
     if (tipo === "etapa") {
@@ -56,10 +57,10 @@ export function avisosDoCenario(cenario: Cenario, cliente: Pick<Cliente, "cargos
       // com sistema ainda a escolher; não vira pendência.
       const modoDaSugestao = d.sugestaoAplicada?.depois?.modo !== undefined && d.sugestaoAplicada.depois.modo === d.modo;
       if ((d.modo === "sistema" || d.modo === "automatica") && d.sistemaIds.length === 0 && !modoDaSugestao) {
-        avisos.push({ texto: `"${nome(n)}" é ${INFO_MODO[d.modo].rotulo}, mas não tem sistema marcado.`, elementoId: n.id });
+        avisos.push({ texto: tr("aviso.semSistema", { nome: nome(n), modo: INFO_MODO[d.modo].rotulo }), elementoId: n.id });
       }
       if (d.tempoMinutos > 0 && custoHoraEfetivo(d, cliente.cargos).origem === "sem-custo") {
-        avisos.push({ texto: `"${nome(n)}" não tem cargo nem custo/hora (pessoas contam R$ 0).`, elementoId: n.id });
+        avisos.push({ texto: tr("aviso.semCustoHora", { nome: nome(n) }), elementoId: n.id });
       }
     }
   }

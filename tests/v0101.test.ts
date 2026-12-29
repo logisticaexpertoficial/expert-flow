@@ -6,8 +6,9 @@ import { lerCampo, MAXIMO } from "../src/lib/limitesNumericos.ts";
 import { criarFluxo } from "../src/lib/operacoes.ts";
 import { criarElemento } from "../src/lib/elementos.ts";
 import { haEspacoPara, posicaoLivre, tamanhoNovo } from "../src/lib/posicaoNova.ts";
+import { expandirPtBR } from "./fontePtBR.ts";
 
-const ler = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
+const ler = (f: string) => expandirPtBR(readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8"));
 
 test("subprocesso novo nasce perto do centro da tela, sem cobrir ninguém", () => {
   const cenario = criarFluxo("F").atual;

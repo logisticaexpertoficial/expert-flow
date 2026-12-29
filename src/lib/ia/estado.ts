@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { t as tr } from "../i18n/index.ts";
 import { apagarChave, armazensDoNavegador, concluirLogin, conectarComChave, lerChave, prepararLogin } from "./conexao.ts";
 
 type EstadoIA = {
@@ -35,18 +36,18 @@ export const useIA = create<EstadoIA>((set, get) => ({
   conectar: async (texto, lembrar) => {
     const a = armazensDoNavegador();
     if (!a || !globalThis.crypto?.subtle) {
-      set({ erro: "Este navegador bloqueia o armazenamento ou a conexão segura. A IA não pode ser conectada aqui." });
+      set({ erro: tr("iaErro.navegadorBloqueia") });
       return;
     }
     try {
       window.location.assign(await prepararLogin(a, window.location.origin, texto, lembrar));
     } catch {
-      set({ erro: "Não foi possível iniciar a conexão neste navegador." });
+      set({ erro: tr("iaErro.naoIniciou") });
     }
   },
   usarChave: async (chave, lembrar) => {
     const a = armazensDoNavegador();
-    const erro = a ? await conectarComChave(a, chave, lembrar) : "Este navegador bloqueia o armazenamento. A IA não pode ser conectada aqui.";
+    const erro = a ? await conectarComChave(a, chave, lembrar) : tr("iaErro.semArmazenamento");
     set({ conectada: chaveDaIA() !== null, erro });
     return erro === null;
   },

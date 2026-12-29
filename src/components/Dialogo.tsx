@@ -1,6 +1,7 @@
 "use client";
 
 import RegistroSW from "@/components/RegistroSW";
+import { useI18n } from "@/components/IdiomaProvider";
 import { MAX_NOME } from "@/lib/limitesEntrada";
 import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
 
@@ -28,6 +29,7 @@ export function DialogoProvider({ children }: { children: React.ReactNode }) {
 }
 
 function Modal({ pedido, fechar }: { pedido: Pedido; fechar: (valor: string | null) => void }) {
+  const { t } = useI18n();
   const [valor, setValor] = useState(pedido.inicial ?? "");
   const caixa = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -50,13 +52,13 @@ function Modal({ pedido, fechar }: { pedido: Pedido; fechar: (valor: string | nu
     }}>
     <form ref={caixa} role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-mensagem"
       className="w-full max-w-md rounded-lg border bg-white p-6 shadow-2xl" onSubmit={(e) => { e.preventDefault(); if (!pedido.texto || valor.trim()) fechar(pedido.texto ? valor.trim() : "confirmado"); }}>
-      <h2 id="dialogo-titulo" className="text-lg font-semibold">{pedido.escolha?.titulo ?? (pedido.texto ? "Definir nome" : pedido.destrutivo ? "Confirmar exclusão" : "Confirmar ação")}</h2>
+      <h2 id="dialogo-titulo" className="text-lg font-semibold">{pedido.escolha?.titulo ?? (pedido.texto ? t("dialogo.definirNome") : pedido.destrutivo ? t("dialogo.confirmarExclusao") : t("dialogo.confirmarAcao"))}</h2>
       <p id="dialogo-mensagem" className="mt-3 max-h-[50vh] overflow-y-auto whitespace-pre-line break-words text-sm text-gray-600 [overflow-wrap:anywhere]">{pedido.mensagem}</p>
-      {pedido.texto && <input autoComplete="off" maxLength={MAX_NOME} aria-label="Nome" value={valor} onChange={(e) => setValor(e.target.value)} className="mt-4 w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />}
+      {pedido.texto && <input autoComplete="off" maxLength={MAX_NOME} aria-label={t("dialogo.nome")} value={valor} onChange={(e) => setValor(e.target.value)} className="mt-4 w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />}
       <div className="mt-6 flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={() => fechar(null)} className="rounded-md border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:ring-blue-500">Cancelar</button>
+        <button type="button" onClick={() => fechar(null)} className="rounded-md border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:ring-blue-500">{t("comum.cancelar")}</button>
         {pedido.escolha && <button type="button" onClick={() => fechar("alternativa")} className="rounded-md border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:ring-blue-500">{pedido.escolha.alternativa}</button>}
-        <button type="submit" disabled={pedido.texto && !valor.trim()} className={`rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-blue-500 ${pedido.destrutivo ? "bg-red-600 hover:bg-red-700" : "bg-blue-600 hover:bg-blue-700"}`}>{pedido.escolha?.principal ?? (pedido.destrutivo ? "Excluir" : "Confirmar")}</button>
+        <button type="submit" disabled={pedido.texto && !valor.trim()} className={`rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-blue-500 ${pedido.destrutivo ? "bg-red-600 hover:bg-red-700" : "bg-blue-600 hover:bg-blue-700"}`}>{pedido.escolha?.principal ?? (pedido.destrutivo ? t("comum.excluir") : t("comum.confirmar"))}</button>
       </div>
     </form>
   </div>;

@@ -10,6 +10,7 @@ import { LIMITE_ENVIO, prepararEnvio, type Envio } from "@/lib/ia/privacidade";
 import type { Organizado } from "@/lib/ia/organizar";
 import type { Cadastro } from "@/lib/rascunhoLeitura";
 import ConexaoIA, { primarioIA } from "./ConexaoIA";
+import { useI18n } from "./IdiomaProvider";
 
 const discreto = `rounded-md text-xs text-gray-600 underline underline-offset-2 hover:text-gray-900 ${foco}`;
 const secundario = `rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-800 hover:bg-gray-50 disabled:opacity-50 ${foco}`;
@@ -19,6 +20,7 @@ const secundario = `rounded-md border border-gray-300 bg-white px-3 py-1.5 text-
  * Nada sai do navegador sem a pessoa conectar a própria conta, ver o texto e confirmar cada envio.
  */
 export default function OrganizarComIA({ texto, cadastro, onTexto }: { texto: string; cadastro: Cadastro; onTexto: (t: string) => void }) {
+  const { t, idioma } = useI18n();
   const { conectada, erro, atualizar, desconectar } = useIA();
   const [envio, setEnvio] = useState<Envio | null>(null);
   const [trabalhando, setTrabalhando] = useState(false);
@@ -33,7 +35,7 @@ export default function OrganizarComIA({ texto, cadastro, onTexto }: { texto: st
 
   const enviar = async (preparado: Envio) => {
     const chave = chaveDaIA();
-    if (!chave) { desconectar("A conexão com a IA terminou. Conecte de novo."); setEnvio(null); return; }
+    if (!chave) { desconectar(t("ia.terminou")); setEnvio(null); return; }
     const controle = new AbortController();
     pedido.current = controle;
     setTrabalhando(true);
@@ -46,7 +48,7 @@ export default function OrganizarComIA({ texto, cadastro, onTexto }: { texto: st
       onTexto(r.texto);
     } catch (e) {
       if (controle.signal.aborted) return;
-      const mensagem = e instanceof ErroIA ? e.message : "Algo deu errado. Seu texto não mudou; tente de novo.";
+      const mensagem = e instanceof ErroIA ? e.message : t("ia.algoErrado");
       if (e instanceof ErroIA && e.desconectar) { desconectar(mensagem); setEnvio(null); } else setFalha(mensagem);
     } finally {
       if (pedido.current === controle) setTrabalhando(false);
@@ -57,43 +59,43 @@ export default function OrganizarComIA({ texto, cadastro, onTexto }: { texto: st
   const mensagem = falha ?? erro;
   const longo = texto.length > LIMITE_ENVIO;
   return (
-    <section aria-label="Ajuda da IA" data-testid="ia-rascunho" className="space-y-2 rounded-md bg-violet-50 p-3 text-sm text-gray-800 ring-1 ring-violet-200">
+    <section aria-label={t("ia.ajuda")} data-testid="ia-rascunho" className="space-y-2 rounded-md bg-violet-50 p-3 text-sm text-gray-800 ring-1 ring-violet-200">
       {mensagem && <p role="alert" className="text-xs font-medium text-red-700">{mensagem}</p>}
       {!conectada ? (
         <>
-          <p className="text-xs text-gray-700">Texto bagunçado? A IA separa os passos e aponta o que falta. Usa a sua conta do OpenRouter, que cobra pelo uso.</p>
+          <p className="text-xs text-gray-700">{t("ia.textoBaguncado")}</p>
           <ConexaoIA texto={texto} />
         </>
       ) : envio ? (
         <>
-          <p className="font-medium">Isto será enviado ao OpenRouter</p>
+          <p className="font-medium">{t("ia.seraEnviado")}</p>
           <pre data-testid="ia-envio" tabIndex={0} className={`max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-white p-2 font-sans text-xs ${foco}`}>{envio.texto}</pre>
           <p className="text-xs text-gray-700">
-            {envio.ocultados > 0 && `${plural(envio.ocultados, "dado foi ocultado", "dados foram ocultados")} (valores em R$, contatos ou documentos). `}
-            Vão junto os nomes dos cargos e sistemas cadastrados. Nomes de clientes e pessoas não são retirados: revise antes.
+            {envio.ocultados > 0 && `${plural(envio.ocultados, t("ia.dadoOcultado"), t("ia.dadosOcultados"))} ${t("ia.ocultadosQuais")} `}
+            {t("ia.vaoJunto")}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled={trabalhando} onClick={() => void enviar(envio)} className={primarioIA}>{trabalhando ? "Organizando…" : "Enviar"}</button>
-            <button type="button" onClick={cancelar} className={secundario}>Cancelar</button>
-            <span role="status" className="sr-only">{trabalhando ? "Organizando o texto" : ""}</span>
+            <button type="button" disabled={trabalhando} onClick={() => void enviar(envio)} className={primarioIA}>{trabalhando ? t("ia.organizando") : t("ia.enviar")}</button>
+            <button type="button" onClick={cancelar} className={secundario}>{t("comum.cancelar")}</button>
+            <span role="status" className="sr-only">{trabalhando ? t("ia.organizandoTexto") : ""}</span>
           </div>
         </>
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <button type="button" disabled={!texto.trim() || longo} onClick={() => { setFalha(null); setEnvio(prepararEnvio(texto)); }} className={primarioIA}>
-            <Sparkles size={14} aria-hidden="true" /> Organizar com IA
+            <Sparkles size={14} aria-hidden="true" /> {t("ia.organizar")}
           </button>
-          {resultado && <button type="button" onClick={() => { onTexto(resultado.original); setResultado(null); }} className={discreto}>Voltar ao meu texto</button>}
-          <button type="button" onClick={() => desconectar()} className={`${discreto} ml-auto`}>Desconectar</button>
-          {longo && <p className="basis-full text-xs text-amber-800">A IA aceita até {LIMITE_ENVIO.toLocaleString("pt-BR")} caracteres por vez.</p>}
+          {resultado && <button type="button" onClick={() => { onTexto(resultado.original); setResultado(null); }} className={discreto}>{t("ia.voltarTexto")}</button>}
+          <button type="button" onClick={() => desconectar()} className={`${discreto} ml-auto`}>{t("ia.desconectar")}</button>
+          {longo && <p className="basis-full text-xs text-amber-800">{t("ia.limite", { n: LIMITE_ENVIO.toLocaleString(idioma) })}</p>}
         </div>
       )}
       {resultado && !envio && (
         <div role="status" data-testid="ia-resultado" className="border-t border-violet-200 pt-2 text-xs">
-          <p>Texto organizado. Confira os passos antes de gerar.{resultado.removidos > 0 && ` ${plural(resultado.removidos, "informação foi descartada", "informações foram descartadas")} por não estar no seu texto.`}</p>
+          <p>{t("ia.organizado")}{resultado.removidos > 0 && ` ${plural(resultado.removidos, t("ia.descartada"), t("ia.descartadas"))} ${t("ia.porNaoEstar")}`}</p>
           {resultado.perguntas.length > 0 && (
             <>
-              <p className="mt-2 font-medium">Para completar</p>
+              <p className="mt-2 font-medium">{t("ia.completar")}</p>
               <ul className="mt-1 space-y-1">
                 {resultado.perguntas.map((q) => <li key={q} className="flex gap-1.5"><HelpCircle size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-violet-700" />{q}</li>)}
               </ul>

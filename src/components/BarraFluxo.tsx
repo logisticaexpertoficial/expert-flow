@@ -12,11 +12,13 @@ import { useBlueprint } from "@/lib/store";
 import type { Cliente, Fluxo } from "@/lib/tipos";
 import BotaoIA from "./BotaoIA";
 import CompartilharFluxo from "./CompartilharFluxo";
+import { useI18n } from "./IdiomaProvider";
 
 /**
  * Controles do fluxo na barra superior: cenário, tabela, relatório, painel e sugestões.
  */
 export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: Cliente; fluxo: Fluxo; abrirAnalise: () => void }) {
+  const { t } = useI18n();
   const origemFluxos = useBlueprint((s) => s.origemFluxos);
   const nomeCenario = useBlueprint((s) => s.cenario);
   const visao = useBlueprint((s) => s.visao);
@@ -47,13 +49,13 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
         {nomeExibicaoFluxo(limparNomeExemplo(fluxo.nome))}
       </span>
       {(fluxo.exemplo || cliente.exemplo) && <span className={temProposto ? "contents max-sm:hidden" : "contents"}><SeloExemplo /></span>}
-      <div role="group" aria-label="Cenário e comparação" className={`flex shrink-0 rounded-lg border bg-gray-100 p-0.5 ${temProposto ? "" : "max-sm:hidden"}`}>
+      <div role="group" aria-label={t("barra.cenarioComparacao")} className={`flex shrink-0 rounded-lg border bg-gray-100 p-0.5 ${temProposto ? "" : "max-sm:hidden"}`}>
         <button
           aria-pressed={visao !== "comparativo" && aberto === "atual"}
           className={botao(visao !== "comparativo" && aberto === "atual")}
           onClick={() => selecionar({ cenario: "atual", visao: visaoCenario, etapaSelecionadaId: null })}
         >
-          Atual
+          {t("comum.atual")}
         </button>
         {temProposto && (
           <button
@@ -61,7 +63,7 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
             className={botao(visao !== "comparativo" && aberto === "proposto")}
             onClick={() => selecionar({ cenario: "proposto", visao: visaoCenario, etapaSelecionadaId: null })}
           >
-            Proposto
+            {t("comum.proposto")}
           </button>
         )}
         {temProposto && (
@@ -70,8 +72,8 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
             className={botao(visao === "comparativo")}
             onClick={() => selecionar({ visao: "comparativo" })}
           >
-            <span className="sm:hidden">Comparar</span>
-            <span className="max-sm:hidden">Atual × Proposto</span>
+            <span className="sm:hidden">{t("barra.comparar")}</span>
+            <span className="max-sm:hidden">{t("comum.atualXProposto")}</span>
           </button>
         )}
       </div>
@@ -79,13 +81,13 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
         <button
           onClick={criar}
           className={`flex shrink-0 items-center gap-1 rounded-md border border-blue-200 bg-white px-2.5 py-1 text-sm max-sm:hidden font-medium text-blue-700 hover:bg-blue-50 ${foco}`}
-          title="Cria uma cópia do Atual para editar o cenário Proposto"
+          title={t("barra.criarPropostoTitulo")}
         >
-          <Plus size={14} aria-hidden="true" /> Criar proposto
+          <Plus size={14} aria-hidden="true" /> {t("proposto.criar")}
         </button>
       )}
       {disponiveis > 0 && (
-        <button type="button" aria-label={`Sugestões (${disponiveis})`} title="Abrir análise e sugestões"
+        <button type="button" aria-label={`${t("barra.sugestoes")} (${disponiveis})`} title={t("barra.abrirAnalise")}
           onClick={() => {
             selecionar({ etapaSelecionadaId: null, ...(visao === "comparativo" ? { visao: "desenho" } : {}) });
             definirLayout({ painel: true });
@@ -94,7 +96,7 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
           className={`relative flex h-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-blue-50 px-2.5 text-sm font-medium text-blue-800 hover:bg-blue-100 max-sm:h-11 max-sm:w-11 max-sm:px-0 max-[389px]:hidden ${foco}`}
         >
           <Lightbulb size={15} aria-hidden="true" />
-          <span className="max-sm:hidden"><span className="sm:max-2xl:sr-only">Sugestões </span>({disponiveis})</span>
+          <span className="max-sm:hidden"><span className="sm:max-2xl:sr-only">{t("barra.sugestoes")} </span>({disponiveis})</span>
           <span aria-hidden="true" className="absolute right-0 top-0 sm:hidden rounded-md bg-blue-50 px-0.5 text-xs font-semibold tabular-nums">{disponiveis}</span>
         </button>
       )}
@@ -104,17 +106,17 @@ export default function BarraFluxo({ cliente, fluxo, abrirAnalise }: { cliente: 
         <button
           aria-pressed={visao === "tabela"}
           onClick={() => selecionar({ visao: visao === "tabela" ? "desenho" : "tabela" })}
-          title={visao === "tabela" ? "Voltar ao desenho (a seleção é mantida)" : "Ver as atividades em tabela, com filtros e ordenação"}
+          title={visao === "tabela" ? t("barra.voltarDesenho") : t("barra.verTabela")}
           className={icone(visao === "tabela")}
         >
           {/* Abaixo de 2xl só o ícone (o nome acessível continua), para a barra não sobrepor o salvamento. */}
-          <Table2 size={15} aria-hidden="true" /> <span className="sm:max-2xl:sr-only">Tabela</span>
+          <Table2 size={15} aria-hidden="true" /> <span className="sm:max-2xl:sr-only">{t("comum.tabela")}</span>
         </button>
         <CompartilharFluxo cliente={cliente} fluxo={fluxo} classeBotao={icone(false)} />
         <button
           aria-pressed={painel}
-          aria-label={painel ? "Ocultar painel do fluxo" : "Mostrar painel do fluxo"}
-          title={`${painel ? "Ocultar" : "Mostrar"} painel do fluxo: totais, ranking e análise (atalho: ])`}
+          aria-label={painel ? t("menuCelular.ocultarPainel") : t("barra.mostrarPainel")}
+          title={painel ? t("barra.ocultarPainelTitulo") : t("barra.mostrarPainelTitulo")}
           onClick={() => alternar("painel")}
           className={icone(painel)}
         >

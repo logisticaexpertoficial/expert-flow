@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/IdiomaProvider";
 import { usePreferencias } from "@/lib/preferencias";
 
 /**
@@ -7,6 +8,7 @@ import { usePreferencias } from "@/lib/preferencias";
  * em /compartilhar o relatório vem no "#" e um href nativo apagaria os dados da tela.
  */
 export default function PularParaConteudo() {
+  const { t } = useI18n();
   return (
     <a
       href="#conteudo-principal"
@@ -21,7 +23,7 @@ export default function PularParaConteudo() {
       }}
       className="sr-only [&:not(:focus)]:fixed focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400 print:hidden"
     >
-      Pular para o conteúdo
+      {t("comum.pular")}
     </a>
   );
 }

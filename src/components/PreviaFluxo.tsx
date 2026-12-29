@@ -8,13 +8,16 @@ import { criarCacheCustosCanvas } from "@/lib/custosCanvas";
 import { situacaoCusto } from "@/lib/custos";
 import { ehAtividade, tipoDoNo, nomeadorDeConexoes } from "@/lib/elementos";
 import { rollupFases } from "@/lib/fases";
-import { formatarBRL, formatarDuracao, formatarNumero } from "@/lib/formato";
+import { formatarDuracao, formatarNumero } from "@/lib/formato";
+import { nomeCalculado } from "@/lib/i18n/calculo";
+import { brl as formatarBRL } from "@/lib/i18n/formato";
 import { passagensPorAresta } from "@/lib/handoffs";
 import { ZOOM_MINIMO } from "@/lib/lod";
 import { INFO_TIPO_ATIVIDADE, tipoAtividadeEfetivo } from "@/lib/tipoAtividade";
 import type { Cliente, Fluxo, NomeCenario } from "@/lib/tipos";
 import { arestaVisual } from "./ArestaVisual";
 import { ContextoCanvas, useTetoTitulo, type ValorCanvas } from "./ContextoCanvas";
+import { useI18n } from "./IdiomaProvider";
 import { edgeTypes, nodeTypes } from "./nosCanvas";
 import SugestoesAutomacao from "./SugestoesAutomacao";
 
@@ -25,16 +28,17 @@ function ControlesPrevia() {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
   const noMaximo = useStore((s) => s.transform[2] >= s.maxZoom);
   const noMinimo = useStore((s) => s.transform[2] <= s.minZoom);
+  const { t } = useI18n();
   const classe = "react-flow__controls-button disabled:cursor-not-allowed disabled:opacity-40";
   return (
-    <Controls showZoom={false} showFitView={false} showInteractive={false} aria-label="Navegação do desenho">
-      <button type="button" className={classe} title="Ampliar" aria-label="Ampliar" disabled={noMaximo} onClick={() => zoomIn()}>
+    <Controls showZoom={false} showFitView={false} showInteractive={false} aria-label={t("previaFluxo.navegacao")}>
+      <button type="button" className={classe} title={t("controles.ampliar")} aria-label={t("controles.ampliar")} disabled={noMaximo} onClick={() => zoomIn()}>
         <ZoomIn size={14} aria-hidden="true" />
       </button>
-      <button type="button" className={classe} title="Reduzir" aria-label="Reduzir" disabled={noMinimo} onClick={() => zoomOut()}>
+      <button type="button" className={classe} title={t("controles.reduzir")} aria-label={t("controles.reduzir")} disabled={noMinimo} onClick={() => zoomOut()}>
         <ZoomOut size={14} aria-hidden="true" />
       </button>
-      <button type="button" className={classe} title="Enquadrar fluxo" aria-label="Enquadrar fluxo" onClick={() => fitView(ENQUADRAMENTO)}>
+      <button type="button" className={classe} title={t("controles.enquadrar")} aria-label={t("controles.enquadrar")} onClick={() => fitView(ENQUADRAMENTO)}>
         <Maximize size={14} aria-hidden="true" />
       </button>
     </Controls>
@@ -48,6 +52,7 @@ export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, c
   abrirFluxo: (id: string) => void;
   criarCopia: () => void;
 }) {
+  const { t, idioma } = useI18n();
   const [atividadeId, setAtividadeId] = useState<string | null>(null);
   const [aba, setAba] = useState<"atividade" | "sugestoes">("sugestoes");
   const cenario = nomeCenario === "proposto" ? fluxo.proposto ?? fluxo.atual : fluxo.atual;
@@ -63,10 +68,11 @@ export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, c
     lenteCargoId: null,
   }), [cliente, cenario, nomeCenario, abrirFluxo, tetoTitulo]);
   const arestas = useMemo(() => {
+    void idioma; // Os nomes das ligações saem no idioma ativo.
     const passagens = passagensPorAresta(cenario, cliente.cargos);
     const nomear = nomeadorDeConexoes(cenario.nodes);
     return cenario.edges.map((e) => ({ ...arestaVisual(e, null, passagens.get(e.id)), selected: false, focusable: false, ariaLabel: nomear(e) }));
-  }, [cenario, cliente.cargos]);
+  }, [cenario, cliente.cargos, idioma]);
   const nos = useMemo(() => cenario.nodes.map((n) => ({
     ...n,
     type: tipoDoNo(n),
@@ -122,27 +128,27 @@ export default function PreviaFluxo({ cliente, fluxo, nomeCenario, abrirFluxo, c
           </ReactFlow>
         </ContextoCanvas.Provider>
       </div>
-      <aside className="flex h-2/5 min-h-0 flex-col border-t bg-white sm:h-auto sm:w-72 sm:border-l sm:border-t-0" aria-label="Painel do exemplo">
+      <aside className="flex h-2/5 min-h-0 flex-col border-t bg-white sm:h-auto sm:w-72 sm:border-l sm:border-t-0" aria-label={t("previaFluxo.painel")}>
         <div className="flex shrink-0 gap-4 border-b px-4 py-3 text-sm">
-          <button type="button" onClick={() => setAba("atividade")} aria-pressed={aba === "atividade"} className="aria-pressed:font-semibold aria-pressed:text-blue-700">Atividade</button>
-          <button type="button" onClick={() => setAba("sugestoes")} aria-pressed={aba === "sugestoes"} className="aria-pressed:font-semibold aria-pressed:text-blue-700">Sugestões</button>
+          <button type="button" onClick={() => setAba("atividade")} aria-pressed={aba === "atividade"} className="aria-pressed:font-semibold aria-pressed:text-blue-700">{t("tabela.atividade")}</button>
+          <button type="button" onClick={() => setAba("sugestoes")} aria-pressed={aba === "sugestoes"} className="aria-pressed:font-semibold aria-pressed:text-blue-700">{t("barra.sugestoes")}</button>
         </div>
         <div className="min-h-0 flex-1 overflow-auto p-4">
           {aba === "sugestoes" ? <SugestoesAutomacao fluxo={fluxo} cliente={cliente} criarCopia={criarCopia} /> : (
-            <section aria-label="Atividade em somente leitura" className="space-y-3 text-sm">
+            <section aria-label={t("previaFluxo.somenteLeituraAria")} className="space-y-3 text-sm">
               {atividade && custo ? <>
-                <p className="text-xs text-gray-500">Somente leitura</p>
-                <h3 className="font-semibold">{custo.nome}</h3>
+                <p className="text-xs text-gray-500">{t("previaFluxo.somenteLeitura")}</p>
+                <h3 className="font-semibold">{nomeCalculado(custo.nome, idioma)}</h3>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 [&_dt]:text-gray-500">
-                  <dt>Tipo</dt><dd>{INFO_TIPO_ATIVIDADE[tipoAtividadeEfetivo(atividade.data).tipo].rotulo}</dd>
-                  <dt>Cargo</dt><dd>{custo.cargoNome ?? "—"}</dd>
-                  <dt>Sistemas</dt><dd>{custo.sistemas.map((s) => s.nome).join(", ") || "—"}</dd>
-                  <dt>Equipamentos</dt><dd>{cliente.recursos.filter((r) => atividade.data.recursoIds?.includes(r.id)).map((r) => r.nome).join(", ") || "—"}</dd>
-                  <dt>Tempo</dt><dd>{custo.tempoMinutos ? formatarDuracao(custo.tempoMinutos) : "—"}</dd>
-                  <dt>Frequência</dt><dd>{custo.frequenciaMensal ? `${formatarNumero(custo.frequenciaMensal)}/mês` : "—"}</dd>
-                  <dt>Custo direto</dt><dd>{situacaoCusto(custo).estado === "completo" ? formatarBRL(custo.mensal, "mês") : "Dados pendentes"}</dd>
+                  <dt>{t("tabela.tipo")}</dt><dd>{INFO_TIPO_ATIVIDADE[tipoAtividadeEfetivo(atividade.data).tipo].rotulo}</dd>
+                  <dt>{t("card.cargo")}</dt><dd>{custo.cargoNome ?? "—"}</dd>
+                  <dt>{t("cadastro.sistemas")}</dt><dd>{custo.sistemas.map((s) => s.nome).join(", ") || "—"}</dd>
+                  <dt>{t("cadastro.equipamentos")}</dt><dd>{cliente.recursos.filter((r) => atividade.data.recursoIds?.includes(r.id)).map((r) => r.nome).join(", ") || "—"}</dd>
+                  <dt>{t("previaFluxo.tempo")}</dt><dd>{custo.tempoMinutos ? formatarDuracao(custo.tempoMinutos) : "—"}</dd>
+                  <dt>{t("consolidado.frequencia")}</dt><dd>{custo.frequenciaMensal ? `${formatarNumero(custo.frequenciaMensal)}${t("unidade.porMes")}` : "—"}</dd>
+                  <dt>{t("custo.card.rotulo")}</dt><dd>{situacaoCusto(custo).estado === "completo" ? formatarBRL(custo.mensal, "mês") : t("previaFluxo.pendentes")}</dd>
                 </dl>
-              </> : <p>Selecione uma atividade no desenho.</p>}
+              </> : <p>{t("previaFluxo.selecione")}</p>}
             </section>
           )}
         </div>

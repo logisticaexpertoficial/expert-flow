@@ -4,8 +4,9 @@ import { test } from "node:test";
 import { enquadramentoAbertura, ZOOM_ABERTURA_MINIMO, ZOOM_ABERTURA_MINIMO_CELULAR, ZOOM_MINIMO } from "../src/lib/lod.ts";
 import { diagnosticoCenario } from "../src/lib/consolidado.ts";
 import { criarDadosExemplo } from "../src/lib/exemplo.ts";
+import { expandirPtBR } from "./fontePtBR.ts";
 
-const ler = (a: string) => readFileSync(new URL(`../src/${a}`, import.meta.url), "utf8");
+const ler = (a: string) => expandirPtBR(readFileSync(new URL(`../src/${a}`, import.meta.url), "utf8"));
 
 test("UX-26: no celular o fluxo cabe na largura com zoom menor; no desktop o piso de 0,5 continua", () => {
   const lim = { x: 0, y: 0, width: 824, height: 240 };

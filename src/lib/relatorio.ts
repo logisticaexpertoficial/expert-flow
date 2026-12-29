@@ -1,7 +1,9 @@
 import { formatarBRL, plural } from "./formato.ts";
-import { formatarMeses, retornoDoInvestimento } from "./retorno.ts";
+import { mesesRetorno, pendenciasLocalizadas } from "./i18n/calculo.ts";
+import { t as tr } from "./i18n/index.ts";
+import { retornoDoInvestimento } from "./retorno.ts";
 import { compararCenarios, type Comparativo } from "./comparativo.ts";
-import { custoEtapa, pendenciasRelatorio, resumoCenario, situacaoCusto, type PendenciaRelatorio, type ResumoCenario } from "./custos.ts";
+import { custoEtapa, resumoCenario, situacaoCusto, type PendenciaRelatorio, type ResumoCenario } from "./custos.ts";
 import { oportunidades } from "./oportunidades.ts";
 import { ehAtividade } from "./elementos.ts";
 import { tipoAtividadeEfetivo } from "./tipoAtividade.ts";
@@ -69,32 +71,28 @@ export type ResumoExecutivo = {
   equipamentosSemVinculo: { nome: string; mensal: number }[];
 };
 
-/** Linhas que só aparecem quando há valor (não poluem fluxos sem subprocesso/equipamento). */
-const DETALHE_SUB = "Dos quais, em subprocessos (já incluídos, R$/mês)";
-const OPCIONAIS = new Set(["Equipamentos (R$/mês)", DETALHE_SUB]);
-
 function pendenciasSubprocessos(r: ResumoCenario, cenario: PendenciaRelatorio["cenario"]) {
   return r.subprocessos.filter((sub) => sub.incompletas > 0).map((sub) => ({
     cenario,
     nome: `Subprocesso: ${sub.nome}`,
     quantidade: sub.incompletas,
-    texto: plural(sub.incompletas, "atividade com custo incompleto", "atividades com custo incompleto"),
+    texto: plural(sub.incompletas, tr("relatorio.subIncompleta"), tr("relatorio.subIncompletas")),
   }));
 }
 
 function investimentoRelatorio(fluxo: Fluxo, comp: Comparativo | null) {
   const retorno = retornoDoInvestimento(fluxo.investimentoUnico, comp?.resultadoLiquidoMensal ?? 0);
   if (retorno.estado === "sem-investimento") {
-    return { investimentoCapa: null, premissaInvestimento: "Sem investimento de implantação informado." };
+    return { investimentoCapa: null, premissaInvestimento: tr("relatorio.semInvestimento") };
   }
   const prazo = !comp
-    ? "Crie um cenário Proposto para estimar o retorno."
+    ? tr("relatorio.investimentoSemProposto")
     : retorno.estado === "ok"
-      ? `Retorno estimado em ${formatarMeses(retorno.meses)}.`
-      : "O Proposto não reduz o custo mensal, por isso não há retorno a calcular.";
+      ? tr("relatorio.investimentoRetorno", { prazo: mesesRetorno(retorno.meses) })
+      : tr("relatorio.investimentoSemRetorno");
   return {
-    investimentoCapa: `Investimento de implantação: ${formatarBRL(retorno.investimento)}. ${prazo}`,
-    premissaInvestimento: "O investimento único é apresentado à parte dos custos recorrentes.",
+    investimentoCapa: `${tr("relatorio.investimento", { valor: formatarBRL(retorno.investimento) })} ${prazo}`,
+    premissaInvestimento: tr("relatorio.investimentoPremissa"),
   };
 }
 
@@ -109,26 +107,29 @@ export function resumoExecutivo(fluxo: Fluxo, cliente: Cliente): ResumoExecutivo
     const v = p ? f(p) : null;
     return { rotulo, formato, atual: a, proposto: v, reducao: v === null ? null : a - v, total };
   };
+  // Linhas que só aparecem quando há valor (não poluem fluxos sem subprocesso/equipamento).
+  const detalheSub = tr("relatorio.linha.subprocessos");
+  const opcionais = new Set([tr("relatorio.linha.equipamentos"), detalheSub]);
   const linhas = [
-    linha("Pessoas (R$/mês)", "brl", (r) => r.pessoasMensal),
-    linha("Uso de sistemas (R$/mês)", "brl", (r) => r.usoMensal),
-    linha("Mensalidades de sistemas (R$/mês)", "brl", (r) => r.sistemasMensal),
-    linha("Equipamentos (R$/mês)", "brl", (r) => r.equipamentosMensal),
-    linha("Total (R$/mês)", "brl", (r) => r.totalMensal, true),
-    { ...linha(DETALHE_SUB, "brl", (r) => r.subprocessosMensal), informativa: true },
-    linha("Total (R$/ano)", "brl", (r) => r.totalAnual, true),
-    linha("Horas de trabalho / mês", "horas", (r) => r.horasMes),
-    linha("Atividades manuais ou híbridas", "numero", (r) => r.etapas.filter((e) => pessoas(e.modo)).length),
-  ].filter((l) => !OPCIONAIS.has(l.rotulo) || l.atual !== 0 || (l.proposto ?? 0) !== 0);
+    linha(tr("relatorio.linha.pessoas"), "brl", (r) => r.pessoasMensal),
+    linha(tr("relatorio.linha.uso"), "brl", (r) => r.usoMensal),
+    linha(tr("relatorio.linha.mensalidades"), "brl", (r) => r.sistemasMensal),
+    linha(tr("relatorio.linha.equipamentos"), "brl", (r) => r.equipamentosMensal),
+    linha(tr("relatorio.linha.totalMes"), "brl", (r) => r.totalMensal, true),
+    { ...linha(detalheSub, "brl", (r) => r.subprocessosMensal), informativa: true },
+    linha(tr("relatorio.linha.totalAno"), "brl", (r) => r.totalAnual, true),
+    linha(tr("relatorio.linha.horas"), "horas", (r) => r.horasMes),
+    linha(tr("relatorio.linha.manuais"), "numero", (r) => r.etapas.filter((e) => pessoas(e.modo)).length),
+  ].filter((l) => !opcionais.has(l.rotulo) || l.atual !== 0 || (l.proposto ?? 0) !== 0);
 
   const manchete: Manchete = comp
     ? {
-        rotulo: comp.resultadoLiquidoMensal >= 0 ? "Economia líquida estimada" : "Custo adicional estimado",
+        rotulo: comp.resultadoLiquidoMensal >= 0 ? tr("relatorio.manchete.economia") : tr("relatorio.manchete.adicional"),
         valorAnual: Math.abs(comp.resultadoLiquidoAnual),
         valorMensal: Math.abs(comp.resultadoLiquidoMensal),
         positivo: comp.resultadoLiquidoMensal >= 0,
       }
-    : { rotulo: "Custo atual do processo", valorAnual: atual.totalAnual, valorMensal: atual.totalMensal, positivo: true };
+    : { rotulo: tr("relatorio.manchete.atual"), valorAnual: atual.totalAnual, valorMensal: atual.totalMensal, positivo: true };
 
   const porIdProposto = new Map((fluxo.proposto?.nodes ?? []).filter(ehAtividade).map((n) => [n.id, n]));
   const ops: OportunidadeRelatorio[] = oportunidades(fluxo.atual, cliente).map((o) => {
@@ -158,7 +159,7 @@ export function resumoExecutivo(fluxo: Fluxo, cliente: Cliente): ResumoExecutivo
     totalManuaisHibridas: atual.etapas.filter((e) => pessoas(e.modo)).length,
     ...investimentoRelatorio(fluxo, comp),
     pendencias: [
-      ...pendenciasRelatorio(atual, p),
+      ...pendenciasLocalizadas(atual, p),
       ...pendenciasSubprocessos(atual, "atual"),
       ...(p ? pendenciasSubprocessos(p, "proposto") : []),
     ],
@@ -181,13 +182,13 @@ function equipamentosSemVinculo(cliente: Cliente): ResumoExecutivo["equipamentos
     .flatMap((c) => c.nodes.flatMap((n) => n.data.recursoIds ?? [])));
   return (cliente.recursos ?? [])
     .filter((r) => !usados.has(r.id))
-    .map((r) => ({ nome: r.nome || "Sem nome", mensal: custoRecurso(r).mensal }))
+    .map((r) => ({ nome: r.nome || tr("recurso.semNome"), mensal: custoRecurso(r).mensal }))
     .filter((r) => r.mensal > 0);
 }
 
 export function variacaoHoras(horasLiberadas: number) {
   return {
-    rotulo: horasLiberadas < 0 ? "Horas adicionais" : "Horas liberadas",
+    rotulo: horasLiberadas < 0 ? tr("relatorio.horasAdicionais") : tr("relatorio.horasLiberadas"),
     horas: Math.abs(horasLiberadas),
   };
 }

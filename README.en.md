@@ -5,18 +5,19 @@ Português (Brasil): [README.md](README.md)
 [![CI](https://github.com/logisticaexpertoficial/expert-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/logisticaexpertoficial/expert-flow/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-A consulting tool for drawing processes, calculating costs and comparing the **Current** scenario (**Atual**) with the **Proposed** one (**Proposto**). The interface is in Brazilian Portuguese and amounts are in Brazilian reais (BRL). Everything stays in the browser, in IndexedDB, with no backend and no login.
+A consulting tool for drawing processes, calculating costs and comparing the **Current** scenario (**Atual**) with the **Proposed** one (**Proposto**). The interface is available in Brazilian Portuguese (the default) and in English, and amounts are in Brazilian reais (BRL). Everything stays in the browser, in IndexedDB, with no backend and no login.
 
 It was born in logistics, but it works for any process with people, systems and costs.
 
 **Demo:** https://flow.logisticaexpert.com.br
 
-> Because the interface is in Brazilian Portuguese, on-screen labels are quoted below in Portuguese, with an English translation next to them. The linked documentation is also in Portuguese.
+> On-screen labels are quoted below in Portuguese, the default language, with an English translation next to them. To see the interface in English, use the [language selector](#interface-language). The linked documentation is in Portuguese.
 
 ## Contents
 
 - [The problem](#the-problem)
 - [Screens and shortcuts](#screens-and-shortcuts)
+- [Interface language](#interface-language)
 - [User guides](#user-guides)
 - [Features](#features)
 - [Privacy: local-first](#privacy-local-first)
@@ -52,6 +53,15 @@ Editor shortcuts:
 No shortcut deletes or changes what is already saved.
 
 On the home page, the first button depends on the browser: when there is saved data, **Continuar meu trabalho** (Continue my work, opens `/app`) appears next to **Explorar exemplo pronto** (Explore a ready-made example), with **Começar do zero** (Start from scratch) right below. With no saved data, **Explorar exemplo pronto** and **Começar do zero** appear.
+
+## Interface language
+
+Brazilian Portuguese is the default. To use English, click **EN** in the **PT | EN** selector, found at the top of the home page, at the end of the editor's side navigation (on phones, in the **Mais ações** (More actions) menu), in the report and in the shared view.
+
+- **Saved choice**: your click is stored only in that browser and applies to every screen.
+- **Detection**: with no saved choice, a browser set to English opens in English; any other language opens in Portuguese.
+- **Currency**: amounts stay in Brazilian reais (BRL) in both languages, with no conversion.
+- **Your data**: what you type and the contents of the ready-made templates are not translated.
 
 ## User guides
 

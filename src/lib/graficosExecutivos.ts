@@ -2,7 +2,9 @@ import type { Comparativo } from "./comparativo.ts";
 import type { ContextoCusto, ResumoCenario } from "./custos.ts";
 import { tipoDoNo } from "./elementos.ts";
 import { rollupFases } from "./fases.ts";
-import { formatarMeses, retornoDoInvestimento } from "./retorno.ts";
+import { retornoDoInvestimento } from "./retorno.ts";
+import { mesesRetorno } from "./i18n/calculo.ts";
+import { t as tr } from "./i18n/index.ts";
 import type { Cenario } from "./tipos.ts";
 
 // Trabalhar em centavos evita acumular erro de ponto flutuante nos degraus.
@@ -15,10 +17,10 @@ export function dadosPonteEconomia(c: Comparativo) {
   const atual = centavos(c.atual.totalMensal);
   const proposto = centavos(c.proposto.totalMensal);
   const categorias = [
-    { nome: "Pessoas", delta: -c.economiaPessoasMensal },
-    { nome: "Uso de sistemas", delta: -c.economiaUsoMensal },
-    { nome: "Mensalidades", delta: -c.economiaSistemasMensal },
-    { nome: "Equipamentos", delta: -c.economiaEquipamentosMensal },
+    { nome: tr("grafico.pessoas"), delta: -c.economiaPessoasMensal },
+    { nome: tr("grafico.usoSistemas"), delta: -c.economiaUsoMensal },
+    { nome: tr("grafico.mensalidades"), delta: -c.economiaSistemasMensal },
+    { nome: tr("composicao.equipamentos"), delta: -c.economiaEquipamentosMensal },
   ];
   let saldo = atual;
   const degraus = categorias.map(({ nome, delta }) => {
@@ -29,7 +31,7 @@ export function dadosPonteEconomia(c: Comparativo) {
   }).filter(d => d.valor !== 0);
   const residuo = proposto - saldo;
   if (residuo !== 0) {
-    degraus.push({ nome: "Arredondamento", inicio: saldo, fim: proposto, valor: residuo });
+    degraus.push({ nome: tr("grafico.arredondamento"),inicio: saldo, fim: proposto, valor: residuo });
   }
   return { atual, degraus, proposto };
 }
@@ -39,7 +41,7 @@ export function dadosRankingEconomia(c: Comparativo) {
     .sort((a, b) => Math.abs(b.economiaMensal) - Math.abs(a.economiaMensal))
     .map(e => ({ nome: e.nome, valor: e.economiaMensal }));
   const principais = itens.slice(0, 6);
-  if (itens.length > 6) principais.push({ nome: "Demais", valor: itens.slice(6).reduce((s, e) => s + e.valor, 0) });
+  if (itens.length > 6) principais.push({ nome: tr("grafico.demais"),valor: itens.slice(6).reduce((s, e) => s + e.valor, 0) });
   return principais;
 }
 
@@ -52,16 +54,16 @@ export function dadosPayback(investimento: number | null | undefined, economiaMe
   function* pontos() {
     for (let mes = 0; mes <= ultimo; mes++) yield ponto(mes);
   }
-  return { pontos, inicio: ponto(0), fim: ponto(ultimo), retorno: { mes: r.meses, saldo: 0 }, rotulo: formatarMeses(r.meses) };
+  return { pontos, inicio: ponto(0), fim: ponto(ultimo), retorno: { mes: r.meses, saldo: 0 }, rotulo: mesesRetorno(r.meses) };
 }
 
 export function dadosComposicaoCustos(atual: ResumoCenario, proposto?: ResumoCenario | null) {
   function barra(nome: string, r: ResumoCenario) {
     const total = r.totalMensal;
     const partes = [
-      { nome: "Pessoas", valor: r.pessoasMensal },
-      { nome: "Equipamentos", valor: r.equipamentosMensal },
-      { nome: "Sistemas", valor: r.usoMensal + r.sistemasMensal },
+      { nome: tr("grafico.pessoas"), valor: r.pessoasMensal },
+      { nome: tr("composicao.equipamentos"), valor: r.equipamentosMensal },
+      { nome: tr("card.sistemas"), valor: r.usoMensal + r.sistemasMensal },
     ];
     // Mesmo arredondamento do "Custo por modo" (1 casa), para o percentual dos equipamentos ser igual nas duas
     // páginas. A sobra que fecharia 99,9% ou 100,1% vai para a maior das outras parcelas.
@@ -73,7 +75,7 @@ export function dadosComposicaoCustos(atual: ResumoCenario, proposto?: ResumoCen
     const fatias = partes.map((p, i) => ({ ...p, percentual: decimos[i] / 10 }));
     return { nome, total, fatias };
   }
-  return proposto ? [barra("Atual", atual), barra("Proposto", proposto)] : [barra("Atual", atual)];
+  return proposto ? [barra(tr("comum.atual"), atual), barra(tr("comum.proposto"), proposto)] : [barra(tr("comum.atual"), atual)];
 }
 
 export function dadosCustoPorFase(atual: Cenario, proposto: Cenario | null | undefined, ctx: ContextoCusto) {

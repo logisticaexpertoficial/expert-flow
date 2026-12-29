@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { Undo2 } from "lucide-react";
 import { useBlueprint } from "@/lib/store";
+import { useI18n } from "./IdiomaProvider";
 import type { Cliente } from "@/lib/tipos";
 
 // B8 — Aviso "Atividade excluída · Desfazer". Usa o Desfazer global (histórico) e só desfaz se nada
@@ -21,13 +22,14 @@ export function avisarExclusao(texto: string) {
 }
 
 export default function AvisoDesfazer() {
+  const { t } = useI18n();
   const aviso = useAviso((s) => s.aviso);
   const definir = useAviso((s) => s.definir);
   const clientes = useBlueprint((s) => s.dados?.clientes);
   useEffect(() => {
     if (!aviso) return;
-    const t = setTimeout(() => definir(null), 8000);
-    return () => clearTimeout(t);
+    const prazo = setTimeout(() => definir(null), 8000);
+    return () => clearTimeout(prazo);
   }, [aviso, definir]);
   // Outra mudança depois da exclusão: o botão deixaria de desfazer a exclusão — some.
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function AvisoDesfazer() {
         }}
         className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 font-medium hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
-        <Undo2 size={12} aria-hidden="true" /> Desfazer
+        <Undo2 size={12} aria-hidden="true" /> {t("comum.desfazer")}
       </button>
     </div>
   );

@@ -2,7 +2,10 @@
 
 import Comparativo from "./Comparativo";
 import { foco } from "@/lib/foco";
-import { arquivoExcedeLimite, ERRO_TAMANHO } from "@/lib/limitesEntrada";
+import { arquivoExcedeLimite } from "@/lib/limitesEntrada";
+import { brl as formatarBRL, dataLocal } from "@/lib/i18n/formato";
+import { textoModelo } from "@/lib/i18n/modelosEn";
+import { useI18n } from "./IdiomaProvider";
 
 import PreviaFluxo from "./PreviaFluxo";
 import RelatorioConsultoria from "./RelatorioConsultoria";
@@ -21,7 +24,7 @@ import {
   marcaPrecisaConfirmar,
   nomeArquivoPacoteConsultor,
 } from "@/lib/pacoteConsultor";
-import { formatarBRL, formatarData, plural } from "@/lib/formato";
+import { plural } from "@/lib/formato";
 import { clienteDeModeloUsuario, criarModeloUsuario, resumoModeloUsuario, usarModeloNoCliente, type ModeloUsuario } from "@/lib/modelosUsuario";
 import { useRegistros } from "@/lib/registros";
 import { useDialogo } from "./Dialogo";
@@ -59,6 +62,7 @@ type Aba = "prontos" | "meus";
 
 /** Modelos por área: criar cliente novo ou adicionar o fluxo ao cliente aberto. Nada é sobrescrito. */
 export default function ModelosDialog() {
+  const { t, idioma } = useI18n();
   const aberto = usePreferencias((s) => s.modelosAbertos);
   const abrirModelos = usePreferencias((s) => s.abrirModelos);
   const definirClientes = useBlueprint((s) => s.definirClientes);
@@ -129,10 +133,10 @@ export default function ModelosDialog() {
     const { cliente: c, fluxoId } = modelo;
     const existente = () => encontrarClienteDeModelo(useBlueprint.getState().dados?.clientes ?? [], c.origemModelo);
     const escolherCopia = async (salvo: Cliente) => {
-      const escolha = await escolher(`Já existe uma cópia deste modelo em “${salvo.nome}”.`, {
-        titulo: "Criar cópia",
-        principal: "Criar nova cópia",
-        alternativa: "Abrir cliente existente",
+      const escolha = await escolher(t("modelos.jaExiste", { nome: salvo.nome }), {
+        titulo: t("modelos.criarCopia"),
+        principal: t("modelos.criarNovaCopia"),
+        alternativa: t("modelos.abrirExistente"),
       });
       if (escolha === "alternativa") abrirClienteModelo(salvo, fluxoId);
       return escolha === "confirmado";
@@ -143,7 +147,7 @@ export default function ModelosDialog() {
     const base = c.nome;
     let sugestao = base;
     for (let numero = 2; nomes.has(sugestao); numero++) sugestao = `${base} (${numero})`;
-    const nome = await pedirTexto("Criar uma cópia editável deste modelo. Nome do cliente:", sugestao);
+    const nome = await pedirTexto(t("modelos.nomeCliente"), sugestao);
     if (!nome) return;
     const concorrente = salvo ? undefined : existente();
     if (concorrente && !(await escolherCopia(concorrente))) return;
@@ -163,9 +167,9 @@ export default function ModelosDialog() {
   };
   const acoes = (criar: () => Previa, rotulo: string, origem: string) => {
     const existente = encontrarClienteDeModelo(clientes ?? [], origem);
-    const acao = existente ? "Abrir cliente existente" : "Criar em novo cliente";
+    const acao = existente ? t("modelos.abrirExistente") : t("modelos.criarNovoCliente");
     return <>
-      <button onClick={() => mostrarPrevia({ ...criar(), origem })} aria-label={`Ver exemplo: ${rotulo}`} className={acaoSecundaria}>Ver exemplo</button>
+      <button onClick={() => mostrarPrevia({ ...criar(), origem })} aria-label={`${t("modelos.verExemplo")}: ${rotulo}`} className={acaoSecundaria}>{t("modelos.verExemplo")}</button>
       <button onClick={() => existente ? abrirClienteModelo(existente, "") : void copiar(criar())}
         aria-label={`${acao}: ${rotulo}`} className={acaoPrincipal}>
         {acao}
@@ -196,7 +200,7 @@ export default function ModelosDialog() {
   };
   const salvarAberto = async () => {
     if (!cliente || !fluxoAberto) return;
-    const nome = (await pedirTexto("Nome do modelo:", limparNomeExemplo(fluxoAberto.nome)))?.trim();
+    const nome = (await pedirTexto(t("modelos.nomeModelo"), limparNomeExemplo(fluxoAberto.nome)))?.trim();
     if (!nome) return;
     await salvarModelo(criarModeloUsuario(cliente, fluxoAberto.id, nome));
     setAba("meus");
@@ -206,34 +210,34 @@ export default function ModelosDialog() {
     baixarJSON(nomeArquivoPacoteConsultor(), criarPacoteConsultor(meus, marca));
     setStatusPacote({
       erro: false,
-      texto: `Pacote exportado: ${plural(meus.length, "modelo", "modelos")}${marcaPreenchida(marca) ? " + sua marca" : ""}. Importe-o em outro navegador por "Importar pacote".`,
+      texto: t("modelos.exportado", { lista: `${plural(meus.length, t("modelos.modelo"), t("modelos.modelosPlural"))}${marcaPreenchida(marca) ? ` ${t("modelos.maisMarca")}` : ""}` }),
     });
   };
   const importarArquivo = async (arquivo: File | undefined) => {
     if (!arquivo) return;
     setAba("meus");
-    if (arquivoExcedeLimite(arquivo)) return setStatusPacote({ erro: true, texto: ERRO_TAMANHO });
+    if (arquivoExcedeLimite(arquivo)) return setStatusPacote({ erro: true, texto: t("erro.tamanho") });
     const r = lerPacoteConsultor(await arquivo.text());
     if (!r.ok) return setStatusPacote({ erro: true, texto: r.erros.join(" ") });
     const p = r.valor;
     let trocar = marcaPreenchida(p.marca);
     if (marcaPrecisaConfirmar(marca, p.marca))
       trocar = await confirmar(
-        `O pacote traz outra marca (${p.marca.nome || p.marca.empresa || "sem nome"}). Substituir a sua marca atual (${marca.nome || marca.empresa || "sem nome"})?`,
+        t("modelos.outraMarca", { nova: p.marca.nome || p.marca.empresa || t("modelos.semNome"), atual: marca.nome || marca.empresa || t("modelos.semNome") }),
         false,
       );
     const s = await importarPacote(p, trocar);
-    if (!s.ok) return setStatusPacote({ erro: true, texto: "Não foi possível gravar o pacote neste navegador. Nada foi alterado." });
+    if (!s.ok) return setStatusPacote({ erro: true, texto: t("modelos.falhaGravar") });
     const partes = [
-      s.novos ? `${plural(s.novos, "modelo novo", "modelos novos")}` : "nenhum modelo novo",
-      s.repetidos ? `${plural(s.repetidos, "já existia", "já existiam")}` : "",
-      s.marcaTrocada ? "marca atualizada" : marcaPreenchida(p.marca) ? "marca mantida" : "",
-      p.descartados ? `${plural(p.descartados, "modelo inválido ignorado", "modelos inválidos ignorados")}` : "",
+      s.novos ? plural(s.novos, t("modelos.novo"), t("modelos.novos")) : t("modelos.nenhumNovo"),
+      s.repetidos ? plural(s.repetidos, t("modelos.jaExistia"), t("modelos.jaExistiam")) : "",
+      s.marcaTrocada ? t("modelos.marcaAtualizada") : marcaPreenchida(p.marca) ? t("modelos.marcaMantida") : "",
+      p.descartados ? plural(p.descartados, t("modelos.invalido"), t("modelos.invalidos")) : "",
     ].filter(Boolean);
-    setStatusPacote({ erro: false, texto: `Pacote importado: ${partes.join(" · ")}.` });
+    setStatusPacote({ erro: false, texto: t("modelos.importado", { lista: partes.join(" · ") }) });
   };
   const remover = async (m: ModeloUsuario) => {
-    if (await confirmar(`Excluir o modelo "${m.nome}"?\n\nFluxos já criados a partir dele não mudam.`)) await removerModelo(m.id);
+    if (await confirmar(t("modelos.confirmarExcluir", { nome: m.nome }))) await removerModelo(m.id);
   };
 
   const abaAtual: Aba = aba ?? (meus.length > 0 ? "meus" : "prontos");
@@ -241,13 +245,14 @@ export default function ModelosDialog() {
   const destaque = outros.filter((m) => resumos.get(m.id)!.fluxos > 1);
   const porArea = outros.filter((m) => resumos.get(m.id)!.fluxos <= 1);
   const ABAS: { id: Aba; rotulo: string; total: number }[] = [
-    { id: "prontos", rotulo: "Prontos por área", total: MODELOS.length },
-    { id: "meus", rotulo: "Meus modelos", total: meus.length },
+    { id: "prontos", rotulo: t("modelos.abaProntos"), total: MODELOS.length },
+    { id: "meus", rotulo: t("modelos.meus"), total: meus.length },
   ];
 
   const cartaoPronto = (m: (typeof MODELOS)[number], largo: boolean) => {
     const r = resumos.get(m.id)!;
-    const titulo = m.nome;
+    const texto = textoModelo(m, idioma);
+    const titulo = texto.nome;
     return (
       <li
         key={m.id}
@@ -257,21 +262,21 @@ export default function ModelosDialog() {
         <div className="flex items-center gap-2">
           <span
             className={`rounded-full bg-gray-100 px-2 py-0.5 text-micro font-medium text-gray-600 ${m.referencia ? "cursor-help" : ""}`}
-            title={m.referencia ? `Referência técnica: ${m.referencia}` : undefined}
+            title={m.referencia ? `${t("modelos.referencia")}: ${m.referencia}` : undefined}
             data-testid={m.referencia ? "referencia-modelo" : undefined}
           >
-            {m.frente ?? m.area}
+            {texto.frente ?? texto.area}
           </span>
-          {r.fluxos > 1 && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-micro font-medium text-blue-700">{r.fluxos} fluxos · ciclo completo</span>}
+          {r.fluxos > 1 && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-micro font-medium text-blue-700">{r.fluxos} {t("comum.fluxos")} · {t("modelos.cicloCompleto")}</span>}
         </div>
         <h4 className="mt-2.5 text-destaque font-semibold leading-snug text-gray-900">{titulo}</h4>
-        <p className={`mt-1 text-sm leading-relaxed text-gray-600 ${largo ? "" : "line-clamp-2"}`} title={m.descricao}>{m.descricao}</p>
-        <p className="mt-2 text-xs text-gray-500" data-testid="vinculos-modelo" title="O que já vem ligado às caixas: cargos (Gente), equipamentos e sistemas">
-          {plural(r.atividades, "atividade", "atividades")} · {plural(r.cargos, "cargo", "cargos")} · {plural(r.recursos, "equipamento", "equipamentos")} · {plural(r.sistemas, "sistema", "sistemas")}
+        <p className={`mt-1 text-sm leading-relaxed text-gray-600 ${largo ? "" : "line-clamp-2"}`} title={texto.descricao}>{texto.descricao}</p>
+        <p className="mt-2 text-xs text-gray-500" data-testid="vinculos-modelo" title={t("modelos.vinculos")}>
+          {plural(r.atividades, t("comum.atividade"), t("comum.atividades"))} · {plural(r.cargos, t("comum.cargo"), t("comum.cargos"))} · {plural(r.recursos, t("comum.equipamento"), t("comum.equipamentos"))} · {plural(r.sistemas, t("comum.sistema"), t("comum.sistemas"))}
         </p>
         <p className="mt-1 text-xs tabular-nums text-gray-500">
-          Atual {formatarBRL(r.atualMensal, "mês")}
-          {r.economiaMensal !== null && <span className="text-economia"> · economia {formatarBRL(r.economiaMensal, "mês")}</span>}
+          {t("comum.atual")} {formatarBRL(r.atualMensal, "mês")}
+          {r.economiaMensal !== null && <span className="text-economia"> · {t("modelos.economia")} {formatarBRL(r.economiaMensal, "mês")}</span>}
         </p>
         <div aria-hidden="true" className="flex-1" />
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-3">
@@ -280,8 +285,8 @@ export default function ModelosDialog() {
             return { cliente: c, fluxoId: c.fluxos[c.fluxos.length - 1].id };
           }, titulo, m.id)}
           {cliente && !m.somenteClienteNovo && (
-            <button onClick={() => adicionar(m.id)} aria-label={`Usar em ${cliente.nome}: ${titulo}`} className={acaoSecundaria}>
-              Usar em {cliente.nome}
+            <button onClick={() => adicionar(m.id)} aria-label={`${t("modelos.usarEm", { nome: cliente.nome })}: ${titulo}`} className={acaoSecundaria}>
+              {t("modelos.usarEm", { nome: cliente.nome })}
             </button>
           )}
         </div>
@@ -307,18 +312,18 @@ export default function ModelosDialog() {
             <div className="flex flex-wrap items-center gap-2">
               <h2 id="titulo-modelos" className="mr-auto text-lg font-semibold">{previa.cliente.nome}</h2>
               <SeloExemplo />
-              <button onClick={() => { setRelatorioPrevia(false); setPrevia(null); }} className={acaoSecundaria}>Sair do exemplo</button>
+              <button onClick={() => { setRelatorioPrevia(false); setPrevia(null); }} className={acaoSecundaria}>{t("modelos.sair")}</button>
               <button onClick={() => void copiar({ ...previa, fluxoId: fluxoPrevia.id })} className={acaoPrincipal}>
-                Criar cópia
+                {t("modelos.criarCopia")}
               </button>
             </div>
-            <p className="mt-2 text-sm text-gray-600">Só visualização — nada é salvo</p>
+            <p className="mt-2 text-sm text-gray-600">{t("modelos.soVisualizacao")}</p>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-              <label>Fluxo <select className="max-w-full rounded-md border p-1" value={fluxoPrevia.id}
+              <label>{t("visao.fluxo")} <select className="max-w-full rounded-md border p-1" value={fluxoPrevia.id}
                 onChange={(e) => abrirFluxoPrevia(previa, e.target.value)}>
                 {previa.cliente.fluxos.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
               </select></label>
-              <label>Cenário <select className="rounded-md border p-1" value={cenarioPrevia} disabled={relatorioPrevia}
+              <label>{t("visao.cenario")} <select className="rounded-md border p-1" value={cenarioPrevia} disabled={relatorioPrevia}
                 onChange={(e) => {
                   const visao = e.target.value as VisaoPrevia;
                   setCenarioPrevia(visao);
@@ -327,19 +332,19 @@ export default function ModelosDialog() {
                     visao: visao === "comparativo" ? "comparativo" : "desenho",
                   });
                 }}>
-                <option value="atual">Atual</option>
+                <option value="atual">{t("comum.atual")}</option>
                 {fluxoPrevia.proposto && <>
-                  <option value="proposto">Proposto</option>
-                  <option value="comparativo">Atual × Proposto</option>
+                  <option value="proposto">{t("comum.proposto")}</option>
+                  <option value="comparativo">{t("comum.atualXProposto")}</option>
                 </>}
               </select></label>
               <button type="button" className={acaoSecundaria} aria-expanded={relatorioPrevia} onClick={() => setRelatorioPrevia(!relatorioPrevia)}>
-                {relatorioPrevia ? "Voltar ao fluxo" : "Abrir relatório do exemplo"}
+                {relatorioPrevia ? t("modelos.voltar") : t("modelos.abrirRelatorio")}
               </button>
             </div>
           </header>
           {relatorioPrevia && (
-            <div className="min-h-0 flex-1 overflow-auto bg-gray-100 p-2 sm:p-4" aria-label="Relatório do exemplo" role="region" tabIndex={0}>
+            <div className="min-h-0 flex-1 overflow-auto bg-gray-100 p-2 sm:p-4" aria-label={t("modelos.relatorioExemplo")} role="region" tabIndex={0}>
               <RelatorioConsultoria fluxo={fluxoPrevia} cliente={previa.cliente} somenteLeitura />
             </div>
           )}
@@ -357,14 +362,14 @@ export default function ModelosDialog() {
         <header className="shrink-0 border-b px-6 pb-0 pt-5 max-sm:px-4">
           <div className="flex items-start gap-4">
             <div className="mr-auto min-w-0">
-              <h2 id="titulo-modelos" className="text-lg font-semibold text-gray-900">Modelos por área</h2>
-              <p className="mt-0.5 text-sm text-gray-500">Pontos de partida com Atual × Proposto prontos. Ajuste tempos, volumes e custos ao seu cliente.</p>
+              <h2 id="titulo-modelos" className="text-lg font-semibold text-gray-900">{t("modelos.titulo")}</h2>
+              <p className="mt-0.5 text-sm text-gray-500">{t("modelos.intro")}</p>
             </div>
-            <button onClick={() => abrirModelos(false)} aria-label="Fechar modelos" className={`-mr-1 shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-800 ${foco}`}>
+            <button onClick={() => abrirModelos(false)} aria-label={t("modelos.fechar")} className={`-mr-1 shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-800 ${foco}`}>
               <X size={18} aria-hidden="true" />
             </button>
           </div>
-          <div role="tablist" aria-label="Tipo de modelo" className="mt-4 flex gap-5">
+          <div role="tablist" aria-label={t("modelos.tipo")} className="mt-4 flex gap-5">
             {ABAS.map((a) => {
               const ativa = abaAtual === a.id;
               return (
@@ -402,58 +407,58 @@ export default function ModelosDialog() {
           {abaAtual === "prontos" ? (
             <section id="conteudo-modelos-prontos" role="tabpanel" aria-labelledby="aba-modelos-prontos" data-testid="modelos-prontos">
               <div data-testid="modelos-essenciais">
-                <h3 className="text-sm font-semibold text-gray-900">Essenciais de logística · 80/20</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{t("modelos.essenciais")}</h3>
                 <p className="mb-3 mt-0.5 text-xs text-gray-500">
-                  As 5 frentes que concentram tempo e custo do armazém. Caixas já ligadas a Gente (responsável + envolvidos), Equipamentos e Sistemas.
+                  {t("modelos.essenciaisTexto")}
                 </p>
                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {MODELOS_ESSENCIAIS.map((m) => cartaoPronto(m, false))}
                   <li data-testid="modelo-pacote-essenciais" className="flex flex-col rounded-xl border border-dashed border-blue-300 bg-blue-50/40 p-4">
                     <div className="flex items-center gap-2">
                       <Layers size={14} aria-hidden="true" className="text-blue-600" />
-                      <span className="rounded-full bg-blue-50 px-2 py-0.5 text-micro font-medium text-blue-700">{pacote.fluxos} fluxos</span>
+                      <span className="rounded-full bg-blue-50 px-2 py-0.5 text-micro font-medium text-blue-700">{pacote.fluxos} {t("comum.fluxos")}</span>
                     </div>
-                    <h4 className="mt-2.5 text-destaque font-semibold leading-snug text-gray-900">As 5 frentes de uma vez</h4>
-                    <p className="mt-1 text-sm leading-relaxed text-gray-600">Recebimento, armazenagem, separação, inventário e expedição no mesmo cliente.</p>
-                    <p className="mt-3 text-xs tabular-nums text-economia">Economia somada {formatarBRL(pacote.economiaMensal, "mês")}</p>
+                    <h4 className="mt-2.5 text-destaque font-semibold leading-snug text-gray-900">{t("modelos.cincoDeUmaVez")}</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-gray-600">{t("modelos.cincoTexto")}</p>
+                    <p className="mt-3 text-xs tabular-nums text-economia">{t("modelos.economiaSomada")} {formatarBRL(pacote.economiaMensal, "mês")}</p>
                     <div aria-hidden="true" className="flex-1" />
                     <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-blue-100 pt-3">
                       {acoes(() => {
                         const c = criarClienteEssenciais();
                         return { cliente: c, fluxoId: c.fluxos[0].id };
-                      }, "as 5 frentes", "essenciais")}
-                      {cliente && <button onClick={adicionarEssenciais} aria-label={`Usar as 5 em ${cliente.nome}: as 5 frentes`} className={acaoSecundaria}>Usar as 5 em {cliente.nome}</button>}
+                      }, t("modelos.asCinco"), "essenciais")}
+                      {cliente && <button onClick={adicionarEssenciais} aria-label={`${t("modelos.usarCinco", { nome: cliente.nome })}: ${t("modelos.asCinco")}`} className={acaoSecundaria}>{t("modelos.usarCinco", { nome: cliente.nome })}</button>}
                     </div>
                   </li>
                 </ul>
               </div>
               <div className="mt-6" data-testid="modelos-mais">
-                <h3 className="mb-3 text-sm font-semibold text-gray-900">Mais modelos</h3>
+                <h3 className="mb-3 text-sm font-semibold text-gray-900">{t("modelos.mais")}</h3>
                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {destaque.map((m) => cartaoPronto(m, true))}
                   {porArea.map((m) => cartaoPronto(m, m.id === "cd-exemplo"))}
                 </ul>
               </div>
-              <p className="mt-4 text-xs text-gray-500">Os modelos prontos usam valores de exemplo.</p>
+              <p className="mt-4 text-xs text-gray-500">{t("modelos.valoresExemplo")}</p>
             </section>
           ) : (
-            <section id="conteudo-modelos-meus" role="tabpanel" aria-labelledby="aba-modelos-meus" aria-label="Meus modelos" data-testid="meus-modelos">
+            <section id="conteudo-modelos-meus" role="tabpanel" aria-labelledby="aba-modelos-meus" aria-label={t("modelos.meus")} data-testid="meus-modelos">
               <div className="mb-3 flex items-center gap-1">
-                <p className="mr-auto text-sm text-gray-600">Fluxos que você salvou para reutilizar em outros clientes.</p>
+                <p className="mr-auto text-sm text-gray-600">{t("modelos.meusTexto")}</p>
                 <button
                   onClick={exportarPacote}
                   disabled={!temPacote}
-                  title={temPacote ? `Baixa um arquivo ${EXTENSAO_PACOTE_CONSULTOR} com seus modelos e sua marca (logo, nome, empresa, contato) para usar em outro navegador.` : "Salve um modelo ou preencha sua marca no relatório para exportar."}
+                  title={temPacote ? t("modelos.dicaExportar", { ext: EXTENSAO_PACOTE_CONSULTOR }) : t("modelos.dicaSemPacote")}
                   className={`flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-gray-700 hover:bg-white hover:shadow-sm disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-transparent disabled:hover:shadow-none ${foco}`}
                 >
-                  <Download size={14} aria-hidden="true" /> Exportar pacote
+                  <Download size={14} aria-hidden="true" /> {t("modelos.exportar")}
                 </button>
                 <button
                   onClick={() => arquivoPacote.current?.click()}
-                  title={`Importa um arquivo ${EXTENSAO_PACOTE_CONSULTOR}: soma os modelos aos seus (nada é apagado) e oferece trocar a marca.`}
+                  title={t("modelos.dicaImportar", { ext: EXTENSAO_PACOTE_CONSULTOR })}
                   className={`flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-gray-700 hover:bg-white hover:shadow-sm ${foco}`}
                 >
-                  <Upload size={14} aria-hidden="true" /> Importar pacote
+                  <Upload size={14} aria-hidden="true" /> {t("modelos.importar")}
                 </button>
               </div>
               {statusPacote && (
@@ -464,22 +469,22 @@ export default function ModelosDialog() {
               {cliente && fluxoAberto && (
                 <button
                   onClick={salvarAberto}
-                  title={`Guarda "${fluxoAberto.nome}" (com subprocessos, cargos e sistemas usados) como modelo neste navegador.`}
+                  title={t("modelos.dicaSalvar", { nome: fluxoAberto.nome })}
                   className={`mb-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-blue-300 bg-white px-4 py-3 text-left hover:border-blue-400 hover:bg-blue-50/50 ${foco}`}
                 >
                   <BookmarkPlus size={18} aria-hidden="true" className="shrink-0 text-blue-600" />
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium text-blue-800">Salvar o fluxo aberto como modelo</span>
+                    <span className="block text-sm font-medium text-blue-800">{t("modelos.salvarAberto")}</span>
                     <span className="block truncate text-xs text-gray-500">{fluxoAberto.nome}</span>
                   </span>
                 </button>
               )}
               {meus.length === 0 ? (
                 <div className="rounded-xl border border-dashed bg-white px-4 py-8 text-center">
-                  <p className="text-sm font-medium text-gray-700">Nenhum modelo seu ainda</p>
-                  <p className="mt-1 text-xs text-gray-500">Salve um fluxo pronto para reutilizar em outros clientes, ou importe um pacote.</p>
+                  <p className="text-sm font-medium text-gray-700">{t("modelos.nenhumSeu")}</p>
+                  <p className="mt-1 text-xs text-gray-500">{t("modelos.nenhumSeuTexto")}</p>
                   <button onClick={() => setAba("prontos")} className={`mt-3 rounded-md px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 ${foco}`}>
-                    Ver modelos prontos →
+                    {t("modelos.verProntos")} →
                   </button>
                 </div>
               ) : (
@@ -490,23 +495,23 @@ export default function ModelosDialog() {
                       <li key={m.id} data-testid="modelo-usuario" className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 transition hover:border-blue-300 hover:shadow-sm">
                         <div className="flex items-start gap-2">
                           <h4 className="mr-auto min-w-0 break-words text-destaque font-semibold leading-snug text-gray-900">{m.nome}</h4>
-                          <button onClick={() => remover(m)} aria-label={`Excluir modelo ${m.nome}`} title="Excluir modelo" className={`-mr-1 -mt-1 shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-red-50 hover:text-red-600 ${foco}`}>
+                          <button onClick={() => remover(m)} aria-label={`${t("modelos.excluir")} ${m.nome}`} title={t("modelos.excluir")} className={`-mr-1 -mt-1 shrink-0 rounded-md p-1.5 text-gray-600 hover:bg-red-50 hover:text-red-600 ${foco}`}>
                             <Trash2 size={14} aria-hidden="true" />
                           </button>
                         </div>
                         <p className="mt-1 text-xs text-gray-500">
-                          {plural(r.atividades, "atividade", "atividades")}
-                          {r.fluxos > 1 ? ` · ${plural(r.fluxos - 1, "subprocesso", "subprocessos")}` : ""}
-                          {r.temProposto ? " · com Proposto" : ""}
+                          {plural(r.atividades, t("comum.atividade"), t("comum.atividades"))}
+                          {r.fluxos > 1 ? ` · ${plural(r.fluxos - 1, t("modelos.subprocesso"), t("modelos.subprocessos"))}` : ""}
+                          {r.temProposto ? ` · ${t("modelos.comProposto")}` : ""}
                         </p>
-                        <p className="text-xs text-gray-500">Salvo em {formatarData(m.criadoEm)}</p>
+                        <p className="text-xs text-gray-500">{t("modelos.salvoEm")} {dataLocal(m.criadoEm)}</p>
                         <div aria-hidden="true" className="flex-1" />
                         <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-3">
                           {acoes(() => {
                             const c = clienteDeModeloUsuario(m);
                             return { cliente: c, fluxoId: c.fluxos[0].id };
                           }, m.nome, `usuario:${m.id}`)}
-                          {cliente && <button onClick={() => usarMeu(m)} aria-label={`Usar em ${cliente.nome}: ${m.nome}`} className={acaoSecundaria}>Usar em {cliente.nome}</button>}
+                          {cliente && <button onClick={() => usarMeu(m)} aria-label={`${t("modelos.usarEm", { nome: cliente.nome })}: ${m.nome}`} className={acaoSecundaria}>{t("modelos.usarEm", { nome: cliente.nome })}</button>}
                         </div>
                       </li>
                     );
