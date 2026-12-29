@@ -138,10 +138,16 @@ test.describe("celular 390×844", () => {
     expect((await page.getByRole("link", { name: "← Voltar" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.goto("/app?modelo=expedicao");
     await page.getByRole("button", { name: "Entregar ao cliente" }).tap();
-    await page.getByTestId("modo-completo").check();
     const previa = page.getByTestId("abrir-compartilhado");
     await expect(previa).toHaveAttribute("href", /#p=/);
-    const link = (await previa.getAttribute("href"))!;
+    const linkSemValores = (await previa.getAttribute("href"))!;
+    await page.getByTestId("modo-completo").check();
+    // O link é recalculado de forma assíncrona: logo após marcar, o href ainda é o antigo e depois some até o novo ficar pronto.
+    let link = "";
+    await expect.poll(async () => {
+      link = (await previa.getAttribute("href")) ?? "";
+      return link.includes("#p=") && link !== linkSemValores;
+    }, { message: "link com valores em R$ pronto" }).toBe(true);
     await page.getByRole("link", { name: "Relatório para o cliente" }).tap();
     for (const modelo of ["estrategico", "tatico", "operacional", "personalizado"]) {
       await page.getByTestId(`modelo-${modelo}`).tap();

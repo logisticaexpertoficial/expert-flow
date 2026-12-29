@@ -4,7 +4,7 @@
 // - Outras origens (inclusive a IA opcional), outros métodos e outras rotas: não são interceptados.
 // - Os dados do usuário ficam no IndexedDB. Este arquivo nunca lê nem grava esses dados.
 // Mudar CACHE_VERSAO a cada versão publicada: é o que faz o navegador oferecer "Nova versão disponível".
-const CACHE_VERSAO = "expert-flow-v0.14.0";
+const CACHE_VERSAO = "expert-flow-v0.14.1";
 
 const PAGINAS = ["/", "/app", "/relatorio", "/compartilhar"];
 const ARQUIVOS = [

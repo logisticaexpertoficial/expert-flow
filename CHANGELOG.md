@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.14.1] - 2026-12-29
+
+- Corrige uma corrida no teste de tela do relatório e do link compartilhado no celular, que falhava no CI quando o link ainda estava sendo recalculado.
+- Notas da release v0.14.0 substituídas pela versão final.
+
 ## [0.14.0] - 2026-12-29
 
 Lote nota 10 (PT-BR), em seis frentes.

@@ -1,53 +1,53 @@
-# Expert Flow v0.14.0 — notas de release (RASCUNHO)
-
-> **Nada foi publicado.** A publicação, o GitHub Release, a tag e os tópicos do repositório dependem da aprovação do Adolpho.
+# Expert Flow v0.14.0 — notas de release
 
 Data: 29/12/2026. Versão `0.14.0`.
 
-## Resumo do lote nota 10 (PT-BR)
+Esta versão reúne o lote de acabamento em seis frentes, todo em português do Brasil.
 
-### Comunidade e padronização
+## Qualidade e página 404 em português
+
+- Nova página 404 em português, com o título "Página não encontrada" e atalhos para a ferramenta e para a página inicial.
+- Textos da interface revisados para evitar termos em inglês, com novo guia de estilo PT-BR e glossário ampliado.
+- No celular, o cabeçalho da página inicial fica em duas linhas e não cobre a seção aberta.
+- Os botões de zoom da prévia de modelos aparecem em português.
+- O backup do modelo de armazém foi regenerado e pode ser importado normalmente.
+
+## Documentação e cinco guias
+
+- Cinco guias de uso: visão geral, primeiros passos, backup e dados, relatório e compartilhamento, e solução de problemas.
+- README reorganizado, com índice, rotas, atalhos, backup e restauração.
+- Documentos de arquitetura, produção, formato de arquivo e design revisados.
+
+## UX e prévia de compartilhamento
+
+- "Ajuda e guias" dentro do app, com os atalhos de teclado.
+- Prévia da página inicial ao compartilhar o endereço (imagem Open Graph), além de `robots.txt` e `sitemap.xml`.
+- O relatório e o link compartilhado cabem na largura do celular.
+
+## Acessibilidade
+
+- Ajustes com referência na WCAG 2.2 AA nas quatro rotas: "Pular para o conteúdo", devolução de foco, contraste, movimento reduzido e anúncios no desenho.
+- O que foi e o que não foi verificado está em [docs/acessibilidade.md](acessibilidade.md). Não é uma declaração de conformidade.
+
+## Uso sem internet, aviso de nova versão e JSON Schema
+
+- Depois da primeira visita, o app abre sem internet.
+- Quando há uma versão nova, o app mostra o aviso "Nova versão disponível" e só atualiza depois do clique em **Atualizar**.
+- Manifest e ícones do app.
+- JSON Schemas do backup e do compartilhamento em `docs/schema/`.
+
+## Comunidade e marca LogisticaExpert
 
 - A marca aparece sempre como **LogisticaExpert**.
-- Os arquivos baixados passam a se chamar `expert-flow-*` (backup geral, backup por cliente, resgate e cópia desta aba).
-- Novo `ATTRIBUTION.md`, com as licenças de terceiros, a origem da fonte Inter e das imagens.
-- Guia de contribuição com estilo PT-BR, documentação junto com a interface, acessibilidade, arquivos protegidos e gate `npm run verificar`.
-- Política de segurança atualizada para o repositório público.
-- Modelos de pull request e de issue revisados, com um novo para dúvida ou documentação.
-
-### Base de qualidade
-
-- Página 404 em português, textos sem termos em inglês, guia de estilo PT-BR e glossário ampliado.
-- Cabeçalho da página inicial corrigido no celular e zoom da prévia de modelos em português.
-- Backup do modelo de armazém regenerado e importável.
-
-### Documentação
-
-- Cinco guias de uso, README reorganizado e documentos técnicos revisados.
-
-### Ajuda e acabamento
-
-- "Ajuda e guias" dentro do app, com atalhos de teclado.
-- Prévia ao compartilhar o endereço, `robots.txt`, `sitemap.xml` e relatório sem estouro no celular.
-
-### Acessibilidade
-
-- Ajustes com referência na WCAG 2.2 AA nas quatro rotas. Não é declaração de conformidade: veja [acessibilidade.md](acessibilidade.md).
-
-### Arquivos e uso sem internet
-
-- Uso sem internet, com atualização só depois do clique em **Atualizar**.
-- Manifest, ícones e JSON Schemas do backup e do compartilhamento.
+- Os arquivos baixados passam a se chamar `expert-flow-*` (backup geral, backup por cliente, resgate e cópia da aba). Backups antigos `blueprint-*.json` e arquivos `.obp` continuam abrindo.
+- Licenças de terceiros reunidas em `ATTRIBUTION.md`.
+- Guia de contribuição, política de segurança e modelos de pull request e de issue revisados.
 
 ## Compatibilidade
 
-- Backups `blueprint-*.json` e arquivos `.obp` exportados antes continuam abrindo: a importação lê o conteúdo, não o nome.
 - Nada muda no armazenamento do navegador nem no formato dos arquivos.
-- As fórmulas financeiras não mudam nesta frente.
+- As fórmulas financeiras não mudam nesta versão.
 
-## Tópicos propostos para o repositório
-
-`processos`, `fluxograma`, `custos`, `logistica`, `armazem`, `bpmn`, `local-first`, `portugues`, `nextjs`
 
 ## Pacote estático (`out/` + `SHA256SUMS.txt`)
 
@@ -95,13 +95,3 @@ git checkout -- tsconfig.json next-env.d.ts   # se o build os tiver reescrito
 Se o laço avisar outro pacote além de `@next/env` e `client-only`, acrescente o texto da licença antes de publicar. Ao atualizar o `next`, confira em `out/_next/static` a versão do `core-js` (e baixe o `LICENSE` da mesma versão para `docs/licencas/`) e se há outro código embutido; atualize o [ATTRIBUTION.md](../ATTRIBUTION.md).
 
 `out/` não é versionado. Em servidor estático, configure os cabeçalhos e as rotas conforme [producao.md](producao.md).
-
-## Antes de publicar (com aprovação do Adolpho)
-
-- [ ] Versão atualizada em `package.json` e `CHANGELOG.md`
-- [ ] `npm run verificar` e `npm run test:e2e` passando no commit final
-- [ ] Pacote `out/` gerado e conferido com `SHA256SUMS.txt`
-- [ ] Relato privado de vulnerabilidade ativado e testado (*Settings* → *Code security* → *Private vulnerability reporting*, com aprovação do Adolpho; a consulta `gh api repos/logisticaexpertoficial/expert-flow/private-vulnerability-reporting` deve retornar `{"enabled":true}`)
-- [ ] Depois do merge das frentes, nenhum documento cita o nome antigo `blueprint-*.json` como nome de arquivo baixado (conferir `docs/formato-obp.md` e `docs/guias/backup-e-dados.md`)
-- [ ] Aprovação para publicar, criar a tag e o GitHub Release
-- [ ] Aprovação para aplicar os tópicos no repositório
