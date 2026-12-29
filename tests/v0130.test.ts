@@ -58,8 +58,8 @@ test("há trabalho salvo: só com clientes (v0.2/v0.3) ou atividades (v0.1)", ()
   for (const vazio of [undefined, null, {}, { clientes: [] }, { nodes: [] }, "x"]) assert.ok(!temTrabalhoSalvo(vazio));
 });
 
-test("versão 0.14.1 e custos de referência da Expedição intactos", () => {
-  assert.equal(versaoApp, "0.14.1");
+test("versão 0.14.2 e custos de referência da Expedição intactos", () => {
+  assert.equal(versaoApp, "0.14.2");
   const cliente = criarClienteDeModelo("expedicao");
   const { atual, proposto } = cliente.fluxos[0];
   const c = compararCenarios(atual, proposto!, cliente);

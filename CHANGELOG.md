@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.14.2] - 2026-12-29
+
+- Corrige um erro de hidratação intermitente (React #418) que podia aparecer quando um arquivo da página chegava depois do início da hidratação. O conteúdo da página agora fica dentro de um fragmento no provedor de diálogos.
+- Novo teste de tela que atrasa esses arquivos de propósito e confere que as quatro rotas hidratam sem erro.
+
 ## [0.14.1] - 2026-12-29
 
 - Corrige uma corrida no teste de tela do relatório e do link compartilhado no celular, que falhava no CI quando o link ainda estava sendo recalculado.

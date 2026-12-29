@@ -89,3 +89,36 @@ test("pacote do consultor grande é recusado", async ({ page }) => {
   await dialogo.getByTestId("arquivo-pacote-consultor").setInputFiles(arquivoGrande, { timeout: 30_000 });
   await expect(dialogo.getByTestId("pacote-status")).toContainText("limite de 20 MB");
 });
+
+// Força a corrida que derrubava o CI (React #418): um chunk citado no payload do servidor chega depois do
+// início da hidratação, e o filho de um <div> fica pendente. Sem service worker, para o atraso valer.
+test.describe("hidratação com chunk atrasado", () => {
+  test.use({ serviceWorkers: "block" });
+
+  for (const rota of ["/", "/app", "/relatorio", "/compartilhar"]) {
+    test(`${rota} hidrata sem erro`, async ({ context, request }) => {
+      // Os nomes têm hash: a lista vem da própria página (linha do payload que carrega o app/error).
+      const html = await (await request.get(rota)).text();
+      const linha = html.split("\\n").find((l) => l.includes(":I[") && l.includes("static/chunks/app/error-"));
+      const chunks = linha?.match(/static\/chunks\/[^"\\]+\.js/g) ?? [];
+      expect(chunks.length, "sem chunk para atrasar o teste não prova nada").toBeGreaterThan(0);
+      for (const chunk of chunks) {
+        const page = await context.newPage();
+        const erros: string[] = [];
+        page.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
+        page.on("pageerror", (e) => erros.push(e.message));
+        let atrasados = 0;
+        await page.route((url) => url.pathname === `/_next/${chunk}`, async (route) => {
+          atrasados++;
+          await new Promise((resolve) => setTimeout(resolve, 1_000));
+          await route.continue();
+        });
+        await page.goto(rota);
+        await page.waitForLoadState("networkidle");
+        expect(atrasados, `${chunk} não foi pedido`).toBeGreaterThan(0);
+        expect(erros, `atrasando ${chunk}`).toEqual([]);
+        await page.close();
+      }
+    });
+  }
+});

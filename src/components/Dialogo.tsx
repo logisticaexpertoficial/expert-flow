@@ -2,7 +2,7 @@
 
 import RegistroSW from "@/components/RegistroSW";
 import { MAX_NOME } from "@/lib/limitesEntrada";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 type Pedido = { mensagem: string; inicial?: string; texto?: boolean; destrutivo?: boolean; escolha?: { titulo: string; principal: string; alternativa: string } };
 type Abrir = (pedido: Pedido) => Promise<string | null>;
@@ -22,7 +22,9 @@ export function DialogoProvider({ children }: { children: React.ReactNode }) {
     setPedido(null);
   }, []);
   useEffect(() => () => resolver.current?.(null), []);
-  return <Contexto.Provider value={abrir}><div className="contents" inert={pedido !== null}>{children}<RegistroSW /></div>{pedido && <Modal pedido={pedido} fechar={fechar} />}</Contexto.Provider>;
+  // O <Fragment> em volta de children não é enfeite: children vem do servidor e pode ainda estar pendente (chunk a caminho).
+  // Se o React suspender direto no <div>, ele hidrata esse <div> duas vezes e acusa erro #418.
+  return <Contexto.Provider value={abrir}><div className="contents" inert={pedido !== null}><Fragment>{children}</Fragment><RegistroSW /></div>{pedido && <Modal pedido={pedido} fechar={fechar} />}</Contexto.Provider>;
 }
 
 function Modal({ pedido, fechar }: { pedido: Pedido; fechar: (valor: string | null) => void }) {
